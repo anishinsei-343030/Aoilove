@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { ParticleBackground } from '@/components/ParticleBackground'
 import { StageNavigation } from '@/components/StageNavigation'
@@ -7,9 +9,33 @@ import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ScratchCard } from '@/components/ScratchCard'
 import { FloatingPandas } from '@/components/FloatingPandas'
+import { useStore, pageRoutes } from '@/store/useStore'
 import { letterContent, reasonsList } from '@/lib/messages'
 
 export default function Letter() {
+  const setStage = useStore((s) => s.setStage)
+  const letterRevealed = useStore((s) => s.letterRevealed)
+  const completeStage = useStore((s) => s.completeStage)
+  const completedStages = useStore((s) => s.completedStages)
+  const router = useRouter()
+
+  useEffect(() => { setStage(3) }, [setStage])
+
+  useEffect(() => {
+    if (letterRevealed) {
+      completeStage(3)
+    }
+  }, [letterRevealed, completeStage])
+
+  useEffect(() => {
+    if (completedStages.includes(3)) {
+      const timer = setTimeout(() => {
+        router.push(pageRoutes[4])
+      }, 3000)
+      return () => clearTimeout(timer)
+    }
+  }, [completedStages, router])
+
   return (
     <>
       <ParticleBackground />

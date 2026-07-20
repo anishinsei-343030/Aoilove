@@ -13,8 +13,11 @@ import { certificateName, finalMessages, giftMessages } from '@/lib/messages'
 import confetti from 'canvas-confetti'
 
 export default function Finale() {
+  const setStage = useStore((s) => s.setStage)
   const nickname = useStore((s) => s.nickname)
   const candleBlown = useStore((s) => s.candleBlown)
+
+  useEffect(() => { setStage(5) }, [setStage])
   const [showMessage, setShowMessage] = useState(false)
   const [messageIndex, setMessageIndex] = useState(0)
 

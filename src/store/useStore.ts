@@ -2,6 +2,8 @@
 
 import { create } from 'zustand'
 
+export const pageRoutes = ['/', '/timeline', '/gallery', '/letter', '/wishes', '/finale']
+
 interface Store {
   nickname: string
   setNickname: (name: string) => void
@@ -15,6 +17,8 @@ interface Store {
   blowCandle: () => void
   letterRevealed: boolean
   revealLetter: () => void
+  completedStages: number[]
+  completeStage: (stage: number) => void
 }
 
 export const useStore = create<Store>((set) => ({
@@ -31,4 +35,11 @@ export const useStore = create<Store>((set) => ({
   blowCandle: () => set({ candleBlown: true }),
   letterRevealed: false,
   revealLetter: () => set({ letterRevealed: true }),
+  completedStages: [],
+  completeStage: (stage) =>
+    set((s) => ({
+      completedStages: s.completedStages.includes(stage)
+        ? s.completedStages
+        : [...s.completedStages, stage],
+    })),
 }))

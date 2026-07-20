@@ -2,14 +2,17 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useStore } from '@/store/useStore'
+import { useStore, pageRoutes } from '@/store/useStore'
 import { useAudioSynth } from '@/hooks/useAudioSynth'
+import { useRouter } from 'next/navigation'
 
 export function NicknamePrompt() {
   const [value, setValue] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState(false)
   const setNickname = useStore((s) => s.setNickname)
+  const completeStage = useStore((s) => s.completeStage)
+  const router = useRouter()
   const { playClick, playUnlock } = useAudioSynth()
 
   const handleSubmit = () => {
@@ -20,10 +23,11 @@ export function NicknamePrompt() {
     }
     playClick()
     setNickname(trimmed)
+    completeStage(0)
     setSubmitted(true)
     playUnlock()
     setTimeout(() => {
-      window.location.href = '/timeline'
+      router.push(pageRoutes[1])
     }, 1200)
   }
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { useStore } from '@/store/useStore'
+import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 
 interface Stage {
@@ -20,6 +21,7 @@ const stages: Stage[] = [
 export function StageNavigation() {
   const currentStage = useStore((s) => s.currentStage)
   const setStage = useStore((s) => s.setStage)
+  const router = useRouter()
 
   return (
     <nav className="fixed right-6 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col gap-4 items-center">
@@ -32,7 +34,7 @@ export function StageNavigation() {
           transition={{ delay: i * 0.1 }}
           onClick={() => {
             setStage(i)
-            window.location.href = stage.href
+            router.push(stage.href)
           }}
         >
           <div
