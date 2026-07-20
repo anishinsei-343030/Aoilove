@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --deep-space: #0a0520;
+  --twilight: #1a0a3e;
+  --starlight: #a78bfa;
+  --violet: #7c3aed;
+  --purple: #8b5cf6;
+  --cosmic-cyan: #22d3ee;
+  --cyan: #06b6d4;
+  --sakura: #ff8fa3;
+  --sakura-dark: #ff4d6d;
+  --cream: #fff5f0;
+  --warm-gold: #d4a373;
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-hover: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --text-primary: #f0eaff;
+  --text-secondary: rgba(240, 234, 255, 0.6);
+  --text-muted: rgba(240, 234, 255, 0.35);
+  --glow-purple: 0 0 20px rgba(124, 58, 237, 0.5);
+  --glow-cyan: 0 0 20px rgba(34, 211, 238, 0.5);
+  --glow-sakura: 0 0 20px rgba(255, 143, 163, 0.5);
+  --radius: 16px;
+  --transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--deep-space);
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Playfair Display', serif;
+}
+
+::selection {
+  background: rgba(167, 139, 250, 0.3);
+  color: white;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(167, 139, 250, 0.25);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(167, 139, 250, 0.4);
+}
