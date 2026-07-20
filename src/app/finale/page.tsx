@@ -8,6 +8,7 @@ import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { CandleBlow } from '@/components/CandleBlow'
 import { FinaleCertificate } from '@/components/FinaleCertificate'
+import { SakuraPetals } from '@/components/SakuraPetals'
 import { useStore } from '@/store/useStore'
 import { certificateName, finalMessages, giftMessages } from '@/lib/messages'
 import confetti from 'canvas-confetti'
@@ -52,6 +53,7 @@ export default function Finale() {
   return (
     <>
       <FlowerAnimation />
+      <SakuraPetals count={30} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />

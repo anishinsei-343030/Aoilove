@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { TypeWriter } from '@/components/TypeWriter'
 import { NicknamePrompt } from '@/components/NicknamePrompt'
 import { ParticleBackground } from '@/components/ParticleBackground'
+import { SakuraPetals } from '@/components/SakuraPetals'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { openingLines } from '@/lib/messages'
@@ -15,6 +16,7 @@ export default function Landing() {
   return (
     <>
       <ParticleBackground />
+      <SakuraPetals count={25} />
       <AmbientAudio />
       <ThemeToggle />
       <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6">
