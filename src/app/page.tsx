@@ -1,17 +1,29 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { TypeWriter } from '@/components/TypeWriter'
-import { NicknamePrompt } from '@/components/NicknamePrompt'
 import { ParticleBackground } from '@/components/ParticleBackground'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { useStore, pageRoutes } from '@/store/useStore'
 import { openingLines } from '@/lib/messages'
 
 export default function Landing() {
   const [introDone, setIntroDone] = useState(false)
+  const completeStage = useStore((s) => s.completeStage)
+  const router = useRouter()
+
+  useEffect(() => {
+    if (!introDone) return
+    completeStage(0)
+    const timer = setTimeout(() => {
+      router.push(pageRoutes[1])
+    }, 2500)
+    return () => clearTimeout(timer)
+  }, [introDone, completeStage, router])
 
   return (
     <>
@@ -36,17 +48,12 @@ export default function Landing() {
             </motion.div>
           ) : (
             <motion.div
-              key="prompt"
+              key="welcome"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
             >
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="text-center mb-8"
-              >
+              <motion.div className="text-center">
                 <div className="text-5xl mb-4">🎉</div>
                 <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-starlight via-cyan to-sakura bg-clip-text text-transparent">
                   This is for you
@@ -54,8 +61,10 @@ export default function Landing() {
                 <p className="text-white/40 text-sm mt-3 tracking-wider">
                   A little gift from across the stars
                 </p>
+                <p className="text-white/20 text-xs mt-6 animate-pulse">
+                  Taking you to your story...
+                </p>
               </motion.div>
-              <NicknamePrompt />
             </motion.div>
           )}
         </AnimatePresence>
