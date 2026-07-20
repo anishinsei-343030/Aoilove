@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ParticleBackground } from '@/components/ParticleBackground'
+import { FlowerAnimation } from '@/components/FlowerAnimation'
 import { StageNavigation } from '@/components/StageNavigation'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -10,7 +10,7 @@ import { PolaroidGrid } from '@/components/PolaroidGrid'
 export default function Gallery() {
   return (
     <>
-      <ParticleBackground />
+      <FlowerAnimation />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />

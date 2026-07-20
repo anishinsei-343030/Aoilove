@@ -6,12 +6,14 @@ import { StageNavigation } from '@/components/StageNavigation'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ScratchCard } from '@/components/ScratchCard'
+import { FloatingPandas } from '@/components/FloatingPandas'
 import { letterContent, reasonsList } from '@/lib/messages'
 
 export default function Letter() {
   return (
     <>
       <ParticleBackground />
+      <FloatingPandas count={3} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />

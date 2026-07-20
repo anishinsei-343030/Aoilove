@@ -6,6 +6,7 @@ import { StageNavigation } from '@/components/StageNavigation'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { WishCard } from '@/components/WishCard'
+import { FloatingPandas } from '@/components/FloatingPandas'
 import { WishWell } from '@/components/WishWell'
 import { wishesList } from '@/lib/messages'
 
@@ -13,6 +14,7 @@ export default function Wishes() {
   return (
     <>
       <ParticleBackground />
+      <FloatingPandas count={4} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />
