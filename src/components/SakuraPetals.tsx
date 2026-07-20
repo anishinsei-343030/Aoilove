@@ -4,10 +4,13 @@ import { useEffect, useRef } from 'react'
 
 const petalColors = ['#ff8fa3', '#ffb3c6', '#ff4d6d', '#ffc2d1', '#fb6f92', '#ffd6e0']
 
-interface Petal {
+interface PetalData {
   el: HTMLDivElement
   startTime: number
-  reset: () => void
+  duration: number
+  drift: number
+  rotationSpeed: number
+  size: number
 }
 
 export function SakuraPetals({ count = 30 }: { count?: number }) {
@@ -17,18 +20,15 @@ export function SakuraPetals({ count = 30 }: { count?: number }) {
     const container = containerRef.current
     if (!container) return
 
-    const petals: Petal[] = []
+    const petals: PetalData[] = []
     container.innerHTML = ''
 
-    for (let i = 0; i < count; i++) {
+    function createPetal() {
       const el = document.createElement('div')
       const size = 10 + Math.random() * 16
       const color = petalColors[Math.floor(Math.random() * petalColors.length)]
-      const drift = -30 + Math.random() * 60
-      const duration = 6 + Math.random() * 8
       const delay = Math.random() * 10
       const left = Math.random() * 100
-      const rotation = Math.random() * 360
 
       el.style.cssText = `
         position: absolute;
@@ -40,49 +40,53 @@ export function SakuraPetals({ count = 30 }: { count?: number }) {
         border-radius: 50% 0 50% 0;
         opacity: ${0.3 + Math.random() * 0.4};
         pointer-events: none;
-        will-change: transform;
       `
 
-      container.appendChild(el)
+      container!.appendChild(el)
 
-      const startX = left
-      let startTime = Date.now() + delay * 1000
-
-      const petal: Petal = {
+      return {
         el,
-        startTime: startTime,
-        reset() {
-          petal.startTime = Date.now()
-          el.style.left = `${Math.random() * 100}%`
-          el.style.top = `-${size}px`
-          el.style.transform = `rotate(${Math.random() * 360}deg)`
-        },
+        startTime: Date.now() + delay * 1000,
+        duration: 6 + Math.random() * 8,
+        drift: -30 + Math.random() * 60,
+        rotationSpeed: 1 + Math.random() * 2,
+        size,
       }
+    }
 
-      petals.push(petal)
+    for (let i = 0; i < count; i++) {
+      const p = createPetal()
+      petals.push(p)
     }
 
     let animId: number
 
     function animate() {
       const now = Date.now()
+      const vh = window.innerHeight
+
       for (const p of petals) {
         const elapsed = (now - p.startTime) / 1000
         if (elapsed < 0) continue
 
-        const progress = elapsed / (6 + Math.random() * 8)
-        if (progress > 1) {
-          p.reset()
+        const t = Math.min(elapsed / p.duration, 1)
+        if (t >= 1) {
+          p.startTime = Date.now()
+          p.duration = 6 + Math.random() * 8
+          p.drift = -30 + Math.random() * 60
+          p.rotationSpeed = 1 + Math.random() * 2
+          p.el.style.left = `${Math.random() * 100}%`
           continue
         }
 
-        const y = progress * (window.innerHeight + 50)
-        const sway = Math.sin(progress * Math.PI * 4) * 20
-        const rotate = progress * 360 * 2
+        const y = t * (vh + 50)
+        const wobble = Math.sin(t * Math.PI * 3) * p.drift * 0.3
+        const rotate = t * 360 * p.rotationSpeed
 
-        p.el.style.transform = `translateX(${sway}px) rotate(${rotate}deg)`
+        p.el.style.transform = `translateX(${wobble}px) rotate(${rotate}deg)`
         p.el.style.top = `${y}px`
       }
+
       animId = requestAnimationFrame(animate)
     }
 
@@ -95,7 +99,6 @@ export function SakuraPetals({ count = 30 }: { count?: number }) {
     <div
       ref={containerRef}
       className="fixed inset-0 pointer-events-none z-20 overflow-hidden"
-      style={{ willChange: 'transform' }}
     />
   )
 }
