@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { ParticleBackground } from '@/components/ParticleBackground'
@@ -20,23 +20,6 @@ export default function Wishes() {
   const router = useRouter()
 
   useEffect(() => { setStage(4) }, [setStage])
-  const bottomRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const el = bottomRef.current
-    if (!el) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          completeStage(4)
-          observer.unobserve(el)
-        }
-      },
-      { threshold: 0.3 }
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [completeStage])
 
   useEffect(() => {
     if (completedStages.includes(4)) {
@@ -82,10 +65,8 @@ export default function Wishes() {
         </div>
 
         <div className="max-w-xl mx-auto px-6 pb-20">
-          <WishWell />
+          <WishWell onWishSent={() => completeStage(4)} />
         </div>
-
-        <div ref={bottomRef} className="h-4" />
       </main>
     </>
   )

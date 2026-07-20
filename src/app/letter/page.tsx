@@ -15,18 +15,11 @@ import { letterContent, reasonsList } from '@/lib/messages'
 
 export default function Letter() {
   const setStage = useStore((s) => s.setStage)
-  const letterRevealed = useStore((s) => s.letterRevealed)
   const completeStage = useStore((s) => s.completeStage)
   const completedStages = useStore((s) => s.completedStages)
   const router = useRouter()
 
   useEffect(() => { setStage(3) }, [setStage])
-
-  useEffect(() => {
-    if (letterRevealed) {
-      completeStage(3)
-    }
-  }, [letterRevealed, completeStage])
 
   useEffect(() => {
     if (completedStages.includes(3)) {
@@ -65,7 +58,7 @@ export default function Letter() {
         </div>
 
         <div className="max-w-xl mx-auto px-6 pb-16">
-          <ScratchCard className="mb-8">
+          <ScratchCard className="mb-8" onRevealed={() => completeStage(3)}>
             <div className="font-serif text-white/80 leading-relaxed space-y-4 whitespace-pre-line">
               {letterContent}
             </div>

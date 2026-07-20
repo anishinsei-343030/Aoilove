@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 
-export function WishWell() {
+export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
   const [wish, setWish] = useState('')
   const [sent, setSent] = useState(false)
   const [error, setError] = useState(false)
@@ -16,6 +16,7 @@ export function WishWell() {
       return
     }
     setSent(true)
+    onWishSent?.()
     confetti({
       particleCount: 80,
       spread: 70,

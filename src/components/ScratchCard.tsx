@@ -6,9 +6,10 @@ import { motion } from 'framer-motion'
 interface ScratchCardProps {
   children: React.ReactNode
   className?: string
+  onRevealed?: () => void
 }
 
-export function ScratchCard({ children, className = '' }: ScratchCardProps) {
+export function ScratchCard({ children, className = '', onRevealed }: ScratchCardProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [scratched, setScratched] = useState(false)
   const isDrawing = useRef(false)
@@ -63,6 +64,7 @@ export function ScratchCard({ children, className = '' }: ScratchCardProps) {
     }
     if (clear / (canvas.width * canvas.height) > 0.5) {
       setScratched(true)
+      onRevealed?.()
     }
   }
 
