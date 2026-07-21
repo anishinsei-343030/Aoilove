@@ -11,11 +11,15 @@ export const tracks = [
   { src: '/music/track-4.mp3', label: 'Track 4' },
 ]
 
-function shuffleArray(len: number): number[] {
+function shuffleArray(len: number, avoid?: number): number[] {
   const arr = Array.from({ length: len }, (_, i) => i)
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[arr[i], arr[j]] = [arr[j], arr[i]]
+  }
+  if (avoid !== undefined && arr[0] === avoid && len > 1) {
+    const swap = 1 + Math.floor(Math.random() * (len - 1))
+    ;[arr[0], arr[swap]] = [arr[swap], arr[0]]
   }
   return arr
 }
@@ -53,14 +57,14 @@ export const useStore = create<Store>((set) => ({
   toggleAudio: () =>
     set((s) => {
       const enabling = !s.audioEnabled
-      const order = enabling && s.shuffleOrder.length === 0 ? shuffleArray(tracks.length) : s.shuffleOrder
+      const order = enabling && s.shuffleOrder.length === 0 ? shuffleArray(tracks.length, s.currentTrack) : s.shuffleOrder
       return { audioEnabled: enabling, shuffleOrder: order, shufflePos: enabling && order.length > 0 ? 0 : s.shufflePos, currentTrack: enabling && order.length > 0 ? order[0] : s.currentTrack }
     }),
   nextTrack: () =>
     set((s) => {
       const nextPos = s.shufflePos + 1
       if (nextPos >= s.shuffleOrder.length) {
-        const newOrder = shuffleArray(tracks.length)
+        const newOrder = shuffleArray(tracks.length, s.currentTrack)
         return { shuffleOrder: newOrder, shufflePos: 0, currentTrack: newOrder[0] }
       }
       return { shufflePos: nextPos, currentTrack: s.shuffleOrder[nextPos] }
