@@ -34,7 +34,7 @@ export function LoveRing() {
             key={i}
             className="absolute left-1/2 top-0 text-[9px] sm:text-[10px] font-bold text-starlight/40 uppercase tracking-widest"
             style={{
-              transformOrigin: `0 ${radius + 8}px`,
+              transformOrigin: `0 ${radius - 10}px`,
               transform: `translateX(-50%) rotate(${i * 13.8}deg)`,
             }}
           >

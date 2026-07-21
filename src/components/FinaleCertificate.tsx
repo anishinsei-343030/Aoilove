@@ -64,103 +64,135 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     if (!ctx) return
 
     const grad = ctx.createRadialGradient(400, 300, 0, 400, 300, 500)
-    grad.addColorStop(0, '#1a1040')
-    grad.addColorStop(1, '#0a0520')
+    grad.addColorStop(0, '#1f1250')
+    grad.addColorStop(1, '#080310')
     ctx.fillStyle = grad
     ctx.fillRect(0, 0, 800, 600)
 
-    ctx.fillStyle = 'rgba(212, 163, 71, 0.08)'
-    ;[[60,80],[740,60],[120,520],[680,540],[40,300],[760,300],[400,50],[400,570]].forEach(([x,y]) => {
+    ctx.fillStyle = 'rgba(212, 163, 71, 0.15)'
+    ;[[60,80],[740,60],[120,520],[680,540],[40,300],[760,300],[400,45],[400,565],[200,80],[600,80],[150,490],[650,490],[320,65],[480,65],[70,160],[730,160],[70,440],[730,440],[200,560],[600,560]].forEach(([x,y]) => {
       ctx.beginPath()
-      ctx.arc(x, y, 1.5, 0, Math.PI * 2)
+      ctx.arc(x, y, 2, 0, Math.PI * 2)
       ctx.fill()
     })
 
     ctx.save()
-    ctx.shadowColor = 'rgba(212, 163, 71, 0.2)'
-    ctx.shadowBlur = 80
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.04)'
+    ctx.shadowColor = 'rgba(212, 163, 71, 0.3)'
+    ctx.shadowBlur = 100
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.06)'
     ctx.lineWidth = 1
     roundRect(ctx, 20, 20, 760, 560, 24)
     ctx.restore()
 
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.15)'
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.2)'
     ctx.lineWidth = 1
     roundRect(ctx, 28, 28, 744, 544, 20)
 
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.35)'
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.5)'
     ctx.lineWidth = 3
     roundRect(ctx, 32, 32, 736, 536, 18)
 
-    drawStar(ctx, 44, 44, 8, 4, 0.35)
-    drawStar(ctx, 756, 44, 8, 4, 0.35)
-    drawStar(ctx, 44, 556, 8, 4, 0.35)
-    drawStar(ctx, 756, 556, 8, 4, 0.35)
+    drawStar(ctx, 44, 44, 12, 6, 0.55)
+    drawStar(ctx, 756, 44, 12, 6, 0.55)
+    drawStar(ctx, 44, 556, 12, 6, 0.55)
+    drawStar(ctx, 756, 556, 12, 6, 0.55)
+    drawStar(ctx, 400, 38, 6, 3, 0.35)
+    drawStar(ctx, 400, 562, 6, 3, 0.35)
 
     ctx.save()
-    ctx.font = '40px sans-serif'
+    ctx.font = '36px sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('\uD83D\uDC95', 400, 100)
+    ctx.fillText('\uD83E\uDDF8', 400, 72)
     ctx.restore()
 
     ctx.save()
-    ctx.shadowColor = 'rgba(212, 163, 71, 0.3)'
-    ctx.shadowBlur = 10
+    ctx.font = '28px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('\uD83D\uDC95', 400, 112)
+    ctx.restore()
+
+    ctx.save()
+    ctx.shadowColor = 'rgba(212, 163, 71, 0.4)'
+    ctx.shadowBlur = 20
     ctx.fillStyle = '#d4a373'
-    ctx.font = 'bold 30px "Great Vibes", "Playfair Display", serif'
+    ctx.font = 'bold 32px "Great Vibes", "Playfair Display", serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('Certificate of Awesomeness', 400, 160)
+    ctx.fillText('Certificate of Awesomeness', 400, 170)
     ctx.restore()
 
-    drawStar(ctx, 250, 160, 4, 2, 0.2)
-    drawStar(ctx, 550, 160, 4, 2, 0.2)
+    drawStar(ctx, 245, 170, 5, 2.5, 0.25)
+    drawStar(ctx, 555, 170, 5, 2.5, 0.25)
+
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.25)'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(270, 210)
+    ctx.lineTo(370, 210)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(430, 210)
+    ctx.lineTo(530, 210)
+    ctx.stroke()
+    drawDiamond(ctx, 400, 210, 5)
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'
+    ctx.font = '13px "Inter", sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('Officially awarded to', 400, 260)
+
+    ctx.save()
+    ctx.shadowColor = 'rgba(212, 163, 71, 0.25)'
+    ctx.shadowBlur = 10
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)'
+    ctx.font = 'bold 48px "Great Vibes", "Playfair Display", serif'
+    ctx.fillText(name.toUpperCase(), 400, 330)
+    ctx.restore()
+
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.15)'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(180, 330)
+    ctx.lineTo(260, 330)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(540, 330)
+    ctx.lineTo(620, 330)
+    ctx.stroke()
+    drawStar(ctx, 270, 330, 3, 1.5, 0.2)
+    drawStar(ctx, 530, 330, 3, 1.5, 0.2)
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)'
+    ctx.font = '17px "Inter", sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('For being absolutely, unequivocally, wonderfully', 400, 400)
+
+    ctx.save()
+    ctx.shadowColor = 'rgba(212, 163, 71, 0.25)'
+    ctx.shadowBlur = 8
+    ctx.fillStyle = '#d4a373'
+    ctx.font = 'bold 34px "Great Vibes", "Playfair Display", serif'
+    ctx.fillText('One of a kind \u2728', 400, 470)
+    ctx.restore()
 
     ctx.strokeStyle = 'rgba(212, 163, 71, 0.2)'
     ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.moveTo(280, 200)
-    ctx.lineTo(380, 200)
+    ctx.moveTo(300, 510)
+    ctx.lineTo(500, 510)
     ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(420, 200)
-    ctx.lineTo(520, 200)
-    ctx.stroke()
-    drawDiamond(ctx, 400, 200, 4)
+    drawDiamond(ctx, 400, 510, 4)
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
-    ctx.font = '12px "Inter", sans-serif'
+    ctx.save()
+    ctx.font = '20px sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('Officially awarded to', 400, 255)
-
-    ctx.save()
-    ctx.shadowColor = 'rgba(212, 163, 71, 0.2)'
-    ctx.shadowBlur = 8
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)'
-    ctx.font = 'bold 44px "Great Vibes", "Playfair Display", serif'
-    ctx.fillText(name.toUpperCase(), 400, 320)
+    ctx.fillText('\uD83E\uDDF8', 400, 540)
     ctx.restore()
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)'
-    ctx.font = '16px "Inter", sans-serif'
-    ctx.fillText('For being absolutely, unequivocally, wonderfully', 400, 390)
-
-    ctx.save()
-    ctx.shadowColor = 'rgba(212, 163, 71, 0.2)'
-    ctx.shadowBlur = 6
-    ctx.fillStyle = '#d4a373'
-    ctx.font = 'bold 32px "Great Vibes", "Playfair Display", serif'
-    ctx.fillText('One of a kind \u2728', 400, 460)
-    ctx.restore()
-
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.15)'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.moveTo(320, 500)
-    ctx.lineTo(480, 500)
-    ctx.stroke()
 
     cvs.toBlob((blob) => {
       if (!blob) return
@@ -217,7 +249,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
           transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
         />
         <div className="relative z-10">
-          <div className="text-5xl mb-4">💕</div>
+          <div className="text-5xl mb-4"><span className="mr-2">🧸</span>💕</div>
           <h2 className="text-2xl sm:text-3xl text-starlight mb-2">
             Certificate of Awesomeness
           </h2>
