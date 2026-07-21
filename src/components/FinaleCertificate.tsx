@@ -23,6 +23,36 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.stroke()
 }
 
+function drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r1: number, r2: number, alpha: number) {
+  ctx.save()
+  ctx.globalAlpha = alpha
+  ctx.fillStyle = '#d4a373'
+  ctx.beginPath()
+  for (let i = 0; i < 8; i++) {
+    const r = i % 2 === 0 ? r1 : r2
+    const a = (i * Math.PI) / 4 - Math.PI / 2
+    const x = cx + r * Math.cos(a)
+    const y = cy + r * Math.sin(a)
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+  }
+  ctx.closePath()
+  ctx.fill()
+  ctx.restore()
+}
+
+function drawDiamond(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
+  ctx.save()
+  ctx.fillStyle = 'rgba(212, 163, 71, 0.4)'
+  ctx.beginPath()
+  ctx.moveTo(cx, cy - size)
+  ctx.lineTo(cx + size, cy)
+  ctx.lineTo(cx, cy + size)
+  ctx.lineTo(cx - size, cy)
+  ctx.closePath()
+  ctx.fill()
+  ctx.restore()
+}
+
 export function FinaleCertificate({ name }: FinaleCertificateProps) {
   const candleBlown = useStore((s) => s.candleBlown)
 
@@ -39,45 +69,98 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.fillStyle = grad
     ctx.fillRect(0, 0, 800, 600)
 
-    ctx.shadowColor = 'rgba(212, 163, 71, 0.25)'
-    ctx.shadowBlur = 60
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.06)'
+    ctx.fillStyle = 'rgba(212, 163, 71, 0.08)'
+    ;[[60,80],[740,60],[120,520],[680,540],[40,300],[760,300],[400,50],[400,570]].forEach(([x,y]) => {
+      ctx.beginPath()
+      ctx.arc(x, y, 1.5, 0, Math.PI * 2)
+      ctx.fill()
+    })
+
+    ctx.save()
+    ctx.shadowColor = 'rgba(212, 163, 71, 0.2)'
+    ctx.shadowBlur = 80
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.04)'
     ctx.lineWidth = 1
     roundRect(ctx, 20, 20, 760, 560, 24)
-    ctx.shadowBlur = 0
+    ctx.restore()
+
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.15)'
+    ctx.lineWidth = 1
+    roundRect(ctx, 28, 28, 744, 544, 20)
 
     ctx.strokeStyle = 'rgba(212, 163, 71, 0.35)'
     ctx.lineWidth = 3
-    roundRect(ctx, 24, 24, 752, 552, 22)
+    roundRect(ctx, 32, 32, 736, 536, 18)
 
+    drawStar(ctx, 44, 44, 8, 4, 0.35)
+    drawStar(ctx, 756, 44, 8, 4, 0.35)
+    drawStar(ctx, 44, 556, 8, 4, 0.35)
+    drawStar(ctx, 756, 556, 8, 4, 0.35)
+
+    ctx.save()
+    ctx.font = '40px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('\uD83D\uDC95', 400, 100)
+    ctx.restore()
+
+    ctx.save()
+    ctx.shadowColor = 'rgba(212, 163, 71, 0.3)'
+    ctx.shadowBlur = 10
     ctx.fillStyle = '#d4a373'
     ctx.font = 'bold 30px "Great Vibes", "Playfair Display", serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('Certificate of Awesomeness', 400, 155)
+    ctx.fillText('Certificate of Awesomeness', 400, 160)
+    ctx.restore()
 
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.25)'
+    drawStar(ctx, 250, 160, 4, 2, 0.2)
+    drawStar(ctx, 550, 160, 4, 2, 0.2)
+
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.2)'
     ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.moveTo(300, 190)
-    ctx.lineTo(500, 190)
+    ctx.moveTo(280, 200)
+    ctx.lineTo(380, 200)
     ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(420, 200)
+    ctx.lineTo(520, 200)
+    ctx.stroke()
+    drawDiamond(ctx, 400, 200, 4)
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
     ctx.font = '12px "Inter", sans-serif'
-    ctx.fillText('Officially awarded to', 400, 240)
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('Officially awarded to', 400, 255)
 
+    ctx.save()
+    ctx.shadowColor = 'rgba(212, 163, 71, 0.2)'
+    ctx.shadowBlur = 8
     ctx.fillStyle = 'rgba(255, 255, 255, 0.9)'
     ctx.font = 'bold 44px "Great Vibes", "Playfair Display", serif'
-    ctx.fillText(name.toUpperCase(), 400, 310)
+    ctx.fillText(name.toUpperCase(), 400, 320)
+    ctx.restore()
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.4)'
     ctx.font = '16px "Inter", sans-serif'
-    ctx.fillText('For being absolutely, unequivocally, wonderfully', 400, 380)
+    ctx.fillText('For being absolutely, unequivocally, wonderfully', 400, 390)
 
+    ctx.save()
+    ctx.shadowColor = 'rgba(212, 163, 71, 0.2)'
+    ctx.shadowBlur = 6
     ctx.fillStyle = '#d4a373'
     ctx.font = 'bold 32px "Great Vibes", "Playfair Display", serif'
-    ctx.fillText('One of a kind \u2728', 400, 450)
+    ctx.fillText('One of a kind \u2728', 400, 460)
+    ctx.restore()
+
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.15)'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(320, 500)
+    ctx.lineTo(480, 500)
+    ctx.stroke()
 
     cvs.toBlob((blob) => {
       if (!blob) return
@@ -134,7 +217,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
           transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
         />
         <div className="relative z-10">
-          <div className="text-5xl mb-4">🎂</div>
+          <div className="text-5xl mb-4">💕</div>
           <h2 className="text-2xl sm:text-3xl text-starlight mb-2">
             Certificate of Awesomeness
           </h2>
