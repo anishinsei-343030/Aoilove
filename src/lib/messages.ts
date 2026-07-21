@@ -211,4 +211,9 @@ export const reasonsList = [
   'You are smarter, stronger, and more capable than you give yourself credit for. 👑',
   'The world feels warmer, kinder, and more magical with you in it. 🌸',
   'You are completely, irreplaceably, wonderfully you. And that is the best thing anyone can be. ✨',
+  'Your kindness has a ripple effect — you\'ve touched more hearts than you\'ll ever know. 🌊',
+  'The way you care about the little things shows how big your heart really is. 🕯️',
+  'You\'ve been through storms and still come out radiating light. That\'s real strength. 🦋',
+  'Every time you laugh, the world becomes a better place. Never stop laughing. 💫',
+  'You inspire people just by existing — and you don\'t even realize it. 🌟',
 ]
