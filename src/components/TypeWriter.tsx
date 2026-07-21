@@ -14,10 +14,20 @@ export function TypeWriter({ lines, onComplete, className = '' }: TypeWriterProp
   const [charIndex, setCharIndex] = useState(0)
   const [isDeleting, setIsDeleting] = useState(false)
   const [done, setDone] = useState(false)
+  const [reduced, setReduced] = useState(false)
 
   const currentLine = lines[lineIndex] ?? ''
 
   useEffect(() => {
+    setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  }, [])
+
+  useEffect(() => {
+    if (reduced) {
+      setDone(true)
+      onComplete()
+      return
+    }
     if (done) return
 
     const timeout = setTimeout(
@@ -46,7 +56,7 @@ export function TypeWriter({ lines, onComplete, className = '' }: TypeWriterProp
     )
 
     return () => clearTimeout(timeout)
-  }, [charIndex, lineIndex, isDeleting, done, currentLine, lines, onComplete])
+  }, [charIndex, lineIndex, isDeleting, done, currentLine, lines, onComplete, reduced])
 
   return (
     <div className={`font-serif text-2xl sm:text-3xl md:text-4xl tracking-wide ${className}`}>

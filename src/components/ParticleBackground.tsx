@@ -7,7 +7,12 @@ import * as THREE from 'three'
 
 function ParticleField() {
   const ref = useRef<THREE.Points>(null)
-  const count = 2000
+  const reducedRef = useRef(false)
+  const count = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 600 : 2000
+
+  useMemo(() => {
+    reducedRef.current = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  }, [])
 
   const positions = useMemo(() => {
     const pos = new Float32Array(count * 3)
@@ -37,7 +42,7 @@ function ParticleField() {
   }, [])
 
   useFrame((_, delta) => {
-    if (ref.current) {
+    if (ref.current && !reducedRef.current) {
       ref.current.rotation.x += delta * 0.015
       ref.current.rotation.y += delta * 0.01
     }

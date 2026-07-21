@@ -61,10 +61,15 @@ function easeOutQuart(x: number) {
 
 export function FlowerAnimation() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const reducedRef = useRef(false)
+
+  useEffect(() => {
+    reducedRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas || reducedRef.current) return
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
 
     let width: number

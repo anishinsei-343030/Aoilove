@@ -32,6 +32,7 @@ export function StageNavigation() {
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: i * 0.1 }}
+          aria-label={`Go to ${stage.label}`}
           onClick={() => {
             setStage(i)
             router.push(stage.href)

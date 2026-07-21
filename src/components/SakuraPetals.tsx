@@ -17,6 +17,7 @@ export function SakuraPetals({ count = 30 }: { count?: number }) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const container = containerRef.current
     if (!container) return
 
