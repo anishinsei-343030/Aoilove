@@ -1,43 +1,98 @@
 'use client'
 
-import { useRef, useCallback } from 'react'
+import { useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '@/store/useStore'
-import html2canvas from 'html2canvas'
 
 interface FinaleCertificateProps {
   name: string
 }
 
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.lineTo(x + w - r, y)
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r)
+  ctx.lineTo(x + w, y + h - r)
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
+  ctx.lineTo(x + r, y + h)
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r)
+  ctx.lineTo(x, y + r)
+  ctx.quadraticCurveTo(x, y, x + r, y)
+  ctx.closePath()
+  ctx.stroke()
+}
+
 export function FinaleCertificate({ name }: FinaleCertificateProps) {
   const candleBlown = useStore((s) => s.candleBlown)
-  const certRef = useRef<HTMLDivElement>(null)
 
-  const handleDownload = useCallback(async () => {
-    if (!certRef.current) return
-    try {
-      const canvas = await html2canvas(certRef.current, {
-        scale: 2,
-        backgroundColor: '#0a0520',
-      })
-      canvas.toBlob((blob) => {
-        if (!blob) return
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `certificate-${name.toLowerCase().replace(/\s+/g, '-')}.png`
-        a.click()
-        URL.revokeObjectURL(url)
-      })
-    } catch (err) {
-      console.error('Certificate download failed:', err)
-    }
+  const handleDownload = useCallback(() => {
+    const cvs = document.createElement('canvas')
+    cvs.width = 800
+    cvs.height = 600
+    const ctx = cvs.getContext('2d')
+    if (!ctx) return
+
+    const grad = ctx.createRadialGradient(400, 300, 0, 400, 300, 500)
+    grad.addColorStop(0, '#1a1040')
+    grad.addColorStop(1, '#0a0520')
+    ctx.fillStyle = grad
+    ctx.fillRect(0, 0, 800, 600)
+
+    ctx.shadowColor = 'rgba(212, 163, 71, 0.25)'
+    ctx.shadowBlur = 60
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.06)'
+    ctx.lineWidth = 1
+    roundRect(ctx, 20, 20, 760, 560, 24)
+    ctx.shadowBlur = 0
+
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.35)'
+    ctx.lineWidth = 3
+    roundRect(ctx, 24, 24, 752, 552, 22)
+
+    ctx.fillStyle = '#d4a373'
+    ctx.font = 'bold 30px "Great Vibes", "Playfair Display", serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('Certificate of Awesomeness', 400, 155)
+
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.25)'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(300, 190)
+    ctx.lineTo(500, 190)
+    ctx.stroke()
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
+    ctx.font = '12px "Inter", sans-serif'
+    ctx.fillText('Officially awarded to', 400, 240)
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)'
+    ctx.font = 'bold 44px "Great Vibes", "Playfair Display", serif'
+    ctx.fillText(name.toUpperCase(), 400, 310)
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)'
+    ctx.font = '16px "Inter", sans-serif'
+    ctx.fillText('For being absolutely, unequivocally, wonderfully', 400, 380)
+
+    ctx.fillStyle = '#d4a373'
+    ctx.font = 'bold 32px "Great Vibes", "Playfair Display", serif'
+    ctx.fillText('One of a kind \u2728', 400, 450)
+
+    cvs.toBlob((blob) => {
+      if (!blob) return
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `certificate-${name.toLowerCase().replace(/\s+/g, '-')}.png`
+      a.click()
+      URL.revokeObjectURL(url)
+    })
   }, [name])
 
   return (
     <>
       <motion.div
-        ref={certRef}
         className="relative px-8 py-12 sm:px-16 sm:py-16 rounded-2xl border-2 border-starlight/30 bg-deep-space/80 backdrop-blur-sm text-center max-w-lg w-full mx-auto overflow-hidden"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={
