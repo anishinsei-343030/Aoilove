@@ -1,14 +1,13 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { ParticleBackground } from '@/components/ParticleBackground'
 import { StageNavigation } from '@/components/StageNavigation'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { useIntersectionReveal } from '@/hooks/useIntersectionReveal'
-import { useStore, pageRoutes } from '@/store/useStore'
+import { useStore } from '@/store/useStore'
 import { timelineMoments } from '@/lib/messages'
 
 function TimelineSection({
@@ -65,19 +64,7 @@ function TimelineSection({
 
 export default function Timeline() {
   const setStage = useStore((s) => s.setStage)
-  const completedStages = useStore((s) => s.completedStages)
-  const router = useRouter()
-
   useEffect(() => { setStage(1) }, [setStage])
-
-  useEffect(() => {
-    if (completedStages.includes(1)) {
-      const timer = setTimeout(() => {
-        router.push(pageRoutes[2])
-      }, 2000)
-      return () => clearTimeout(timer)
-    }
-  }, [completedStages, router])
 
   return (
     <>

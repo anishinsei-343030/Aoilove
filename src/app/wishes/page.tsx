@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { ParticleBackground } from '@/components/ParticleBackground'
 import { StageNavigation } from '@/components/StageNavigation'
@@ -10,25 +9,14 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { WishCard } from '@/components/WishCard'
 import { WishWell } from '@/components/WishWell'
 import { FloatingPandas } from '@/components/FloatingPandas'
-import { useStore, pageRoutes } from '@/store/useStore'
+import { useStore } from '@/store/useStore'
 import { wishesList } from '@/lib/messages'
 
 export default function Wishes() {
   const setStage = useStore((s) => s.setStage)
   const completeStage = useStore((s) => s.completeStage)
-  const completedStages = useStore((s) => s.completedStages)
-  const router = useRouter()
 
   useEffect(() => { setStage(4) }, [setStage])
-
-  useEffect(() => {
-    if (completedStages.includes(4)) {
-      const timer = setTimeout(() => {
-        router.push(pageRoutes[5])
-      }, 2500)
-      return () => clearTimeout(timer)
-    }
-  }, [completedStages, router])
 
   return (
     <>

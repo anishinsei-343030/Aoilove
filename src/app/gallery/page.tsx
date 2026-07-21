@@ -1,21 +1,17 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { FlowerAnimation } from '@/components/FlowerAnimation'
 import { StageNavigation } from '@/components/StageNavigation'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { PolaroidGrid } from '@/components/PolaroidGrid'
-import { useStore, pageRoutes } from '@/store/useStore'
+import { useStore } from '@/store/useStore'
 
 export default function Gallery() {
   const setStage = useStore((s) => s.setStage)
   const completeStage = useStore((s) => s.completeStage)
-  const completedStages = useStore((s) => s.completedStages)
-  const router = useRouter()
-
   useEffect(() => { setStage(2) }, [setStage])
   const bottomRef = useRef<HTMLDivElement>(null)
 
@@ -34,15 +30,6 @@ export default function Gallery() {
     observer.observe(el)
     return () => observer.disconnect()
   }, [completeStage])
-
-  useEffect(() => {
-    if (completedStages.includes(2)) {
-      const timer = setTimeout(() => {
-        router.push(pageRoutes[3])
-      }, 2500)
-      return () => clearTimeout(timer)
-    }
-  }, [completedStages, router])
 
   return (
     <>

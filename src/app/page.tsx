@@ -1,29 +1,23 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { TypeWriter } from '@/components/TypeWriter'
 import { ParticleBackground } from '@/components/ParticleBackground'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { useStore, pageRoutes } from '@/store/useStore'
+import { useStore } from '@/store/useStore'
 import { openingLines } from '@/lib/messages'
 
 export default function Landing() {
   const [introDone, setIntroDone] = useState(false)
   const completeStage = useStore((s) => s.completeStage)
-  const router = useRouter()
 
   useEffect(() => {
     if (!introDone) return
     completeStage(0)
-    const timer = setTimeout(() => {
-      router.push(pageRoutes[1])
-    }, 2500)
-    return () => clearTimeout(timer)
-  }, [introDone, completeStage, router])
+  }, [introDone, completeStage])
 
   return (
     <>
