@@ -1,7 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useCallback, useReducer } from 'react'
+import { useEffect, useRef, useCallback } from 'react'
 import { useStore } from '@/store/useStore'
+
+let _resumeAndPlay: (() => void) | null = null
+export function resumeAudio() { _resumeAndPlay?.() }
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
   const ctxRef = useRef<AudioContext | null>(null)
@@ -9,7 +12,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const gainRef = useRef<GainNode | null>(null)
   const wasStoppedRef = useRef(false)
   const loadGenRef = useRef(0)
-  const [unlocked, touch] = useReducer((x: number) => x + 1, 0)
 
   const audioEnabled = useStore((s) => s.audioEnabled)
   const currentTrack = useStore((s) => s.currentTrack)
@@ -45,7 +47,22 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [nextTrack])
 
-  // Init AudioContext + gesture listener (runs once)
+  // Expose resume function for external callers
+  const loadAndPlayRef = useRef(loadAndPlay)
+  loadAndPlayRef.current = loadAndPlay
+
+  useEffect(() => {
+    _resumeAndPlay = () => {
+      const ctx = ctxRef.current
+      if (!ctx) return
+      if (ctx.state === 'suspended') ctx.resume()
+      const s = useStore.getState()
+      if (s.audioEnabled) loadAndPlayRef.current(s.currentTrack)
+    }
+    return () => { _resumeAndPlay = null }
+  }, [])
+
+  // Init AudioContext on mount
   useEffect(() => {
     const ctx = new AudioContext()
     const gain = ctx.createGain()
@@ -54,30 +71,19 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     ctxRef.current = ctx
     gainRef.current = gain
 
-    const handler = () => {
-      if (ctx.state === 'suspended') ctx.resume()
-      touch()
-    }
-    document.addEventListener('pointerdown', handler)
-    document.addEventListener('touchend', handler)
-    document.addEventListener('keydown', handler)
-
     return () => {
-      document.removeEventListener('pointerdown', handler)
-      document.removeEventListener('touchend', handler)
-      document.removeEventListener('keydown', handler)
       wasStoppedRef.current = true
       if (sourceRef.current) { try { sourceRef.current.stop() } catch {} }
       ctx.close()
     }
   }, [])
 
-  // Play when ready + track/enabled changes
+  // Play when track or audioEnabled changes
   useEffect(() => {
     const ctx = ctxRef.current
     if (!ctx || ctx.state === 'suspended' || !audioEnabled) return
     loadAndPlay(currentTrack)
-  }, [unlocked, currentTrack, audioEnabled, loadAndPlay])
+  }, [currentTrack, audioEnabled, loadAndPlay])
 
   // Stop when audio is disabled
   useEffect(() => {

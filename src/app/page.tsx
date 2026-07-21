@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { TypeWriter } from '@/components/TypeWriter'
@@ -9,6 +9,7 @@ import { SakuraPetals } from '@/components/SakuraPetals'
 import { LoveRing } from '@/components/LoveRing'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { StageNavigation } from '@/components/StageNavigation'
+import { resumeAudio } from '@/components/AudioProvider'
 import { useStore } from '@/store/useStore'
 import { openingLines } from '@/lib/messages'
 
@@ -17,21 +18,12 @@ export default function Landing() {
   const [navigating, setNavigating] = useState(false)
   const router = useRouter()
   const completeStage = useStore((s) => s.completeStage)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const goToTimeline = () => {
+    resumeAudio()
     setNavigating(true)
     setTimeout(() => router.push('/timeline'), 600)
   }
-
-  useEffect(() => {
-    if (!introDone) return
-    completeStage(0)
-    timerRef.current = setTimeout(goToTimeline, 3500)
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current)
-    }
-  }, [introDone, completeStage])
 
   return (
     <>
@@ -76,19 +68,12 @@ export default function Landing() {
                 className="mt-10 px-8 py-3 rounded-full border border-starlight/40 text-starlight text-sm tracking-wider hover:bg-starlight/10 hover:border-starlight transition-colors"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => {
-                  if (timerRef.current) clearTimeout(timerRef.current)
-                  goToTimeline()
-                }}
+                onClick={goToTimeline}
               >
                 {navigating ? 'Opening...' : 'Begin the Journey'}
               </motion.button>
 
-              {!navigating && (
-                <p className="text-white/15 text-xs mt-4 animate-pulse">
-                  Auto-advancing in a moment...
-                </p>
-              )}
+
             </motion.div>
           )}
         </AnimatePresence>
