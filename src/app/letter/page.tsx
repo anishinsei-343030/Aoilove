@@ -41,7 +41,7 @@ export default function Letter() {
       <main className="relative z-10 min-h-screen">
         <div className="pt-24 pb-8 text-center px-6">
           <motion.h1
-            className="font-serif text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-sakura to-starlight bg-clip-text text-transparent"
+            className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-sakura to-starlight bg-clip-text text-transparent"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
@@ -57,9 +57,9 @@ export default function Letter() {
           </motion.p>
         </div>
 
-        <div className="max-w-xl mx-auto px-6 pb-16">
+        <div className="max-w-xl mx-auto px-6 pb-24 md:pb-16">
           <ScratchCard className="mb-8" onRevealed={() => completeStage(3)}>
-            <div className="font-serif text-white/80 leading-relaxed space-y-4 whitespace-pre-line">
+            <div className="font-body-serif text-white/80 leading-relaxed space-y-4 whitespace-pre-line">
               {letterContent}
             </div>
           </ScratchCard>
@@ -71,7 +71,7 @@ export default function Letter() {
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
           >
-            <h2 className="text-center font-serif text-xl text-white/70 mb-6">
+            <h2 className="text-center text-xl text-white/70 mb-6">
               Reasons today is special ✨
             </h2>
             <div className="space-y-4">

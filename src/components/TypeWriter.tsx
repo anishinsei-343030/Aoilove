@@ -59,7 +59,7 @@ export function TypeWriter({ lines, onComplete, className = '' }: TypeWriterProp
   }, [charIndex, lineIndex, isDeleting, done, currentLine, lines, onComplete, reduced])
 
   return (
-    <div className={`font-serif text-2xl sm:text-3xl md:text-4xl tracking-wide ${className}`}>
+    <div className={`font-body-serif text-2xl sm:text-3xl md:text-4xl tracking-wide ${className}`}>
       <AnimatePresence mode="wait">
         <motion.span
           key={lineIndex}

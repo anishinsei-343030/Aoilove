@@ -2,12 +2,15 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import { celebrate } from '@/lib/celebrate'
+
+const MAX_LENGTH = 300
 
 export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
   const [wish, setWish] = useState('')
   const [sent, setSent] = useState(false)
   const [error, setError] = useState(false)
+  const [sending, setSending] = useState(false)
 
   const handleSend = () => {
     const trimmed = wish.trim()
@@ -15,14 +18,13 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
       setError(true)
       return
     }
-    setSent(true)
-    onWishSent?.()
-    confetti({
-      particleCount: 80,
-      spread: 70,
-      origin: { y: 0.7 },
-      colors: ['#a78bfa', '#22d3ee', '#ff8fa3'],
-    })
+    setSending(true)
+    setTimeout(() => {
+      setSending(false)
+      setSent(true)
+      onWishSent?.()
+      celebrate({ particleCount: 80, spread: 70, origin: { y: 0.7 } })
+    }, 600)
   }
 
   return (
@@ -34,37 +36,66 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
           viewport={{ once: true }}
           className="text-center"
         >
-          <p className="text-white/70 font-serif text-lg mb-2">
+          <p className="text-white/70 font-heading text-lg mb-2">
             Cast your own wish into the universe 🌌
           </p>
           <p className="text-white/30 text-sm mb-6">
             Write a birthday wish for Aoi
           </p>
-          <textarea
-            value={wish}
-            onChange={(e) => {
-              setWish(e.target.value)
-              setError(false)
-            }}
-            placeholder="Dear universe, I wish for Aoi..."
-            rows={3}
-            maxLength={300}
-            className={`w-full max-w-md mx-auto block bg-glass border ${
-              error ? 'border-sakura-dark' : 'border-glass-border'
-            } rounded-xl px-5 py-3 text-white placeholder-white/20 outline-none transition-all resize-none focus:border-starlight`}
-          />
+          <div className="relative w-full max-w-md mx-auto">
+            <textarea
+              value={wish}
+              onChange={(e) => {
+                setWish(e.target.value.slice(0, MAX_LENGTH))
+                setError(false)
+              }}
+              placeholder="Dear universe, I wish for Aoi..."
+              rows={3}
+              maxLength={MAX_LENGTH}
+              className={`w-full block bg-glass border ${
+                error ? 'border-sakura-dark' : 'border-glass-border'
+              } rounded-xl px-5 py-3 text-white placeholder-white/20 outline-none transition-all resize-none focus:border-starlight`}
+            />
+            <div
+              className={`absolute bottom-3 right-3 text-xs transition-colors ${
+                wish.length >= MAX_LENGTH
+                  ? 'text-sakura-dark'
+                  : wish.length > MAX_LENGTH * 0.8
+                    ? 'text-amber-400/60'
+                    : 'text-white/25'
+              }`}
+            >
+              {wish.length}/{MAX_LENGTH}
+            </div>
+          </div>
           {error && (
-            <p className="text-sakura-dark text-sm mt-2">
+            <motion.p
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-sakura-dark text-sm mt-2"
+            >
               Write at least 3 characters for your wish ✨
-            </p>
+            </motion.p>
           )}
           <motion.button
-            className="mt-4 px-8 py-3 rounded-xl bg-starlight/20 border border-starlight/40 text-starlight hover:bg-starlight/30 transition-all font-medium"
+            className="mt-4 px-8 py-3 rounded-xl bg-starlight/20 border border-starlight/40 text-starlight hover:bg-starlight/30 transition-all font-medium relative overflow-hidden"
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={handleSend}
+            disabled={sending}
           >
-            ✨ Send Wish
+            {sending ? (
+              <span className="flex items-center gap-2">
+                <motion.span
+                  className="inline-block w-4 h-4 border-2 border-starlight/60 border-t-transparent rounded-full"
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 0.6, repeat: Infinity, ease: 'linear' }}
+                />
+                Sending...
+              </span>
+            ) : (
+              '✨ Send Wish'
+            )}
           </motion.button>
         </motion.div>
       ) : (
@@ -73,8 +104,14 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
           animate={{ opacity: 1, scale: 1 }}
           className="text-center py-6"
         >
-          <div className="text-4xl mb-3">🌟</div>
-          <p className="text-starlight font-serif text-lg">
+          <motion.div
+            className="text-4xl mb-3"
+            animate={{ scale: [1, 1.2, 1], rotate: [0, 5, -5, 0] }}
+            transition={{ duration: 0.6 }}
+          >
+            🌟
+          </motion.div>
+          <p className="text-starlight font-heading text-lg">
             Your wish has been cast into the stars
           </p>
           <p className="text-white/30 text-sm mt-2">

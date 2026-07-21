@@ -11,7 +11,7 @@ import { FinaleCertificate } from '@/components/FinaleCertificate'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { useStore } from '@/store/useStore'
 import { certificateName, finalMessages, giftMessages } from '@/lib/messages'
-import confetti from 'canvas-confetti'
+import { celebrate } from '@/lib/celebrate'
 
 export default function Finale() {
   const setStage = useStore((s) => s.setStage)
@@ -39,12 +39,7 @@ export default function Finale() {
       )
       return () => clearTimeout(timer)
     }
-    confetti({
-      particleCount: 200,
-      spread: 120,
-      origin: { y: 0.5 },
-      colors: ['#a78bfa', '#22d3ee', '#ff8fa3', '#d4a373', '#ff4d6d'],
-    })
+    celebrate({ particleCount: 200, spread: 120, origin: { y: 0.5 } })
   }, [showMessage, messageIndex])
 
   const randomGiftMessage =
@@ -60,7 +55,7 @@ export default function Finale() {
       <main className="relative z-10 min-h-screen">
         <div className="pt-24 pb-8 text-center px-6">
           <motion.h1
-            className="font-serif text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-sakura via-starlight to-cyan bg-clip-text text-transparent"
+            className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-sakura via-starlight to-cyan bg-clip-text text-transparent"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
@@ -76,7 +71,7 @@ export default function Finale() {
           </motion.p>
         </div>
 
-        <div className="max-w-xl mx-auto px-6 pb-12 flex flex-col items-center gap-8">
+        <div className="max-w-xl mx-auto px-6 pb-24 md:pb-12 flex flex-col items-center gap-8">
           <CandleBlow />
 
           <FinaleCertificate name={name} />
@@ -93,7 +88,7 @@ export default function Finale() {
                 {finalMessages.slice(0, messageIndex).map((msg, i) => (
                   <motion.p
                     key={i}
-                    className={`font-serif mb-2 ${
+                    className={`font-heading mb-2 ${
                       i === finalMessages.length - 1
                         ? 'text-2xl sm:text-3xl bg-gradient-to-r from-sakura via-starlight to-cyan bg-clip-text text-transparent font-bold'
                         : i === finalMessages.length - 2

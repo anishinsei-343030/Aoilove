@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useState, useEffect, useRef } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 
 interface PolaroidProps {
   src: string
@@ -47,10 +47,38 @@ function Polaroid({ src, index, onClick }: PolaroidProps) {
 
 interface LightboxProps {
   index: number
+  total: number
   onClose: () => void
+  onPrev: () => void
+  onNext: () => void
 }
 
-function Lightbox({ index, onClose }: LightboxProps) {
+function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
+  const touchX = useRef(0)
+  const touchDelta = useRef(0)
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowLeft') onPrev()
+      if (e.key === 'ArrowRight') onNext()
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [onClose, onPrev, onNext])
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchX.current = e.touches[0].clientX
+  }
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchDelta.current = e.touches[0].clientX - touchX.current
+  }
+  const handleTouchEnd = () => {
+    if (touchDelta.current > 80) onPrev()
+    else if (touchDelta.current < -80) onNext()
+    touchDelta.current = 0
+  }
+
   return (
     <motion.div
       className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
@@ -58,6 +86,9 @@ function Lightbox({ index, onClose }: LightboxProps) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
     >
       <motion.div
         className="relative max-w-2xl w-full"
@@ -65,13 +96,36 @@ function Lightbox({ index, onClose }: LightboxProps) {
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.8, opacity: 0 }}
         onClick={(e) => e.stopPropagation()}
+        key={index}
       >
         <button
-          className="absolute -top-12 right-0 text-white/60 hover:text-white transition-colors text-xl"
+          className="absolute -top-12 right-0 text-white/60 hover:text-white transition-colors text-xl z-10"
           onClick={onClose}
+          aria-label="Close lightbox"
         >
           ✕
         </button>
+        {total > 1 && (
+          <>
+            <button
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white/60 hover:text-white flex items-center justify-center transition-all backdrop-blur-sm z-10"
+              onClick={(e) => { e.stopPropagation(); onPrev() }}
+              aria-label="Previous photo"
+            >
+              ‹
+            </button>
+            <button
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white/60 hover:text-white flex items-center justify-center transition-all backdrop-blur-sm z-10"
+              onClick={(e) => { e.stopPropagation(); onNext() }}
+              aria-label="Next photo"
+            >
+              ›
+            </button>
+            <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-white/40 text-xs tracking-wider">
+              {index + 1} / {total}
+            </div>
+          </>
+        )}
         <div className="bg-white/10 backdrop-blur-sm p-6 pb-10 rounded-sm shadow-2xl">
           <div className="w-full aspect-square bg-white/5 rounded-sm flex items-center justify-center">
             <div className="text-center">
@@ -86,7 +140,7 @@ function Lightbox({ index, onClose }: LightboxProps) {
               </p>
             </div>
           </div>
-          <p className="text-white/70 text-center mt-4 font-serif text-lg">
+          <p className="text-white/70 text-center mt-4 font-heading text-lg">
             A beautiful memory ✨
           </p>
         </div>
@@ -97,11 +151,19 @@ function Lightbox({ index, onClose }: LightboxProps) {
 
 export function PolaroidGrid() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const total = 10
+
+  const handlePrev = () => {
+    setLightboxIndex((i) => (i !== null ? (i - 1 + total) % total : 0))
+  }
+  const handleNext = () => {
+    setLightboxIndex((i) => (i !== null ? (i + 1) % total : 0))
+  }
 
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 justify-items-center">
-        {Array.from({ length: 10 }, (_, i) => (
+        {Array.from({ length: total }, (_, i) => (
           <Polaroid
             key={i}
             src={`/photos/photo-${i + 1}.jpg`}
@@ -110,12 +172,17 @@ export function PolaroidGrid() {
           />
         ))}
       </div>
-      {lightboxIndex !== null && (
-        <Lightbox
-          index={lightboxIndex}
-          onClose={() => setLightboxIndex(null)}
-        />
-      )}
+      <AnimatePresence>
+        {lightboxIndex !== null && (
+          <Lightbox
+            index={lightboxIndex}
+            total={total}
+            onClose={() => setLightboxIndex(null)}
+            onPrev={handlePrev}
+            onNext={handleNext}
+          />
+        )}
+      </AnimatePresence>
     </>
   )
 }

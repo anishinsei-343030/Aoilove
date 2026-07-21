@@ -31,7 +31,7 @@ export default function Landing() {
       <SakuraPetals count={25} />
       <AmbientAudio />
       <ThemeToggle />
-      <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6">
+      <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 pb-24 md:pb-0">
         <AnimatePresence mode="wait">
           {!introDone ? (
             <motion.div
@@ -55,7 +55,7 @@ export default function Landing() {
             >
               <motion.div className="text-center">
                 <div className="text-5xl mb-4">🎉</div>
-                <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-starlight via-cyan to-sakura bg-clip-text text-transparent">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-starlight via-cyan to-sakura bg-clip-text text-transparent">
                   This is for you
                 </h1>
                 <p className="text-white/40 text-sm mt-3 tracking-wider">

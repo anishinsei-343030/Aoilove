@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 
 interface ScratchCardProps {
@@ -11,22 +11,43 @@ interface ScratchCardProps {
 
 export function ScratchCard({ children, className = '', onRevealed }: ScratchCardProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
   const [scratched, setScratched] = useState(false)
   const isDrawing = useRef(false)
+  const [size, setSize] = useState({ w: 400, h: 300 })
 
-  const initCanvas = (canvas: HTMLCanvasElement | null) => {
-    if (!canvas || scratched) return
-    canvasRef.current = canvas
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const ro = new ResizeObserver((entries) => {
+      for (const e of entries) {
+        const { width, height } = e.contentRect
+        if (width > 0 && height > 0) {
+          setSize({ w: Math.round(width), h: Math.round(height) })
+        }
+      }
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (scratched) return
+    const canvas = canvasRef.current
+    if (!canvas) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     ctx.fillStyle = '#8b5cf6'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.fillStyle = '#a78bfa'
     const text = 'Scratch to reveal ✨'
-    ctx.font = 'bold 20px Playfair Display, serif'
+    ctx.font = `bold ${Math.min(20, size.w * 0.05)}px Playfair Display, serif`
     ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
     ctx.fillText(text, canvas.width / 2, canvas.height / 2)
-  }
+  }, [size, scratched])
+
+  const brushRadius = Math.max(16, Math.min(24, size.w * 0.06))
 
   const handlePointerDown = () => {
     isDrawing.current = true
@@ -48,7 +69,7 @@ export function ScratchCard({ children, className = '', onRevealed }: ScratchCar
     const y = e.clientY - rect.top
     ctx.globalCompositeOperation = 'destination-out'
     ctx.beginPath()
-    ctx.arc(x, y, 24, 0, Math.PI * 2)
+    ctx.arc(x, y, brushRadius, 0, Math.PI * 2)
     ctx.fill()
   }
 
@@ -62,22 +83,23 @@ export function ScratchCard({ children, className = '', onRevealed }: ScratchCar
     for (let i = 3; i < data.length; i += 4) {
       if (data[i] === 0) clear++
     }
-    if (clear / (canvas.width * canvas.height) > 0.5) {
+    const threshold = size.w < 380 ? 0.35 : 0.5
+    if (clear / (canvas.width * canvas.height) > threshold) {
       setScratched(true)
       onRevealed?.()
     }
   }
 
   return (
-    <div className={`relative ${className}`}>
+    <div ref={containerRef} className={`relative ${className}`}>
       <div className="p-6 sm:p-10 rounded-2xl bg-white/5 border border-glass-border">
         {children}
       </div>
       {!scratched && (
         <canvas
-          ref={initCanvas}
-          width={400}
-          height={300}
+          ref={canvasRef}
+          width={size.w}
+          height={size.h}
           className="absolute inset-0 w-full h-full rounded-2xl cursor-crosshair touch-none"
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}

@@ -48,7 +48,7 @@ function TimelineSection({
           />
           <div className="text-3xl mb-2">{moment.icon}</div>
           <h2
-            className="font-serif text-2xl sm:text-3xl mb-1"
+            className="text-2xl sm:text-3xl mb-1"
             style={{ color: moment.color }}
           >
             {moment.title}
@@ -85,10 +85,10 @@ export default function Timeline() {
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />
-      <main className="relative z-10">
+      <main className="relative z-10 pb-24 md:pb-12">
         <div className="pt-24 pb-8 text-center px-6">
           <motion.h1
-            className="font-serif text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-starlight to-sakura bg-clip-text text-transparent"
+            className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-starlight to-sakura bg-clip-text text-transparent"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >

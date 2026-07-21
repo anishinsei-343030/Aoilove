@@ -1,23 +1,56 @@
 'use client'
 
+import { useRef, useEffect, useState } from 'react'
 import { useStore } from '@/store/useStore'
-import { useAudioSynth } from '@/hooks/useAudioSynth'
 import { motion } from 'framer-motion'
-import { useEffect } from 'react'
 
 export function AmbientAudio() {
   const audioEnabled = useStore((s) => s.audioEnabled)
   const toggleAudio = useStore((s) => s.toggleAudio)
-  const { startAmbient, stopAmbient } = useAudioSynth()
+  const currentTrack = useStore((s) => s.currentTrack)
+  const nextTrack = useStore((s) => s.nextTrack)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const [unlocked, setUnlocked] = useState(false)
 
   useEffect(() => {
-    if (audioEnabled) {
-      startAmbient()
-    } else {
-      stopAmbient()
+    if (!audioRef.current) {
+      audioRef.current = new Audio()
+      audioRef.current.loop = true
+      audioRef.current.volume = 0.5
     }
-    return () => stopAmbient()
-  }, [audioEnabled, startAmbient, stopAmbient])
+    return () => {
+      audioRef.current?.pause()
+      audioRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!audioRef.current) return
+    audioRef.current.src = `/music/track-${currentTrack + 1}.mp3`
+    if (audioEnabled && unlocked) {
+      audioRef.current.play().catch(() => {})
+    }
+  }, [currentTrack])
+
+  useEffect(() => {
+    if (!audioRef.current) return
+    if (audioEnabled) {
+      if (unlocked) {
+        audioRef.current.play().catch(() => {})
+      }
+    } else {
+      audioRef.current.pause()
+    }
+  }, [audioEnabled, unlocked])
+
+  const handleClick = () => {
+    if (!audioEnabled) {
+      setUnlocked(true)
+      toggleAudio()
+    } else {
+      nextTrack()
+    }
+  }
 
   return (
     <motion.button
@@ -25,8 +58,12 @@ export function AmbientAudio() {
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 1.5 }}
-      onClick={toggleAudio}
-      aria-label={audioEnabled ? 'Mute music' : 'Play music'}
+      onClick={handleClick}
+      aria-label={
+        audioEnabled
+          ? `Now playing: Track ${currentTrack + 1}. Click to switch.`
+          : 'Play music'
+      }
     >
       {audioEnabled ? (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

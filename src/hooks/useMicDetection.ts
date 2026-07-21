@@ -1,13 +1,17 @@
 'use client'
 
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, useState } from 'react'
 
 export function useMicDetection() {
   const streamRef = useRef<MediaStream | null>(null)
+  const [micDenied, setMicDenied] = useState(false)
 
   const startListening = useCallback(
     (onBlow: () => void) => {
-      if (!navigator.mediaDevices) return
+      if (!navigator.mediaDevices) {
+        setMicDenied(true)
+        return
+      }
       navigator.mediaDevices
         .getUserMedia({ audio: true })
         .then((stream) => {
@@ -36,7 +40,7 @@ export function useMicDetection() {
           }
           check()
         })
-        .catch(() => {})
+        .catch(() => setMicDenied(true))
     },
     []
   )
@@ -46,5 +50,5 @@ export function useMicDetection() {
     streamRef.current = null
   }, [])
 
-  return { startListening, stopListening }
+  return { startListening, stopListening, micDenied }
 }

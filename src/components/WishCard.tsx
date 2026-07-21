@@ -20,7 +20,7 @@ export function WishCard({ icon, title, text, index }: WishCardProps) {
       whileHover={{ y: -4 }}
     >
       <div className="text-3xl mb-4">{icon}</div>
-      <h3 className="font-serif text-lg text-white/90 mb-2 group-hover:text-starlight transition-colors">
+      <h3 className="text-lg text-white/90 mb-2 group-hover:text-starlight transition-colors">
         {title}
       </h3>
       <p className="text-white/50 text-sm leading-relaxed">{text}</p>
