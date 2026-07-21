@@ -15,6 +15,8 @@ import { letterContent, reasonsList } from '@/lib/messages'
 export default function Letter() {
   const setStage = useStore((s) => s.setStage)
   const completeStage = useStore((s) => s.completeStage)
+  const letterRevealed = useStore((s) => s.letterRevealed)
+  const revealLetter = useStore((s) => s.revealLetter)
 
   useEffect(() => { setStage(3) }, [setStage])
 
@@ -46,7 +48,7 @@ export default function Letter() {
         </div>
 
         <div className="max-w-xl mx-auto px-6 pb-24 md:pb-16">
-          <ScratchCard className="mb-8" onRevealed={() => completeStage(3)}>
+          <ScratchCard className="mb-8" initialRevealed={letterRevealed} onRevealed={() => { completeStage(3); revealLetter() }}>
             <div className="font-body-serif text-white/80 leading-relaxed space-y-4 whitespace-pre-line">
               {letterContent}
             </div>

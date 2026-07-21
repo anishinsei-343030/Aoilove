@@ -30,7 +30,7 @@ function TimelineSection({
   }, [isLast, isVisible, completeStage])
 
   return (
-    <div ref={ref} className="min-h-screen flex items-center justify-center px-6 py-20">
+    <div ref={ref} className="min-h-[70vh] flex items-center justify-center px-6 py-12">
       <motion.div
         className="max-w-xl w-full"
         initial={{ opacity: 0, y: 60 }}

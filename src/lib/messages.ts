@@ -23,6 +23,14 @@ export const timelineMoments = [
     icon: '🌱',
   },
   {
+    title: 'Shared Dreams',
+    subtitle: 'Painting tomorrow, today',
+    description:
+      'We started talking about the future not as a distant place, but as something we were building with our own hands. Every plan, every silly idea — it all felt possible.',
+    color: '#f59e0b',
+    icon: '🌙',
+  },
+  {
     title: 'The Little Things',
     subtitle: 'Moments that matter most',
     description:
@@ -31,12 +39,28 @@ export const timelineMoments = [
     icon: '💫',
   },
   {
+    title: 'Quiet Comfort',
+    subtitle: 'Finding home in each other',
+    description:
+      'The best moments weren\'t planned. They were the quiet ones — a shared glance across the room, the comfort of knowing someone is there without needing to say a word.',
+    color: '#10b981',
+    icon: '🏠',
+  },
+  {
     title: 'Stronger Together',
     subtitle: 'Through every season',
     description:
       'Some chapters are easy, some take work. But every single page is worth it when you\'re writing it with the right person.',
     color: '#22d3ee',
     icon: '🌟',
+  },
+  {
+    title: 'Counting Every Moment',
+    subtitle: 'A collection of memories',
+    description:
+      'Each memory is a star in our sky. Looking back, I see a constellation of moments that led us here — every laugh, every tear, every step.',
+    color: '#ec4899',
+    icon: '✨',
   },
   {
     title: 'Right Here, Right Now',

@@ -7,12 +7,13 @@ interface ScratchCardProps {
   children: React.ReactNode
   className?: string
   onRevealed?: () => void
+  initialRevealed?: boolean
 }
 
-export function ScratchCard({ children, className = '', onRevealed }: ScratchCardProps) {
+export function ScratchCard({ children, className = '', onRevealed, initialRevealed = false }: ScratchCardProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
-  const [scratched, setScratched] = useState(false)
+  const [scratched, setScratched] = useState(initialRevealed)
   const isDrawing = useRef(false)
   const [size, setSize] = useState({ w: 400, h: 300 })
 
