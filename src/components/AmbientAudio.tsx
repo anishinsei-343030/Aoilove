@@ -1,6 +1,5 @@
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
 import { useStore } from '@/store/useStore'
 import { motion } from 'framer-motion'
 
@@ -9,48 +8,6 @@ export function AmbientAudio() {
   const toggleAudio = useStore((s) => s.toggleAudio)
   const currentTrack = useStore((s) => s.currentTrack)
   const nextTrack = useStore((s) => s.nextTrack)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const [unlocked, setUnlocked] = useState(false)
-
-  useEffect(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio()
-      audioRef.current.loop = true
-      audioRef.current.volume = 0.5
-    }
-    return () => {
-      audioRef.current?.pause()
-      audioRef.current = null
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!audioRef.current) return
-    audioRef.current.src = `/music/track-${currentTrack + 1}.mp3`
-    if (audioEnabled && unlocked) {
-      audioRef.current.play().catch(() => {})
-    }
-  }, [currentTrack])
-
-  useEffect(() => {
-    if (!audioRef.current) return
-    if (audioEnabled) {
-      if (unlocked) {
-        audioRef.current.play().catch(() => {})
-      }
-    } else {
-      audioRef.current.pause()
-    }
-  }, [audioEnabled, unlocked])
-
-  const handleClick = () => {
-    if (!audioEnabled) {
-      setUnlocked(true)
-      toggleAudio()
-    } else {
-      nextTrack()
-    }
-  }
 
   return (
     <motion.button
@@ -58,7 +15,7 @@ export function AmbientAudio() {
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 1.5 }}
-      onClick={handleClick}
+      onClick={audioEnabled ? nextTrack : toggleAudio}
       aria-label={
         audioEnabled
           ? `Now playing: Track ${currentTrack + 1}. Click to switch.`

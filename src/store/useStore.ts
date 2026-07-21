@@ -11,6 +11,15 @@ export const tracks = [
   { src: '/music/track-4.mp3', label: 'Track 4' },
 ]
 
+function shuffleArray(len: number): number[] {
+  const arr = Array.from({ length: len }, (_, i) => i)
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[arr[i], arr[j]] = [arr[j], arr[i]]
+  }
+  return arr
+}
+
 interface Store {
   nickname: string
   setNickname: (name: string) => void
@@ -18,6 +27,8 @@ interface Store {
   toggleAudio: () => void
   currentTrack: number
   nextTrack: () => void
+  shuffleOrder: number[]
+  shufflePos: number
   currentStage: number
   setStage: (stage: number) => void
   paletteIndex: number
@@ -34,10 +45,24 @@ export const useStore = create<Store>((set) => ({
   nickname: '',
   setNickname: (name) => set({ nickname: name }),
   audioEnabled: false,
-  toggleAudio: () => set((s) => ({ audioEnabled: !s.audioEnabled })),
+  toggleAudio: () =>
+    set((s) => {
+      const enabling = !s.audioEnabled
+      const order = enabling && s.shuffleOrder.length === 0 ? shuffleArray(tracks.length) : s.shuffleOrder
+      return { audioEnabled: enabling, shuffleOrder: order, shufflePos: enabling && order.length > 0 ? 0 : s.shufflePos, currentTrack: enabling && order.length > 0 ? order[0] : s.currentTrack }
+    }),
   currentTrack: 0,
   nextTrack: () =>
-    set((s) => ({ currentTrack: (s.currentTrack + 1) % tracks.length })),
+    set((s) => {
+      const nextPos = s.shufflePos + 1
+      if (nextPos >= s.shuffleOrder.length) {
+        const newOrder = shuffleArray(tracks.length)
+        return { shuffleOrder: newOrder, shufflePos: 0, currentTrack: newOrder[0] }
+      }
+      return { shufflePos: nextPos, currentTrack: s.shuffleOrder[nextPos] }
+    }),
+  shuffleOrder: [] as number[],
+  shufflePos: 0,
   currentStage: 0,
   setStage: (stage) => set({ currentStage: stage }),
   paletteIndex: 0,
