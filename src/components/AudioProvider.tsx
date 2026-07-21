@@ -47,14 +47,21 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [nextTrack])
 
-  // Expose resume function for external callers
   const loadAndPlayRef = useRef(loadAndPlay)
   loadAndPlayRef.current = loadAndPlay
 
+  // Expose resume function — creates AudioContext on user gesture
   useEffect(() => {
     _resumeAndPlay = () => {
-      const ctx = ctxRef.current
-      if (!ctx) return
+      let ctx = ctxRef.current
+      if (!ctx) {
+        ctx = new AudioContext({ latencyHint: 'playback' })
+        const gain = ctx.createGain()
+        gain.gain.value = 0.5
+        gain.connect(ctx.destination)
+        ctxRef.current = ctx
+        gainRef.current = gain
+      }
       if (ctx.state === 'suspended') ctx.resume()
       const s = useStore.getState()
       if (s.audioEnabled) loadAndPlayRef.current(s.currentTrack)
@@ -62,19 +69,12 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     return () => { _resumeAndPlay = null }
   }, [])
 
-  // Init AudioContext on mount
+  // Cleanup AudioContext on unmount
   useEffect(() => {
-    const ctx = new AudioContext()
-    const gain = ctx.createGain()
-    gain.gain.value = 0.5
-    gain.connect(ctx.destination)
-    ctxRef.current = ctx
-    gainRef.current = gain
-
     return () => {
       wasStoppedRef.current = true
       if (sourceRef.current) { try { sourceRef.current.stop() } catch {} }
-      ctx.close()
+      ctxRef.current?.close()
     }
   }, [])
 
