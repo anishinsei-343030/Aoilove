@@ -29,7 +29,7 @@ const greatVibes = Great_Vibes({
 
 export const metadata: Metadata = {
   title: "For Aoi ✨",
-  description: "A birthday gift from the heart, across the stars.",
+  description: "A gift from the heart, across the stars.",
 };
 
 export default function RootLayout({

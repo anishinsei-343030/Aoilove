@@ -32,7 +32,7 @@ export default function Wishes() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            Birthday Wishes
+            Wishes for You
           </motion.h1>
           <motion.p
             className="text-white/40 text-sm mt-3"

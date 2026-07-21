@@ -31,7 +31,7 @@ export function CandleBlow() {
   }, [candleBlown])
 
   return (
-    <div className="flex flex-col items-center gap-8 py-12" role="region" aria-label="Birthday candle">
+    <div className="flex flex-col items-center gap-8 py-12" role="region" aria-label="Candle">
       <AnimatePresence mode="wait">
         {!candleBlown ? (
           <motion.button

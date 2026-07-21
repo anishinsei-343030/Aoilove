@@ -40,7 +40,7 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
             Cast your own wish into the universe 🌌
           </p>
           <p className="text-white/30 text-sm mb-6">
-            Write a birthday wish for Aoi
+            Write a wish for Aoi
           </p>
           <div className="relative w-full max-w-md mx-auto">
             <textarea

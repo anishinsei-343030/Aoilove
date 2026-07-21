@@ -42,7 +42,7 @@ export const timelineMoments = [
     title: 'Right Here, Right Now',
     subtitle: 'The best is yet to come',
     description:
-      'This isn\'t the end of the story. It\'s the beginning of everything. Happy birthday, Aoi. Here\'s to all the chapters we haven\'t written yet.',
+      'This isn\'t the end of the story. It\'s the beginning of everything. Forever yours, Aoi. Here\'s to all the chapters we haven\'t written yet.',
     color: '#d4a373',
     icon: '🎂',
   },
@@ -109,19 +109,19 @@ export const certificateName = 'AOI'
 export const finalMessages = [
   'Some people grow older.',
   'Legends level up.',
-  'HAPPY BIRTHDAY, AOI',
-  'See you next year, legend.',
+  'FOREVER YOURS, AOI',
+  'See you next time, legend.',
 ]
 
 export const letterContent = `My dearest Aoi,
 
-On this day, the universe decided to create something truly special. And here you are — proof that magic is real, that stars sometimes align to make a person who lights up every room they walk into.
+The universe decided to create something truly special. And here you are — proof that magic is real, that stars sometimes align to make a person who lights up every room they walk into.
 
 I wanted to create something that captures even a fraction of how much you mean. Not just today, but every day. Your laugh, your kindness, your strength — these are the things that make the world a better place.
 
 Thank you for being you. Unapologetically, beautifully, wonderfully you.
 
-This is your day. Your year. Your moment.
+This is your moment. Your story. Your universe.
 
 With all my heart ✨`
 

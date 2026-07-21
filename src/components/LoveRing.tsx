@@ -20,7 +20,7 @@ export function LoveRing() {
 
   if (reduced) return null
 
-  const text = 'happy birthday • forever yours • '.split('')
+  const text = 'forever yours • always & always • '.split('')
 
   return (
     <div className="relative w-24 h-24 sm:w-28 sm:h-28">
