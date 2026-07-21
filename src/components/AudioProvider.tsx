@@ -1,65 +1,92 @@
 'use client'
 
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef, useCallback, useReducer } from 'react'
 import { useStore } from '@/store/useStore'
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
-  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const ctxRef = useRef<AudioContext | null>(null)
+  const sourceRef = useRef<AudioBufferSourceNode | null>(null)
+  const gainRef = useRef<GainNode | null>(null)
+  const wasStoppedRef = useRef(false)
+  const loadGenRef = useRef(0)
+  const [unlocked, touch] = useReducer((x: number) => x + 1, 0)
+
   const audioEnabled = useStore((s) => s.audioEnabled)
   const currentTrack = useStore((s) => s.currentTrack)
   const nextTrack = useStore((s) => s.nextTrack)
 
-  const tryPlay = useCallback(() => {
-    audioRef.current?.play().catch(() => {})
-  }, [])
+  const loadAndPlay = useCallback(async (trackIndex: number) => {
+    const ctx = ctxRef.current
+    const gain = gainRef.current
+    if (!ctx || !gain) return
 
+    const gen = ++loadGenRef.current
+
+    wasStoppedRef.current = true
+    const old = sourceRef.current
+    sourceRef.current = null
+    if (old) { try { old.stop() } catch {} }
+    wasStoppedRef.current = false
+
+    try {
+      const resp = await fetch(`/music/track-${trackIndex + 1}.mp3`)
+      if (gen !== loadGenRef.current) return
+      const buf = await resp.arrayBuffer()
+      if (gen !== loadGenRef.current) return
+      const audioBuf = await ctx.decodeAudioData(buf)
+      if (gen !== loadGenRef.current) return
+
+      const src = ctx.createBufferSource()
+      src.buffer = audioBuf
+      src.connect(gain)
+      src.onended = () => { if (!wasStoppedRef.current) nextTrack() }
+      src.start()
+      sourceRef.current = src
+    } catch {}
+  }, [nextTrack])
+
+  // Init AudioContext + gesture listener (runs once)
   useEffect(() => {
-    const audio = new Audio()
-    audio.loop = false
-    audio.volume = 0.5
-    audio.preload = 'auto'
-    audioRef.current = audio
+    const ctx = new AudioContext()
+    const gain = ctx.createGain()
+    gain.gain.value = 0.5
+    gain.connect(ctx.destination)
+    ctxRef.current = ctx
+    gainRef.current = gain
 
-    const endedHandler = () => nextTrack()
-    audio.addEventListener('ended', endedHandler)
-
-    const unlock = () => tryPlay()
-    document.addEventListener('pointerdown', unlock)
-    document.addEventListener('touchend', unlock)
-    document.addEventListener('keydown', unlock)
-
-    audio.play().catch(() => {})
+    const handler = () => {
+      if (ctx.state === 'suspended') ctx.resume()
+      touch()
+    }
+    document.addEventListener('pointerdown', handler)
+    document.addEventListener('touchend', handler)
+    document.addEventListener('keydown', handler)
 
     return () => {
-      audio.removeEventListener('ended', endedHandler)
-      document.removeEventListener('pointerdown', unlock)
-      document.removeEventListener('touchend', unlock)
-      document.removeEventListener('keydown', unlock)
-      audio.pause()
-      audio.src = ''
-      audioRef.current = null
+      document.removeEventListener('pointerdown', handler)
+      document.removeEventListener('touchend', handler)
+      document.removeEventListener('keydown', handler)
+      wasStoppedRef.current = true
+      if (sourceRef.current) { try { sourceRef.current.stop() } catch {} }
+      ctx.close()
     }
-  }, [nextTrack, tryPlay])
+  }, [])
 
+  // Play when ready + track/enabled changes
   useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-    const expected = `/music/track-${currentTrack + 1}.mp3`
-    if (audio.src && audio.src.endsWith(`track-${currentTrack + 1}.mp3`)) return
-    audio.src = expected
-    audio.load()
-    if (audioEnabled) tryPlay()
-  }, [currentTrack, audioEnabled, tryPlay])
+    const ctx = ctxRef.current
+    if (!ctx || ctx.state === 'suspended' || !audioEnabled) return
+    loadAndPlay(currentTrack)
+  }, [unlocked, currentTrack, audioEnabled, loadAndPlay])
 
+  // Stop when audio is disabled
   useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-    if (audioEnabled) {
-      tryPlay()
-    } else {
-      audio.pause()
-    }
-  }, [audioEnabled, tryPlay])
+    if (audioEnabled) return
+    wasStoppedRef.current = true
+    const old = sourceRef.current
+    sourceRef.current = null
+    if (old) { try { old.stop() } catch {} }
+  }, [audioEnabled])
 
   return <>{children}</>
 }
