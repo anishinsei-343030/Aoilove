@@ -1,7 +1,9 @@
 'use client'
 
+import { useRef, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '@/store/useStore'
+import html2canvas from 'html2canvas'
 
 interface FinaleCertificateProps {
   name: string
@@ -9,9 +11,27 @@ interface FinaleCertificateProps {
 
 export function FinaleCertificate({ name }: FinaleCertificateProps) {
   const candleBlown = useStore((s) => s.candleBlown)
+  const certRef = useRef<HTMLDivElement>(null)
+
+  const handleDownload = useCallback(async () => {
+    if (!certRef.current) return
+    try {
+      const canvas = await html2canvas(certRef.current)
+      canvas.toBlob((blob) => {
+        if (!blob) return
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `certificate-${name.toLowerCase().replace(/\s+/g, '-')}.png`
+        a.click()
+        URL.revokeObjectURL(url)
+      })
+    } catch {}
+  }, [name])
 
   return (
     <motion.div
+      ref={certRef}
       className="relative px-8 py-12 sm:px-16 sm:py-16 rounded-2xl border-2 border-starlight/30 bg-deep-space/80 backdrop-blur-sm text-center max-w-lg w-full mx-auto overflow-hidden"
       initial={{ opacity: 0, scale: 0.9 }}
       animate={
@@ -70,7 +90,14 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
         <p className="text-starlight font-heading text-xl mt-2">
           One of a kind ✨
         </p>
-        {!candleBlown && (
+        {candleBlown ? (
+          <button
+            onClick={handleDownload}
+            className="mt-8 px-6 py-2 rounded-full border border-starlight/40 text-starlight text-sm tracking-wider hover:bg-starlight/10 hover:border-starlight transition-colors"
+          >
+            Download Certificate ↓
+          </button>
+        ) : (
           <p className="text-white/30 text-xs mt-8 animate-pulse">
             Blow out the candle above to seal this certificate
           </p>

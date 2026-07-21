@@ -15,6 +15,7 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
   const containerRef = useRef<HTMLDivElement>(null)
   const [scratched, setScratched] = useState(initialRevealed)
   const isDrawing = useRef(false)
+  const lastPosRef = useRef<{ x: number; y: number } | null>(null)
   const [size, setSize] = useState({ w: 400, h: 300 })
 
   useEffect(() => {
@@ -50,12 +51,28 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
 
   const brushRadius = Math.max(16, Math.min(24, size.w * 0.06))
 
-  const handlePointerDown = () => {
+  const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = canvasRef.current?.getBoundingClientRect()
+    if (!rect) return null
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top }
+  }
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     isDrawing.current = true
+    const pos = getPos(e)
+    if (!pos) return
+    lastPosRef.current = pos
+    const ctx = canvasRef.current?.getContext('2d')
+    if (!ctx) return
+    ctx.globalCompositeOperation = 'destination-out'
+    ctx.beginPath()
+    ctx.arc(pos.x, pos.y, brushRadius, 0, Math.PI * 2)
+    ctx.fill()
   }
 
   const handlePointerUp = () => {
     isDrawing.current = false
+    lastPosRef.current = null
     checkScratched()
   }
 
@@ -63,15 +80,22 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
     if (!isDrawing.current) return
     const canvas = canvasRef.current
     if (!canvas) return
+    const last = lastPosRef.current
+    if (!last) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     const rect = canvas.getBoundingClientRect()
     const x = e.clientX - rect.left
     const y = e.clientY - rect.top
     ctx.globalCompositeOperation = 'destination-out'
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = brushRadius * 2
     ctx.beginPath()
-    ctx.arc(x, y, brushRadius, 0, Math.PI * 2)
-    ctx.fill()
+    ctx.moveTo(last.x, last.y)
+    ctx.lineTo(x, y)
+    ctx.stroke()
+    lastPosRef.current = { x, y }
   }
 
   const checkScratched = () => {
