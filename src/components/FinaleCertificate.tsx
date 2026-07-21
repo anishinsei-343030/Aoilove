@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '@/store/useStore'
 
@@ -55,6 +55,23 @@ function drawDiamond(ctx: CanvasRenderingContext2D, cx: number, cy: number, size
 
 export function FinaleCertificate({ name }: FinaleCertificateProps) {
   const candleBlown = useStore((s) => s.candleBlown)
+  const pandaImagesRef = useRef<HTMLImageElement[]>([])
+
+  useEffect(() => {
+    const srcs = ['/pandas/cilukba.gif', '/pandas/pandaputih.gif', '/pandas/pusn.gif', '/pandas/mndkat.gif']
+    srcs.forEach((src) => {
+      const img = new Image()
+      img.src = src
+      pandaImagesRef.current.push(img)
+    })
+  }, [])
+
+  const pandaPositions = [
+    { x: 24, y: 16, w: 64, rot: -0.26 },
+    { x: 712, y: 18, w: 56, rot: 0.21 },
+    { x: 28, y: 504, w: 52, rot: 0.26 },
+    { x: 704, y: 500, w: 56, rot: -0.1 },
+  ]
 
   const handleDownload = useCallback(() => {
     const cvs = document.createElement('canvas')
@@ -98,13 +115,6 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     drawStar(ctx, 756, 556, 12, 6, 0.55)
     drawStar(ctx, 400, 38, 6, 3, 0.35)
     drawStar(ctx, 400, 562, 6, 3, 0.35)
-
-    ctx.save()
-    ctx.font = '36px sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('\uD83E\uDDF8', 400, 72)
-    ctx.restore()
 
     ctx.save()
     ctx.font = '28px sans-serif'
@@ -187,12 +197,16 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.stroke()
     drawDiamond(ctx, 400, 510, 4)
 
-    ctx.save()
-    ctx.font = '20px sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('\uD83E\uDDF8', 400, 540)
-    ctx.restore()
+    pandaPositions.forEach((p, i) => {
+      const img = pandaImagesRef.current[i]
+      if (!img || !img.complete) return
+      ctx.save()
+      ctx.globalAlpha = 0.35
+      ctx.translate(p.x + p.w / 2, p.y + p.w / 2)
+      ctx.rotate(p.rot)
+      ctx.drawImage(img, -p.w / 2, -p.w / 2, p.w, p.w)
+      ctx.restore()
+    })
 
     cvs.toBlob((blob) => {
       if (!blob) return
@@ -249,7 +263,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
           transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
         />
         <div className="relative z-10">
-          <div className="text-5xl mb-4"><span className="mr-2">🧸</span>💕</div>
+          <div className="text-5xl mb-4">💕</div>
           <h2 className="text-2xl sm:text-3xl text-starlight mb-2">
             Certificate of Awesomeness
           </h2>
@@ -272,6 +286,10 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
             </p>
           )}
         </div>
+        <img src="/pandas/cilukba.gif" alt="" className="absolute top-2 left-2 w-14 opacity-40 -rotate-12 pointer-events-none z-0" />
+        <img src="/pandas/pandaputih.gif" alt="" className="absolute top-2 right-2 w-12 opacity-35 rotate-12 pointer-events-none z-0" />
+        <img src="/pandas/pusn.gif" alt="" className="absolute bottom-2 left-2 w-11 opacity-35 rotate-15 pointer-events-none z-0" />
+        <img src="/pandas/mndkat.gif" alt="" className="absolute bottom-2 right-2 w-12 opacity-40 -rotate-6 pointer-events-none z-0" />
       </motion.div>
       {candleBlown && (
         <button
