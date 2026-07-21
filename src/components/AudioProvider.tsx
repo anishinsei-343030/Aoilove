@@ -5,18 +5,12 @@ import { useStore } from '@/store/useStore'
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const unlocked = useRef(false)
   const audioEnabled = useStore((s) => s.audioEnabled)
   const currentTrack = useStore((s) => s.currentTrack)
   const nextTrack = useStore((s) => s.nextTrack)
 
   const tryPlay = useCallback(() => {
-    const audio = audioRef.current
-    if (!audio || unlocked.current) return
-    unlocked.current = true
-    audio.play().catch(() => {
-      unlocked.current = false
-    })
+    audioRef.current?.play().catch(() => {})
   }, [])
 
   useEffect(() => {
