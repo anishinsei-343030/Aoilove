@@ -40,10 +40,10 @@ export default function Landing() {
               transition={{ duration: 0.6 }}
               className="text-center"
             >
-              <TypeWriter
+                <TypeWriter
                 lines={openingLines}
                 onComplete={() => setIntroDone(true)}
-                className="text-white/80"
+                className="bg-gradient-to-r from-starlight via-cyan to-sakura bg-clip-text text-transparent"
               />
             </motion.div>
           ) : (
