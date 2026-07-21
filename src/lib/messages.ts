@@ -15,12 +15,36 @@ export const timelineMoments = [
     icon: '✨',
   },
   {
+    title: 'First Conversations',
+    subtitle: 'Words that built a bridge',
+    description:
+      'It started with words. Late-night texts that turned into hours, sentences that turned into stories, and before we knew it, two strangers became something more.',
+    color: '#818cf8',
+    icon: '💫',
+  },
+  {
+    title: 'The Spark',
+    subtitle: 'When everything clicked',
+    description:
+      'There was a moment when I realized this wasn\'t just another conversation. It was the beginning of something that felt like coming home.',
+    color: '#f472b6',
+    icon: '🌸',
+  },
+  {
     title: 'Growing Together',
     subtitle: 'Building something beautiful',
     description:
       'Days turned into weeks, weeks into months. Each conversation added a new color to the canvas we were painting together.',
     color: '#7c3aed',
     icon: '🌱',
+  },
+  {
+    title: 'Opening Up',
+    subtitle: 'Trust that deepened',
+    description:
+      'The best connections aren\'t built on perfect words. They\'re built on the courage to share the messy, vulnerable, real parts of ourselves. And we did.',
+    color: '#a855f7',
+    icon: '💜',
   },
   {
     title: 'Shared Dreams',
@@ -47,12 +71,36 @@ export const timelineMoments = [
     icon: '🏠',
   },
   {
+    title: 'Adventures Together',
+    subtitle: 'Making memories that last',
+    description:
+      'Every new place we went, every song we shared, every stupid joke that made us laugh until it hurt — these are the moments I\'ll carry with me forever.',
+    color: '#06b6d4',
+    icon: '🌊',
+  },
+  {
     title: 'Stronger Together',
     subtitle: 'Through every season',
     description:
       'Some chapters are easy, some take work. But every single page is worth it when you\'re writing it with the right person.',
     color: '#22d3ee',
     icon: '🌟',
+  },
+  {
+    title: 'After the Rain',
+    subtitle: 'Finding light in the dark',
+    description:
+      'Not every day was easy. But every storm brought us closer. We learned that holding on is sometimes the bravest thing you can do.',
+    color: '#8b5cf6',
+    icon: '🌈',
+  },
+  {
+    title: 'The Little Victories',
+    subtitle: 'Cheering each other on',
+    description:
+      'Every small win, every step forward — I was there watching, proud. And every time you lifted me up too. That\'s what this is.',
+    color: '#f97316',
+    icon: '🎯',
   },
   {
     title: 'Counting Every Moment',
@@ -63,12 +111,20 @@ export const timelineMoments = [
     icon: '✨',
   },
   {
+    title: 'A Thousand Reasons',
+    subtitle: 'Why you are extraordinary',
+    description:
+      'I could list a thousand reasons why you\'re special, but you already know the biggest one: you\'re you. And that\'s the rarest thing in the universe.',
+    color: '#d946ef',
+    icon: '💖',
+  },
+  {
     title: 'Right Here, Right Now',
     subtitle: 'The best is yet to come',
     description:
       'This isn\'t the end of the story. It\'s the beginning of everything. Forever yours, Aoi. Here\'s to all the chapters we haven\'t written yet.',
     color: '#d4a373',
-    icon: '🎂',
+    icon: '🌌',
   },
 ]
 
