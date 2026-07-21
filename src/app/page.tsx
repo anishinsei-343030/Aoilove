@@ -56,7 +56,7 @@ export default function Landing() {
             >
               <motion.div className="text-center flex flex-col items-center gap-3">
                 <LoveRing />
-                <h1 className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-starlight via-cyan to-sakura bg-clip-text text-transparent">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-starlight via-cyan to-sakura bg-clip-text text-transparent py-2">
                   This is for you
                 </h1>
                 <p className="text-white/40 text-sm mt-3 tracking-wider">

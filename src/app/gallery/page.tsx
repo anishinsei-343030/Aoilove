@@ -40,7 +40,7 @@ export default function Gallery() {
       <main className="relative z-10 min-h-screen">
         <div className="pt-24 pb-12 text-center px-6">
           <motion.h1
-            className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-starlight to-cyan bg-clip-text text-transparent"
+            className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-starlight to-cyan bg-clip-text text-transparent py-2"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
