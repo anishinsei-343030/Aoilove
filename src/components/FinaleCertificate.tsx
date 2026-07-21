@@ -12,7 +12,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
 
   return (
     <motion.div
-      className="relative px-8 py-12 sm:px-16 sm:py-16 rounded-2xl border-2 border-starlight/30 bg-gradient-to-br from-white/[0.03] to-starlight/[0.03] text-center max-w-lg w-full mx-auto overflow-hidden"
+      className="relative px-8 py-12 sm:px-16 sm:py-16 rounded-2xl border-2 border-starlight/30 bg-deep-space/80 backdrop-blur-sm text-center max-w-lg w-full mx-auto overflow-hidden"
       initial={{ opacity: 0, scale: 0.9 }}
       animate={
         candleBlown
