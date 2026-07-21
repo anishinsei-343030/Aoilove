@@ -41,17 +41,21 @@ interface Store {
   completeStage: (stage: number) => void
 }
 
+const initialOrder = shuffleArray(tracks.length)
+
 export const useStore = create<Store>((set) => ({
   nickname: '',
   setNickname: (name) => set({ nickname: name }),
-  audioEnabled: false,
+  audioEnabled: true,
+  shuffleOrder: initialOrder,
+  shufflePos: 0,
+  currentTrack: initialOrder[0] ?? 0,
   toggleAudio: () =>
     set((s) => {
       const enabling = !s.audioEnabled
       const order = enabling && s.shuffleOrder.length === 0 ? shuffleArray(tracks.length) : s.shuffleOrder
       return { audioEnabled: enabling, shuffleOrder: order, shufflePos: enabling && order.length > 0 ? 0 : s.shufflePos, currentTrack: enabling && order.length > 0 ? order[0] : s.currentTrack }
     }),
-  currentTrack: 0,
   nextTrack: () =>
     set((s) => {
       const nextPos = s.shufflePos + 1
@@ -61,8 +65,6 @@ export const useStore = create<Store>((set) => ({
       }
       return { shufflePos: nextPos, currentTrack: s.shuffleOrder[nextPos] }
     }),
-  shuffleOrder: [] as number[],
-  shufflePos: 0,
   currentStage: 0,
   setStage: (stage) => set({ currentStage: stage }),
   paletteIndex: 0,

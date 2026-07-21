@@ -6,9 +6,17 @@ import { useStore } from '@/store/useStore'
 export function AudioProvider({ children }: { children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const handlerRef = useRef<(() => void) | null>(null)
+  const unlocked = useRef(false)
   const audioEnabled = useStore((s) => s.audioEnabled)
   const currentTrack = useStore((s) => s.currentTrack)
   const nextTrack = useStore((s) => s.nextTrack)
+
+  const tryPlay = () => {
+    const audio = audioRef.current
+    if (!audio || unlocked.current) return
+    unlocked.current = true
+    audio.play().catch(() => {})
+  }
 
   useEffect(() => {
     if (audioRef.current) return
@@ -19,6 +27,17 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     const handler = () => nextTrack()
     handlerRef.current = handler
     audio.addEventListener('ended', handler)
+
+    audio.play().catch(() => {
+      const unlock = () => {
+        tryPlay()
+        document.removeEventListener('pointerdown', unlock)
+        document.removeEventListener('keydown', unlock)
+      }
+      document.addEventListener('pointerdown', unlock)
+      document.addEventListener('keydown', unlock)
+    })
+
     return () => {
       audio.removeEventListener('ended', handler)
       audio.pause()
@@ -30,18 +49,14 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     const audio = audioRef.current
     if (!audio) return
     audio.src = `/music/track-${currentTrack + 1}.mp3`
-    if (audioEnabled && audio.paused) {
-      audio.play().catch(() => {})
-    }
+    if (audioEnabled) tryPlay()
   }, [currentTrack])
 
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
     if (audioEnabled) {
-      if (audio.paused) {
-        audio.play().catch(() => {})
-      }
+      tryPlay()
     } else {
       audio.pause()
     }
