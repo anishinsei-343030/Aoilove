@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useMemo } from 'react'
+import { useRef, useMemo, useState, useEffect } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { PointMaterial, Points } from '@react-three/drei'
 import * as THREE from 'three'
@@ -8,10 +8,11 @@ import * as THREE from 'three'
 function ParticleField() {
   const ref = useRef<THREE.Points>(null)
   const reducedRef = useRef(false)
-  const count = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 600 : 2000
+  const [count, setCount] = useState(2000)
 
-  useMemo(() => {
+  useEffect(() => {
     reducedRef.current = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reducedRef.current) setCount(600)
   }, [])
 
   const positions = useMemo(() => {

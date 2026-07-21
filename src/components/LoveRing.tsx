@@ -1,9 +1,22 @@
 'use client'
 
+import { useRef, useState, useEffect } from 'react'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 
 export function LoveRing() {
   const reduced = useReducedMotion()
+  const ringRef = useRef<HTMLDivElement>(null)
+  const [radius, setRadius] = useState(48)
+
+  useEffect(() => {
+    const el = ringRef.current
+    if (!el) return
+    const ro = new ResizeObserver(([entry]) => {
+      setRadius(entry.contentRect.width / 2)
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   if (reduced) return null
 
@@ -12,6 +25,7 @@ export function LoveRing() {
   return (
     <div className="relative w-24 h-24 sm:w-28 sm:h-28">
       <div
+        ref={ringRef}
         className="absolute inset-0 rounded-full border-2 border-starlight/20"
         style={{ animation: 'spin 10s linear infinite' }}
       >
@@ -20,7 +34,7 @@ export function LoveRing() {
             key={i}
             className="absolute left-1/2 top-0 text-[9px] sm:text-[10px] font-bold text-starlight/40 uppercase tracking-widest"
             style={{
-              transformOrigin: '0 48px',
+              transformOrigin: `0 ${radius}px`,
               transform: `translateX(-50%) rotate(${i * 13.8}deg)`,
             }}
           >

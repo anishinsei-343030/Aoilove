@@ -276,13 +276,21 @@ export function FlowerAnimation() {
       })
 
       ctx.restore()
-      animId = requestAnimationFrame(animate)
+      if (!hidden) animId = requestAnimationFrame(animate)
     }
+
+    let hidden = false
+    const onVisibility = () => {
+      hidden = document.hidden
+      if (!hidden) animId = requestAnimationFrame(animate)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
 
     animId = requestAnimationFrame(animate)
 
     return () => {
       cancelAnimationFrame(animId)
+      document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('resize', resize)
     }
   }, [])

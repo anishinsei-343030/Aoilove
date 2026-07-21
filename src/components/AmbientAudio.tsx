@@ -11,7 +11,7 @@ export function AmbientAudio() {
 
   return (
     <motion.button
-      className="fixed top-6 right-6 z-50 w-10 h-10 rounded-full bg-glass border border-glass-border backdrop-blur-sm flex items-center justify-center text-white/60 hover:text-white/90 hover:bg-glass-hover transition-all"
+      className="fixed top-6 right-6 z-50 w-10 h-10 rounded-full bg-glass border border-glass-border backdrop-blur-sm flex items-center justify-center text-white/60 hover:text-white/90 hover:bg-glass-hover transition-colors"
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 1.5 }}

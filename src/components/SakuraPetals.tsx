@@ -61,8 +61,16 @@ export function SakuraPetals({ count = 30 }: { count?: number }) {
     }
 
     let animId: number
+    let hidden = false
+
+    const onVisibility = () => {
+      hidden = document.hidden
+      if (!hidden) animId = requestAnimationFrame(animate)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
 
     function animate() {
+      if (hidden) return
       const now = Date.now()
       const vh = window.innerHeight
 
@@ -93,7 +101,10 @@ export function SakuraPetals({ count = 30 }: { count?: number }) {
 
     animId = requestAnimationFrame(animate)
 
-    return () => cancelAnimationFrame(animId)
+    return () => {
+      cancelAnimationFrame(animId)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [count])
 
   return (

@@ -73,7 +73,7 @@ export default function Landing() {
               </motion.div>
 
               <motion.button
-                className="mt-10 px-8 py-3 rounded-full border border-starlight/40 text-starlight text-sm tracking-wider hover:bg-starlight/10 hover:border-starlight transition-all"
+                className="mt-10 px-8 py-3 rounded-full border border-starlight/40 text-starlight text-sm tracking-wider hover:bg-starlight/10 hover:border-starlight transition-colors"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => {

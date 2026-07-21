@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+@theme {
+  --color-starlight: var(--starlight);
+  --color-sakura: var(--sakura);
+  --color-sakura-dark: var(--sakura-dark);
+  --color-glass: var(--glass);
+  --color-glass-border: var(--glass-border);
+  --color-glass-hover: var(--glass-hover);
+  --color-deep-space: var(--deep-space);
+  --color-twilight: var(--twilight);
+  --color-violet: var(--violet);
+  --color-purple: var(--purple);
+  --color-cyan: var(--cyan);
+  --color-cosmic-cyan: var(--cosmic-cyan);
+  --color-warm-gold: var(--warm-gold);
+}
+
 :root {
   --deep-space: #0a0520;
   --twilight: #1a0a3e;
