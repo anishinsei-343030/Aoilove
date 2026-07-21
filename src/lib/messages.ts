@@ -2,7 +2,7 @@ export const openingLines = [
   'Searching the stars...',
   'Scanning constellations...',
   'Finding someone extraordinary...',
-  'Located: Aoi.',
+  'Located: Aoi',
 ]
 
 export const timelineMoments = [
