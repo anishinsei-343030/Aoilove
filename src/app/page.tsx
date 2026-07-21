@@ -60,7 +60,7 @@ export default function Landing() {
                   This is for you
                 </h1>
                 <p className="text-white/40 text-sm mt-3 tracking-wider">
-                  A little gift from across the stars
+                  A little gift from your beloved Shin
                 </p>
               </motion.div>
 
