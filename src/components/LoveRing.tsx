@@ -6,13 +6,13 @@ import { useReducedMotion } from '@/hooks/useReducedMotion'
 export function LoveRing() {
   const reduced = useReducedMotion()
   const ringRef = useRef<HTMLDivElement>(null)
-  const [radius, setRadius] = useState(48)
+  const [textRadius, setTextRadius] = useState(36)
 
   useEffect(() => {
     const el = ringRef.current
     if (!el) return
     const ro = new ResizeObserver(([entry]) => {
-      setRadius(entry.contentRect.width / 2)
+      setTextRadius(entry.contentRect.width / 2 - 10)
     })
     ro.observe(el)
     return () => ro.disconnect()
@@ -20,7 +20,8 @@ export function LoveRing() {
 
   if (reduced) return null
 
-  const text = 'forever yours • always • '.split('')
+  const chars = 'forever yours • always • '.split('')
+  const angleStep = (2 * Math.PI) / chars.length
 
   return (
     <div className="relative w-24 h-24 sm:w-28 sm:h-28">
@@ -29,18 +30,26 @@ export function LoveRing() {
         className="absolute inset-0 rounded-full border-2 border-starlight/20"
         style={{ animation: 'spin 10s linear infinite' }}
       >
-        {text.map((char, i) => (
-          <span
-            key={i}
-            className="absolute left-1/2 top-0 text-[9px] sm:text-[10px] font-bold text-starlight/40 uppercase tracking-widest"
-            style={{
-              transformOrigin: `0 ${radius - 10}px`,
-              transform: `translateX(-50%) rotate(${i * 13.8}deg)`,
-            }}
-          >
-            {char}
-          </span>
-        ))}
+        {chars.map((char, i) => {
+          const angle = i * angleStep - Math.PI / 2
+          const x = Math.cos(angle) * textRadius
+          const y = Math.sin(angle) * textRadius
+          const rotation = angle * (180 / Math.PI) + 90
+
+          return (
+            <span
+              key={i}
+              className="absolute text-[10px] sm:text-[12px] font-bold text-starlight/40 uppercase leading-none"
+              style={{
+                left: `calc(50% + ${x}px)`,
+                top: `calc(50% + ${y}px)`,
+                transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+              }}
+            >
+              {char}
+            </span>
+          )
+        })}
       </div>
       <div className="absolute inset-0 flex items-center justify-center">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="text-sakura">
