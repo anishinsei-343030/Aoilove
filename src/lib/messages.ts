@@ -186,6 +186,32 @@ export const giftMessages = [
 
 export const certificateName = 'Aoi'
 
+export const galleryCaptions = [
+  { word: 'Radiant', emoji: '✨' },
+  { word: 'Bloom', emoji: '🌸' },
+  { word: 'Starlight', emoji: '💫' },
+  { word: 'Moonbeam', emoji: '🌙' },
+  { word: 'Sunshine', emoji: '☀️' },
+  { word: 'Grace', emoji: '🦋' },
+  { word: 'Cherish', emoji: '💕' },
+  { word: 'Serene', emoji: '🌊' },
+  { word: 'Beautiful', emoji: '🌺' },
+  { word: 'Infinite', emoji: '🌌' },
+]
+
+export const galleryLightboxCaptions = [
+  'You light up every room ✨',
+  'Blooming in your own way 🌸',
+  'Made of stardust and dreams 💫',
+  'Soft as moonlight, bright as dawn 🌙',
+  'Warmth that never fades ☀️',
+  'Dancing through life 🦋',
+  'Worth every moment 💕',
+  'Calm in every storm 🌊',
+  'Beauty that speaks for itself 🌺',
+  'An endless universe in your eyes 🌌',
+]
+
 export const finalMessages = [
   'Some people grow older.',
   'Legends level up.',

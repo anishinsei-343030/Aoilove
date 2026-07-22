@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { galleryCaptions, galleryLightboxCaptions } from '@/lib/messages'
 
 interface PolaroidProps {
   src: string
@@ -40,7 +41,7 @@ function Polaroid({ src, index, onClick }: PolaroidProps) {
           )}
         </div>
         <p className="text-white/60 text-xs text-center tracking-wide">
-          ✨ A special moment
+          {galleryCaptions[index].emoji} {galleryCaptions[index].word}
         </p>
       </div>
     </motion.button>
@@ -143,7 +144,7 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
               )}
             </div>
             <p className="text-white/80 text-center mt-4 font-heading text-lg">
-              A beautiful memory ✨
+              {galleryLightboxCaptions[index]}
             </p>
           </div>
       </motion.div>
