@@ -40,6 +40,33 @@ function drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r1: num
   ctx.restore()
 }
 
+function drawFiligreeCorner(ctx: CanvasRenderingContext2D, cx: number, cy: number, dirX: number, dirY: number, alpha: number) {
+  ctx.save()
+  ctx.globalAlpha = alpha
+  const col = '#d4a373'
+  ctx.strokeStyle = col
+  ctx.fillStyle = col
+  ctx.lineWidth = 1.5
+
+  ctx.beginPath()
+  ctx.arc(cx, cy, 3, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.beginPath()
+  ctx.moveTo(cx + dirX * 4, cy)
+  ctx.bezierCurveTo(cx + dirX * 16, cy, cx + dirX * 22, cy - dirY * 10, cx + dirX * 32, cy - dirY * 6)
+  ctx.bezierCurveTo(cx + dirX * 38, cy - dirY * 3, cx + dirX * 34, cy + dirY * 2, cx + dirX * 28, cy + dirY * 1)
+  ctx.stroke()
+
+  ctx.beginPath()
+  ctx.moveTo(cx, cy + dirY * 4)
+  ctx.bezierCurveTo(cx, cy + dirY * 16, cx - dirX * 10, cy + dirY * 22, cx - dirX * 6, cy + dirY * 32)
+  ctx.bezierCurveTo(cx - dirX * 3, cy + dirY * 38, cx + dirX * 2, cy + dirY * 34, cx + dirX * 1, cy + dirY * 28)
+  ctx.stroke()
+
+  ctx.restore()
+}
+
 function drawDiamond(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
   ctx.save()
   ctx.fillStyle = 'rgba(212, 163, 71, 0.4)'
@@ -137,14 +164,27 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.lineWidth = 1
     roundRect(ctx, 28, 28, 744, 544, 20)
 
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.5)'
+    ctx.save()
+    ctx.setLineDash([4, 6])
+    ctx.strokeStyle = 'rgba(212, 163, 71, 0.35)'
+    ctx.lineWidth = 1
+    roundRect(ctx, 30, 30, 740, 540, 19)
+    ctx.restore()
+
+    const goldGrad = ctx.createLinearGradient(32, 0, 768, 0)
+    goldGrad.addColorStop(0, '#b8860b')
+    goldGrad.addColorStop(0.3, '#d4a373')
+    goldGrad.addColorStop(0.5, '#f0d68a')
+    goldGrad.addColorStop(0.7, '#d4a373')
+    goldGrad.addColorStop(1, '#b8860b')
+    ctx.strokeStyle = goldGrad
     ctx.lineWidth = 3
     roundRect(ctx, 32, 32, 736, 536, 18)
 
-    drawStar(ctx, 65, 65, 12, 6, 0.55)
-    drawStar(ctx, 735, 65, 12, 6, 0.55)
-    drawStar(ctx, 65, 535, 12, 6, 0.55)
-    drawStar(ctx, 735, 535, 12, 6, 0.55)
+    drawFiligreeCorner(ctx, 65, 65, 1, 1, 0.8)
+    drawFiligreeCorner(ctx, 735, 65, -1, 1, 0.8)
+    drawFiligreeCorner(ctx, 65, 535, 1, -1, 0.8)
+    drawFiligreeCorner(ctx, 735, 535, -1, -1, 0.8)
     drawStar(ctx, 400, 52, 6, 3, 0.35)
     drawStar(ctx, 400, 548, 6, 3, 0.35)
 
