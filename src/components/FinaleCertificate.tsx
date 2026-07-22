@@ -197,7 +197,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.shadowBlur = 10
     ctx.fillStyle = 'rgba(255, 255, 255, 0.9)'
     ctx.font = '48px "Great Vibes", "Playfair Display", serif'
-    ctx.fillText(name.toUpperCase(), 400, 330)
+    ctx.fillText(name, 400, 330)
     ctx.restore()
 
     ctx.strokeStyle = 'rgba(212, 163, 71, 0.15)'
@@ -239,7 +239,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
       const img = pandaImagesRef.current[i]
       if (!img || !img.complete) return
       ctx.save()
-      ctx.globalAlpha = 0.3
+      ctx.globalAlpha = 0.5
       ctx.translate(p.x + p.w / 2, p.y + p.w / 2)
       ctx.rotate(p.rot)
       ctx.drawImage(img, -p.w / 2, -p.w / 2, p.w, p.w)
@@ -324,10 +324,10 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
             </p>
           )}
         </div>
-        <img src="/pandas/cilukba.gif" alt="" className="absolute top-6 left-6 w-20 opacity-35 -rotate-12 pointer-events-none z-0" />
-        <img src="/pandas/pandaputih.gif" alt="" className="absolute top-6 right-6 w-20 opacity-30 rotate-12 pointer-events-none z-0" />
-        <img src="/pandas/pusn.gif" alt="" className="absolute bottom-10 left-6 w-18 opacity-30 rotate-15 pointer-events-none z-0" />
-        <img src="/pandas/mndkat.gif" alt="" className="absolute bottom-10 right-6 w-18 opacity-35 -rotate-6 pointer-events-none z-0" />
+        <img src="/pandas/cilukba.gif" alt="" className="absolute top-6 left-6 w-20 opacity-50 -rotate-12 pointer-events-none z-0" />
+        <img src="/pandas/pandaputih.gif" alt="" className="absolute top-6 right-6 w-20 opacity-50 rotate-12 pointer-events-none z-0" />
+        <img src="/pandas/pusn.gif" alt="" className="absolute bottom-10 left-6 w-18 opacity-50 rotate-15 pointer-events-none z-0" />
+        <img src="/pandas/mndkat.gif" alt="" className="absolute bottom-10 right-6 w-18 opacity-50 -rotate-6 pointer-events-none z-0" />
         <div className="absolute top-16 left-12 w-4 h-4 rounded-full bg-rose-300/20 pointer-events-none -rotate-12 z-0" />
         <div className="absolute top-14 right-14 w-3 h-3 rounded-full bg-pink-400/20 pointer-events-none rotate-45 z-0" />
         <div className="absolute top-28 left-8 w-3 h-3 rounded-full bg-rose-200/25 pointer-events-none rotate-30 z-0" />

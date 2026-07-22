@@ -119,7 +119,7 @@ export default function Finale() {
                     </p>
                     <div className="w-16 h-px bg-white/10 mx-auto" />
                     <p className="text-white/30 text-xs">
-                      Made with love, from across the stars ✨
+                      💕 Beneath this moon, forever yours — AniShinSei 💕
                     </p>
                   </motion.div>
                 )}

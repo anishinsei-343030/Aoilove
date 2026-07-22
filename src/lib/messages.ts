@@ -184,7 +184,7 @@ export const giftMessages = [
   'You are not just growing older. You are leveling up into someone even more extraordinary.',
 ]
 
-export const certificateName = 'AOI'
+export const certificateName = 'Aoi'
 
 export const finalMessages = [
   'Some people grow older.',
