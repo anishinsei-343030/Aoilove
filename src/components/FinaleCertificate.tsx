@@ -96,6 +96,57 @@ function drawPetal(ctx: CanvasRenderingContext2D, x: number, y: number, size: nu
   ctx.restore()
 }
 
+function drawGerbera(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, petalColor: string, alpha: number) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.globalAlpha = alpha
+  ctx.fillStyle = petalColor
+  ctx.shadowColor = petalColor
+  ctx.shadowBlur = 8
+
+  const count = 14
+  const petalLen = size * 1.4
+  const petalWid = size * 0.4
+
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2
+    ctx.save()
+    ctx.rotate(angle)
+    ctx.beginPath()
+    ctx.ellipse(0, -petalLen, petalWid, petalLen, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+  }
+
+  ctx.globalAlpha = alpha * 0.85
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + Math.PI / count
+    ctx.save()
+    ctx.rotate(angle)
+    ctx.beginPath()
+    ctx.ellipse(0, -petalLen, petalWid * 0.8, petalLen * 0.85, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+  }
+
+  ctx.globalAlpha = alpha
+  ctx.shadowBlur = 0
+  ctx.fillStyle = '#4a2c1a'
+  ctx.beginPath()
+  ctx.arc(0, 0, size * 0.38, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.2)'
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2
+    ctx.beginPath()
+    ctx.arc(Math.cos(a) * size * 0.18, Math.sin(a) * size * 0.18, size * 0.08, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  ctx.restore()
+}
+
 const floralPetals = [
   { x: 85, y: 85, s: 16, r: 0.8, c: petalColors[0] },
   { x: 715, y: 85, s: 14, r: -0.5, c: petalColors[1] },
@@ -202,6 +253,11 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     floralPetals.forEach((p) => {
       drawPetal(ctx, p.x, p.y, p.s, p.r, p.c, 0.25)
     })
+
+    drawGerbera(ctx, 400, 75, 14, '#ff8fa3', 0.3)
+    drawGerbera(ctx, 400, 520, 14, '#ff4d6d', 0.3)
+    drawGerbera(ctx, 75, 270, 12, '#ffd166', 0.25)
+    drawGerbera(ctx, 725, 270, 12, '#ff8fa3', 0.25)
 
     ctx.save()
     ctx.shadowColor = 'rgba(212, 163, 71, 0.4)'
