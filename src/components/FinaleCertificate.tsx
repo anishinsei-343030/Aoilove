@@ -53,6 +53,37 @@ function drawDiamond(ctx: CanvasRenderingContext2D, cx: number, cy: number, size
   ctx.restore()
 }
 
+const petalColors = ['#ff8fa3', '#ffb3c6', '#ff4d6d', '#ffc2d1', '#fb6f92']
+
+function drawPetal(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, rotation: number, color: string, alpha: number) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(rotation)
+  ctx.globalAlpha = alpha
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.moveTo(0, 0)
+  ctx.bezierCurveTo(size * 0.3, -size * 0.5, size * 0.7, -size * 0.4, size, 0)
+  ctx.bezierCurveTo(size * 0.7, size * 0.4, size * 0.3, size * 0.5, 0, 0)
+  ctx.fill()
+  ctx.restore()
+}
+
+const floralPetals = [
+  { x: 85, y: 85, s: 16, r: 0.8, c: petalColors[0] },
+  { x: 715, y: 85, s: 14, r: -0.5, c: petalColors[1] },
+  { x: 55, y: 145, s: 11, r: 1.2, c: petalColors[3] },
+  { x: 745, y: 140, s: 12, r: -0.8, c: petalColors[2] },
+  { x: 80, y: 420, s: 13, r: 0.3, c: petalColors[4] },
+  { x: 720, y: 400, s: 15, r: -1.0, c: petalColors[0] },
+  { x: 60, y: 490, s: 12, r: -0.4, c: petalColors[2] },
+  { x: 740, y: 495, s: 11, r: 0.6, c: petalColors[3] },
+  { x: 400, y: 530, s: 10, r: 1.1, c: petalColors[1] },
+  { x: 400, y: 55, s: 10, r: -0.2, c: petalColors[4] },
+  { x: 200, y: 100, s: 9, r: 0.9, c: petalColors[0] },
+  { x: 600, y: 98, s: 10, r: -0.7, c: petalColors[2] },
+]
+
 export function FinaleCertificate({ name }: FinaleCertificateProps) {
   const candleBlown = useStore((s) => s.candleBlown)
   const pandaImagesRef = useRef<HTMLImageElement[]>([])
@@ -67,18 +98,19 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
   }, [])
 
   const pandaPositions = [
-    { x: 24, y: 16, w: 64, rot: -0.26 },
-    { x: 712, y: 18, w: 56, rot: 0.21 },
-    { x: 28, y: 504, w: 52, rot: 0.26 },
-    { x: 704, y: 500, w: 56, rot: -0.1 },
+    { x: 60, y: 55, w: 80, rot: -0.22 },
+    { x: 660, y: 55, w: 80, rot: 0.2 },
+    { x: 55, y: 465, w: 75, rot: 0.25 },
+    { x: 668, y: 465, w: 75, rot: -0.15 },
   ]
 
-  const handleDownload = useCallback(() => {
+  const handleDownload = useCallback(async () => {
     const cvs = document.createElement('canvas')
     cvs.width = 800
     cvs.height = 600
     const ctx = cvs.getContext('2d')
     if (!ctx) return
+    await document.fonts.ready
 
     const grad = ctx.createRadialGradient(400, 300, 0, 400, 300, 500)
     grad.addColorStop(0, '#1f1250')
@@ -117,17 +149,23 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     drawStar(ctx, 400, 562, 6, 3, 0.35)
 
     ctx.save()
-    ctx.font = '28px sans-serif'
+    ctx.shadowColor = 'rgba(255, 107, 157, 0.5)'
+    ctx.shadowBlur = 20
+    ctx.font = '44px sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('\uD83D\uDC95', 400, 112)
+    ctx.fillText('\uD83D\uDC95', 400, 115)
     ctx.restore()
+
+    floralPetals.forEach((p) => {
+      drawPetal(ctx, p.x, p.y, p.s, p.r, p.c, 0.25)
+    })
 
     ctx.save()
     ctx.shadowColor = 'rgba(212, 163, 71, 0.4)'
     ctx.shadowBlur = 20
     ctx.fillStyle = '#d4a373'
-    ctx.font = 'bold 32px "Great Vibes", "Playfair Display", serif'
+    ctx.font = '32px "Great Vibes", "Playfair Display", serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText('Certificate of Awesomeness', 400, 170)
@@ -158,7 +196,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.shadowColor = 'rgba(212, 163, 71, 0.25)'
     ctx.shadowBlur = 10
     ctx.fillStyle = 'rgba(255, 255, 255, 0.9)'
-    ctx.font = 'bold 48px "Great Vibes", "Playfair Display", serif'
+    ctx.font = '48px "Great Vibes", "Playfair Display", serif'
     ctx.fillText(name.toUpperCase(), 400, 330)
     ctx.restore()
 
@@ -185,7 +223,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.shadowColor = 'rgba(212, 163, 71, 0.25)'
     ctx.shadowBlur = 8
     ctx.fillStyle = '#d4a373'
-    ctx.font = 'bold 34px "Great Vibes", "Playfair Display", serif'
+    ctx.font = '34px "Great Vibes", "Playfair Display", serif'
     ctx.fillText('One of a kind \u2728', 400, 470)
     ctx.restore()
 
@@ -201,7 +239,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
       const img = pandaImagesRef.current[i]
       if (!img || !img.complete) return
       ctx.save()
-      ctx.globalAlpha = 0.35
+      ctx.globalAlpha = 0.3
       ctx.translate(p.x + p.w / 2, p.y + p.w / 2)
       ctx.rotate(p.rot)
       ctx.drawImage(img, -p.w / 2, -p.w / 2, p.w, p.w)
@@ -263,7 +301,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
           transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
         />
         <div className="relative z-10">
-          <div className="text-5xl mb-4">💕</div>
+          <div className="text-6xl mb-4" style={{ filter: 'drop-shadow(0 0 10px rgba(255,107,157,0.4))' }}>💕</div>
           <h2 className="text-2xl sm:text-3xl text-starlight mb-2">
             Certificate of Awesomeness
           </h2>
@@ -286,10 +324,18 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
             </p>
           )}
         </div>
-        <img src="/pandas/cilukba.gif" alt="" className="absolute top-2 left-2 w-14 opacity-40 -rotate-12 pointer-events-none z-0" />
-        <img src="/pandas/pandaputih.gif" alt="" className="absolute top-2 right-2 w-12 opacity-35 rotate-12 pointer-events-none z-0" />
-        <img src="/pandas/pusn.gif" alt="" className="absolute bottom-2 left-2 w-11 opacity-35 rotate-15 pointer-events-none z-0" />
-        <img src="/pandas/mndkat.gif" alt="" className="absolute bottom-2 right-2 w-12 opacity-40 -rotate-6 pointer-events-none z-0" />
+        <img src="/pandas/cilukba.gif" alt="" className="absolute top-6 left-6 w-20 opacity-35 -rotate-12 pointer-events-none z-0" />
+        <img src="/pandas/pandaputih.gif" alt="" className="absolute top-6 right-6 w-20 opacity-30 rotate-12 pointer-events-none z-0" />
+        <img src="/pandas/pusn.gif" alt="" className="absolute bottom-10 left-6 w-18 opacity-30 rotate-15 pointer-events-none z-0" />
+        <img src="/pandas/mndkat.gif" alt="" className="absolute bottom-10 right-6 w-18 opacity-35 -rotate-6 pointer-events-none z-0" />
+        <div className="absolute top-16 left-12 w-4 h-4 rounded-full bg-rose-300/20 pointer-events-none -rotate-12 z-0" />
+        <div className="absolute top-14 right-14 w-3 h-3 rounded-full bg-pink-400/20 pointer-events-none rotate-45 z-0" />
+        <div className="absolute top-28 left-8 w-3 h-3 rounded-full bg-rose-200/25 pointer-events-none rotate-30 z-0" />
+        <div className="absolute top-32 right-10 w-4 h-3 rounded-full bg-pink-300/20 pointer-events-none -rotate-20 z-0" />
+        <div className="absolute bottom-28 left-10 w-3 h-4 rounded-full bg-rose-300/20 pointer-events-none rotate-60 z-0" />
+        <div className="absolute bottom-32 right-8 w-4 h-3 rounded-full bg-pink-400/20 pointer-events-none -rotate-40 z-0" />
+        <div className="absolute bottom-16 left-14 w-3 h-3 rounded-full bg-rose-200/25 pointer-events-none rotate-10 z-0" />
+        <div className="absolute bottom-14 right-12 w-4 h-4 rounded-full bg-pink-300/20 pointer-events-none -rotate-15 z-0" />
       </motion.div>
       {candleBlown && (
         <button
