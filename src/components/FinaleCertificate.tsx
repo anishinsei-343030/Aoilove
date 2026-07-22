@@ -326,10 +326,10 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
             </p>
           )}
         </div>
-        <img src="/pandas/cilukba.gif" alt="" className="absolute top-6 left-6 w-20 opacity-50 -rotate-12 pointer-events-none z-0" />
-        <img src="/pandas/pandaputih.gif" alt="" className="absolute top-6 right-6 w-20 opacity-50 rotate-12 pointer-events-none z-0" />
-        <img src="/pandas/pusn.gif" alt="" className="absolute bottom-10 left-6 w-18 opacity-50 rotate-15 pointer-events-none z-0" />
-        <img src="/pandas/mndkat.gif" alt="" className="absolute bottom-10 right-6 w-18 opacity-50 -rotate-6 pointer-events-none z-0" />
+        <img src="/pandas/cilukba.gif" alt="" className="absolute top-6 left-6 w-20 opacity-95 -rotate-12 pointer-events-none z-0" />
+        <img src="/pandas/pandaputih.gif" alt="" className="absolute top-6 right-6 w-20 opacity-95 rotate-12 pointer-events-none z-0" />
+        <img src="/pandas/pusn.gif" alt="" className="absolute bottom-10 left-6 w-18 opacity-95 rotate-15 pointer-events-none z-0" />
+        <img src="/pandas/mndkat.gif" alt="" className="absolute bottom-10 right-6 w-18 opacity-95 -rotate-6 pointer-events-none z-0" />
         <div className="absolute top-16 left-12 w-4 h-4 rounded-full bg-rose-300/20 pointer-events-none -rotate-12 z-0" />
         <div className="absolute top-14 right-14 w-3 h-3 rounded-full bg-pink-400/20 pointer-events-none rotate-45 z-0" />
         <div className="absolute top-28 left-8 w-3 h-3 rounded-full bg-rose-200/25 pointer-events-none rotate-30 z-0" />
