@@ -12,6 +12,7 @@ interface PolaroidProps {
 function Polaroid({ src, index, onClick }: PolaroidProps) {
   const rotations = [-3, 2, -1, 4, -2, 1, -4, 3, -1, 2]
   const rotation = rotations[index % rotations.length]
+  const [imgError, setImgError] = useState(false)
 
   return (
     <motion.button
@@ -24,18 +25,19 @@ function Polaroid({ src, index, onClick }: PolaroidProps) {
       onClick={onClick}
     >
       <div className="bg-white/10 backdrop-blur-sm p-3 pb-8 rounded-sm shadow-lg hover:shadow-xl transition-shadow">
-        <div className="w-48 sm:w-56 h-48 sm:h-56 bg-white/5 rounded-sm overflow-hidden mb-3 flex items-center justify-center">
-          <div className="text-center p-4">
-            <div className="w-16 h-16 mx-auto mb-2 rounded-full bg-gradient-to-br from-starlight/30 to-cyan/30 flex items-center justify-center text-2xl">
-              📸
+        <div className="w-48 sm:w-56 h-48 sm:h-56 bg-white/5 rounded-sm overflow-hidden mb-3">
+          {imgError ? (
+            <div className="w-full h-full flex items-center justify-center">
+              <div className="text-center p-4">
+                <div className="w-16 h-16 mx-auto mb-2 rounded-full bg-gradient-to-br from-starlight/30 to-cyan/30 flex items-center justify-center text-2xl">
+                  📸
+                </div>
+                <p className="text-white/40 text-xs">Photo {index + 1}</p>
+              </div>
             </div>
-            <p className="text-white/40 text-xs">
-              Photo {index + 1}
-            </p>
-            <p className="text-white/20 text-[10px] mt-1">
-              add your photo here
-            </p>
-          </div>
+          ) : (
+            <img src={src} alt="" className="w-full h-full object-cover" onError={() => setImgError(true)} />
+          )}
         </div>
         <p className="text-white/50 text-xs text-center tracking-wide">
           ✨ A special moment
@@ -56,6 +58,7 @@ interface LightboxProps {
 function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
   const touchX = useRef(0)
   const touchDelta = useRef(0)
+  const [imgError, setImgError] = useState(false)
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -126,24 +129,23 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
             </div>
           </>
         )}
-        <div className="bg-white/10 backdrop-blur-sm p-6 pb-10 rounded-sm shadow-2xl">
-          <div className="w-full aspect-square bg-white/5 rounded-sm flex items-center justify-center">
-            <div className="text-center">
-              <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-starlight/30 to-cyan/30 flex items-center justify-center text-4xl">
-                📸
-              </div>
-              <p className="text-white/60 text-sm">
-                Place your photo here
-              </p>
-              <p className="text-white/30 text-xs mt-2">
-                public/photos/photo-{index + 1}.jpg
-              </p>
+          <div className="bg-white/10 backdrop-blur-sm p-6 pb-10 rounded-sm shadow-2xl">
+            <div className="w-full aspect-square bg-white/5 rounded-sm flex items-center justify-center overflow-hidden" key={index}>
+              {imgError ? (
+                <div className="text-center">
+                  <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-starlight/30 to-cyan/30 flex items-center justify-center text-4xl">
+                    📸
+                  </div>
+                  <p className="text-white/60 text-sm">Could not load photo</p>
+                </div>
+              ) : (
+                <img src={`/photos/photo-${index + 1}.jpg`} alt="" className="w-full h-full object-contain" onError={() => setImgError(true)} />
+              )}
             </div>
+            <p className="text-white/70 text-center mt-4 font-heading text-lg">
+              A beautiful memory ✨
+            </p>
           </div>
-          <p className="text-white/70 text-center mt-4 font-heading text-lg">
-            A beautiful memory ✨
-          </p>
-        </div>
       </motion.div>
     </motion.div>
   )
