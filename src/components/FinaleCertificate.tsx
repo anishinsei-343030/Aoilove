@@ -199,7 +199,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.shadowBlur = 14
     ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
     ctx.font = '62px "Great Vibes", "Playfair Display", serif'
-    ctx.fillText(name.charAt(0).toUpperCase() + name.slice(1), 400, 370)
+    ctx.fillText(name.charAt(0).toUpperCase() + name.slice(1).toLowerCase(), 400, 370)
     ctx.restore()
 
     ctx.strokeStyle = 'rgba(212, 163, 71, 0.15)'
@@ -312,7 +312,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
             Officially awarded to
           </p>
           <p className="font-heading text-3xl sm:text-4xl text-white/90 mb-4">
-            {name.charAt(0).toUpperCase() + name.slice(1)}
+            {name.charAt(0).toUpperCase() + name.slice(1).toLowerCase()}
           </p>
           <p className="text-white/40 text-sm">
             For being absolutely, unequivocally, wonderfully
