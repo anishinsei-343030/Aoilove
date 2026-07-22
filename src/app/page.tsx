@@ -30,7 +30,7 @@ export default function Landing() {
     <>
       <ParticleBackground />
       <SakuraPetals count={25} />
-      <FloatingButterflies count={2} />
+      <FloatingButterflies count={2} scale={1.4} />
       <AmbientAudio />
       <StageNavigation />
       <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 pb-24 md:pb-0">

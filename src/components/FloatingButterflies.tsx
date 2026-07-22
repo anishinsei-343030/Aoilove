@@ -11,19 +11,20 @@ const butterflyFiles = [
 
 interface FloatingButterfliesProps {
   count?: number
+  scale?: number
 }
 
-export function FloatingButterflies({ count = 2 }: FloatingButterfliesProps) {
+export function FloatingButterflies({ count = 2, scale = 1 }: FloatingButterfliesProps) {
   const items = useMemo(() =>
-    Array.from({ length: count }, (_, i) => ({
-      file: butterflyFiles[i % butterflyFiles.length],
+    Array.from({ length: count }, () => ({
+      file: butterflyFiles[Math.floor(Math.random() * butterflyFiles.length)],
       x: Math.random() * 80 + 8,
       y: Math.random() * 70 + 10,
-      size: Math.random() * 15 + 25,
+      size: (Math.random() * 25 + 35) * scale,
       delay: Math.random() * 4,
       duration: 5 + Math.random() * 3,
     })),
-  [count])
+  [count, scale])
 
   return (
     <>

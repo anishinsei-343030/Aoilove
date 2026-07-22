@@ -303,8 +303,8 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     })
 
     const flowerPositions = [
-      { x: 148, y: 460, w: 100, rot: -0.3 },
-      { x: 552, y: 460, w: 95, rot: 0.25 },
+      { x: 170, y: 510, w: 50, rot: -0.3 },
+      { x: 530, y: 510, w: 50, rot: 0.25 },
     ]
     flowerPositions.forEach((fp, i) => {
       const img = flowerImagesRef.current[i]
@@ -399,8 +399,8 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
         <img src="/pandas/pandaputih.gif" alt="" className="absolute top-6 right-6 w-20 opacity-95 rotate-12 pointer-events-none z-0" />
         <img src="/pandas/pusn.gif" alt="" className="absolute bottom-10 left-6 w-18 opacity-95 rotate-15 pointer-events-none z-0" />
         <img src="/pandas/mndkat.gif" alt="" className="absolute bottom-10 right-6 w-18 opacity-95 -rotate-6 pointer-events-none z-0" />
-        <img src="/Flowers/Flor_de_Margarita_Gerbera_png_aislado_sobre_fondo_transparente___PSD_generado_con_IA-removebg-preview.png" alt="" className="absolute bottom-8 left-16 w-14 opacity-30 -rotate-12 pointer-events-none z-0" />
-        <img src="/Flowers/Sunflower_PNG__Free_AI-Generated_PSD-removebg-preview.png" alt="" className="absolute bottom-8 right-16 w-12 opacity-25 rotate-12 pointer-events-none z-0" />
+        <img src="/Flowers/Flor_de_Margarita_Gerbera_png_aislado_sobre_fondo_transparente___PSD_generado_con_IA-removebg-preview.png" alt="" className="absolute bottom-4 left-24 w-12 opacity-30 -rotate-12 pointer-events-none z-0" />
+        <img src="/Flowers/Sunflower_PNG__Free_AI-Generated_PSD-removebg-preview.png" alt="" className="absolute bottom-4 right-24 w-10 opacity-25 rotate-12 pointer-events-none z-0" />
         <div className="absolute top-16 left-12 w-4 h-4 rounded-full bg-rose-300/20 pointer-events-none -rotate-12 z-0" />
         <div className="absolute top-14 right-14 w-3 h-3 rounded-full bg-pink-400/20 pointer-events-none rotate-45 z-0" />
         <div className="absolute top-28 left-8 w-3 h-3 rounded-full bg-rose-200/25 pointer-events-none rotate-30 z-0" />
