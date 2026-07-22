@@ -7,7 +7,7 @@ import { StageNavigation } from '@/components/StageNavigation'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { WishCard } from '@/components/WishCard'
-import { FloatingGerberas } from '@/components/FloatingGerberas'
+import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { WishWell } from '@/components/WishWell'
 import { FloatingPandas } from '@/components/FloatingPandas'
 import { useStore } from '@/store/useStore'
@@ -23,7 +23,7 @@ export default function Wishes() {
     <>
       <ParticleBackground />
       <FloatingPandas count={4} />
-      <FloatingGerberas count={2} />
+      <FloatingFlowers count={3} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />

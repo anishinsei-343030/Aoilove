@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { TypeWriter } from '@/components/TypeWriter'
 import { ParticleBackground } from '@/components/ParticleBackground'
 import { SakuraPetals } from '@/components/SakuraPetals'
+import { FloatingButterflies } from '@/components/FloatingButterflies'
 import { LoveRing } from '@/components/LoveRing'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { StageNavigation } from '@/components/StageNavigation'
@@ -29,6 +30,7 @@ export default function Landing() {
     <>
       <ParticleBackground />
       <SakuraPetals count={25} />
+      <FloatingButterflies count={2} />
       <AmbientAudio />
       <StageNavigation />
       <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 pb-24 md:pb-0">

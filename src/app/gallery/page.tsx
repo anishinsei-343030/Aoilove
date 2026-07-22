@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { FlowerAnimation } from '@/components/FlowerAnimation'
+import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { StageNavigation } from '@/components/StageNavigation'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -34,6 +35,7 @@ export default function Gallery() {
   return (
     <>
       <FlowerAnimation />
+      <FloatingFlowers count={2} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />
