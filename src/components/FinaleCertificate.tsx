@@ -98,10 +98,10 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
   }, [])
 
   const pandaPositions = [
-    { x: 60, y: 55, w: 80, rot: -0.22 },
-    { x: 660, y: 55, w: 80, rot: 0.2 },
-    { x: 55, y: 465, w: 75, rot: 0.25 },
-    { x: 668, y: 465, w: 75, rot: -0.15 },
+    { x: 45, y: 40, w: 110, rot: -0.22 },
+    { x: 645, y: 40, w: 110, rot: 0.2 },
+    { x: 40, y: 450, w: 105, rot: 0.25 },
+    { x: 655, y: 450, w: 105, rot: -0.15 },
   ]
 
   const handleDownload = useCallback(async () => {
@@ -149,12 +149,14 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     drawStar(ctx, 400, 562, 6, 3, 0.35)
 
     ctx.save()
-    ctx.shadowColor = 'rgba(255, 107, 157, 0.5)'
-    ctx.shadowBlur = 28
-    ctx.font = '60px sans-serif'
+    ctx.shadowColor = 'rgba(255, 107, 157, 0.6)'
+    ctx.shadowBlur = 50
+    ctx.font = '90px sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('\uD83D\uDC95', 400, 115)
+    ctx.fillText('\uD83D\uDC95', 400, 130)
+    ctx.shadowColor = 'transparent'
+    ctx.fillText('\uD83D\uDC95', 400, 130)
     ctx.restore()
 
     floralPetals.forEach((p) => {
@@ -165,81 +167,81 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.shadowColor = 'rgba(212, 163, 71, 0.4)'
     ctx.shadowBlur = 20
     ctx.fillStyle = '#d4a373'
-    ctx.font = '32px "Great Vibes", "Playfair Display", serif'
+    ctx.font = '40px "Great Vibes", "Playfair Display", serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('Certificate of Awesomeness', 400, 170)
+    ctx.fillText('Certificate of Awesomeness', 400, 190)
     ctx.restore()
 
-    drawStar(ctx, 245, 170, 5, 2.5, 0.25)
-    drawStar(ctx, 555, 170, 5, 2.5, 0.25)
+    drawStar(ctx, 235, 190, 5, 2.5, 0.25)
+    drawStar(ctx, 565, 190, 5, 2.5, 0.25)
 
     ctx.strokeStyle = 'rgba(212, 163, 71, 0.25)'
     ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.moveTo(270, 210)
-    ctx.lineTo(370, 210)
+    ctx.moveTo(270, 230)
+    ctx.lineTo(370, 230)
     ctx.stroke()
     ctx.beginPath()
-    ctx.moveTo(430, 210)
-    ctx.lineTo(530, 210)
+    ctx.moveTo(430, 230)
+    ctx.lineTo(530, 230)
     ctx.stroke()
-    drawDiamond(ctx, 400, 210, 5)
+    drawDiamond(ctx, 400, 230, 5)
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'
-    ctx.font = '13px "Inter", sans-serif'
+    ctx.font = '16px "Inter", sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('Officially awarded to', 400, 260)
+    ctx.fillText('Officially awarded to', 400, 285)
 
     ctx.save()
-    ctx.shadowColor = 'rgba(212, 163, 71, 0.25)'
-    ctx.shadowBlur = 10
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)'
-    ctx.font = '48px "Great Vibes", "Playfair Display", serif'
-    ctx.fillText(name, 400, 330)
+    ctx.shadowColor = 'rgba(212, 163, 71, 0.3)'
+    ctx.shadowBlur = 14
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
+    ctx.font = '62px "Great Vibes", "Playfair Display", serif'
+    ctx.fillText(name, 400, 370)
     ctx.restore()
 
     ctx.strokeStyle = 'rgba(212, 163, 71, 0.15)'
     ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.moveTo(180, 330)
-    ctx.lineTo(260, 330)
+    ctx.moveTo(160, 370)
+    ctx.lineTo(250, 370)
     ctx.stroke()
     ctx.beginPath()
-    ctx.moveTo(540, 330)
-    ctx.lineTo(620, 330)
+    ctx.moveTo(550, 370)
+    ctx.lineTo(640, 370)
     ctx.stroke()
-    drawStar(ctx, 270, 330, 3, 1.5, 0.2)
-    drawStar(ctx, 530, 330, 3, 1.5, 0.2)
+    drawStar(ctx, 260, 370, 4, 2, 0.2)
+    drawStar(ctx, 540, 370, 4, 2, 0.2)
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.4)'
-    ctx.font = '17px "Inter", sans-serif'
+    ctx.font = '20px "Inter", sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('For being absolutely, unequivocally, wonderfully', 400, 400)
+    ctx.fillText('For being absolutely, unequivocally, wonderfully', 400, 435)
 
     ctx.save()
     ctx.shadowColor = 'rgba(212, 163, 71, 0.25)'
-    ctx.shadowBlur = 8
+    ctx.shadowBlur = 10
     ctx.fillStyle = '#d4a373'
-    ctx.font = '34px "Great Vibes", "Playfair Display", serif'
-    ctx.fillText('One of a kind \u2728', 400, 470)
+    ctx.font = '42px "Great Vibes", "Playfair Display", serif'
+    ctx.fillText('One of a kind \u2728', 400, 505)
     ctx.restore()
 
     ctx.strokeStyle = 'rgba(212, 163, 71, 0.2)'
     ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.moveTo(300, 510)
-    ctx.lineTo(500, 510)
+    ctx.moveTo(275, 545)
+    ctx.lineTo(525, 545)
     ctx.stroke()
-    drawDiamond(ctx, 400, 510, 4)
+    drawDiamond(ctx, 400, 545, 5)
 
     pandaPositions.forEach((p, i) => {
       const img = pandaImagesRef.current[i]
       if (!img || !img.complete) return
       ctx.save()
-      ctx.globalAlpha = 0.7
+      ctx.globalAlpha = 0.8
       ctx.translate(p.x + p.w / 2, p.y + p.w / 2)
       ctx.rotate(p.rot)
       ctx.drawImage(img, -p.w / 2, -p.w / 2, p.w, p.w)
