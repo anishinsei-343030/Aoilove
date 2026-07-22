@@ -150,8 +150,8 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
 
     ctx.save()
     ctx.shadowColor = 'rgba(255, 107, 157, 0.5)'
-    ctx.shadowBlur = 20
-    ctx.font = '44px sans-serif'
+    ctx.shadowBlur = 28
+    ctx.font = '60px sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText('\uD83D\uDC95', 400, 115)
@@ -239,7 +239,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
       const img = pandaImagesRef.current[i]
       if (!img || !img.complete) return
       ctx.save()
-      ctx.globalAlpha = 0.5
+      ctx.globalAlpha = 0.7
       ctx.translate(p.x + p.w / 2, p.y + p.w / 2)
       ctx.rotate(p.rot)
       ctx.drawImage(img, -p.w / 2, -p.w / 2, p.w, p.w)
