@@ -47,26 +47,12 @@ const baseLeavesData: LeafData[] = [
   { a: 0.15, l: 180, w: 40, c1: '#023a38', c2: '#00ffff', sway: 1.0 },
 ]
 
-interface GerberaData {
-  x: number
-  y: number
-  delay: number
-  sway: number
-  color: string
-}
-
 const stemsData: StemData[] = [
   { endX: -160, endY: -220, cpX: -180, cpY: -100, length: 240, delay: 1.5, sway: 0.5, fColor: '#ffe6eb', fGlow: '#ff0055', pColor: '#ffff00' },
   { endX: 160, endY: -240, cpX: 180, cpY: -120, length: 260, delay: 2.2, sway: 1.5, fColor: '#ffffe6', fGlow: '#ffaa00', pColor: '#ff0055' },
   { endX: -80, endY: -320, cpX: -100, cpY: -150, length: 340, delay: 3.0, sway: 0.8, fColor: '#ffffe6', fGlow: '#ffcc00', pColor: '#ff5500' },
   { endX: 80, endY: -300, cpX: 100, cpY: -120, length: 320, delay: 3.8, sway: 1.8, fColor: '#ffe6eb', fGlow: '#ff0055', pColor: '#ffff00' },
   { endX: 0, endY: -430, cpX: 20, cpY: -200, length: 440, delay: 5.0, sway: 2.5, fColor: '#eaffff', fGlow: '#00ffff', pColor: '#ccff00' },
-]
-
-const gerberaData: GerberaData[] = [
-  { x: -200, y: -260, delay: 2.0, sway: 0.6, color: '#ff8fa3' },
-  { x: 200, y: -280, delay: 3.0, sway: 1.2, color: '#ff4d6d' },
-  { x: 0, y: -360, delay: 4.5, sway: 2.0, color: '#ffd166' },
 ]
 
 function easeOutQuart(x: number) {
@@ -226,64 +212,6 @@ export function FlowerAnimation() {
       ctx.restore()
     }
 
-    function drawGerberaBloom(
-      x: number, y: number,
-      bloomProgress: number,
-      petalColor: string
-    ) {
-      if (bloomProgress <= 0) return
-      ctx.save()
-      ctx.translate(x, y)
-      ctx.scale(bloomProgress, bloomProgress)
-
-      ctx.fillStyle = petalColor
-      ctx.shadowColor = petalColor
-      ctx.shadowBlur = 20
-
-      const petalCount = 16
-      const petalLen = 30
-      const petalWid = 9
-
-      for (let i = 0; i < petalCount; i++) {
-        const angle = (i / petalCount) * Math.PI * 2
-        ctx.save()
-        ctx.rotate(angle)
-        ctx.beginPath()
-        ctx.ellipse(0, -petalLen, petalWid, petalLen, 0, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.restore()
-      }
-
-      ctx.globalAlpha = 0.85
-      ctx.fillStyle = petalColor
-      for (let i = 0; i < petalCount; i++) {
-        const angle = (i / petalCount) * Math.PI * 2 + Math.PI / petalCount
-        ctx.save()
-        ctx.rotate(angle)
-        ctx.beginPath()
-        ctx.ellipse(0, -petalLen, petalWid * 0.85, petalLen * 0.85, 0, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.restore()
-      }
-
-      ctx.globalAlpha = 1
-      ctx.shadowBlur = 0
-      ctx.fillStyle = '#4a2c1a'
-      ctx.beginPath()
-      ctx.arc(0, 0, 10, 0, Math.PI * 2)
-      ctx.fill()
-
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)'
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2
-        ctx.beginPath()
-        ctx.arc(Math.cos(a) * 5, Math.sin(a) * 5, 2, 0, Math.PI * 2)
-        ctx.fill()
-      }
-
-      ctx.restore()
-    }
-
     function animate() {
       ctx.clearRect(0, 0, width, height)
 
@@ -344,15 +272,6 @@ export function FlowerAnimation() {
           const flowerAngle = baseAngle + Math.sin(windWave + stem.sway) * 0.08
 
           drawFlower(tipX, tipY, flowerAngle, bloomProgress, stem.fColor, stem.fGlow, stem.pColor)
-        }
-      })
-
-      gerberaData.forEach((g) => {
-        let bloomProgress = Math.max(0, Math.min((timeElapsed - g.delay) / 3, 1))
-        bloomProgress = easeOutQuart(bloomProgress)
-        if (bloomProgress > 0) {
-          const sway = Math.sin(windWave + g.sway) * 10
-          drawGerberaBloom(g.x + sway, g.y, bloomProgress, g.color)
         }
       })
 

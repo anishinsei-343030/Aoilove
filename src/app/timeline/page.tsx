@@ -6,6 +6,7 @@ import { ParticleBackground } from '@/components/ParticleBackground'
 import { StageNavigation } from '@/components/StageNavigation'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { FloatingGerberas } from '@/components/FloatingGerberas'
 import { useIntersectionReveal } from '@/hooks/useIntersectionReveal'
 import { useStore } from '@/store/useStore'
 import { timelineMoments } from '@/lib/messages'
@@ -71,6 +72,7 @@ export default function Timeline() {
   return (
     <>
       <ParticleBackground />
+      <FloatingGerberas count={3} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />

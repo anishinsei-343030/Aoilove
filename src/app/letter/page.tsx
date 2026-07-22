@@ -8,6 +8,7 @@ import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ScratchCard } from '@/components/ScratchCard'
 import { FloatingPandas } from '@/components/FloatingPandas'
+import { FloatingGerberas } from '@/components/FloatingGerberas'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { useStore } from '@/store/useStore'
 import { letterContent, reasonsList } from '@/lib/messages'
@@ -25,6 +26,7 @@ export default function Letter() {
       <ParticleBackground />
       <SakuraPetals count={20} />
       <FloatingPandas count={3} />
+      <FloatingGerberas count={2} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />
