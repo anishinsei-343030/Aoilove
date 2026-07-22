@@ -17,6 +17,7 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
   const isDrawing = useRef(false)
   const lastPosRef = useRef<{ x: number; y: number } | null>(null)
   const [size, setSize] = useState({ w: 400, h: 300 })
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const el = containerRef.current
@@ -47,6 +48,7 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(text, canvas.width / 2, canvas.height / 2)
+    setReady(true)
   }, [size, scratched])
 
   const brushRadius = Math.max(16, Math.min(24, size.w * 0.06))
@@ -121,16 +123,24 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
         {children}
       </div>
       {!scratched && (
-        <canvas
-          ref={canvasRef}
-          width={size.w}
-          height={size.h}
-          className="absolute inset-0 w-full h-full rounded-2xl cursor-crosshair touch-none"
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerUp}
-        />
+        ready ? (
+          <canvas
+            ref={canvasRef}
+            width={size.w}
+            height={size.h}
+            className="absolute inset-0 w-full h-full rounded-2xl cursor-crosshair touch-none"
+            onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerUp}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={handlePointerUp}
+          />
+        ) : (
+          <div className="absolute inset-0 w-full h-full rounded-2xl bg-[#8b5cf6] flex items-center justify-center pointer-events-none">
+            <p className="text-[#a78bfa] font-bold text-lg tracking-wider">
+              Scratch to reveal ✨
+            </p>
+          </div>
+        )
       )}
       {scratched && (
         <motion.div
