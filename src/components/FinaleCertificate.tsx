@@ -98,10 +98,10 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
   }, [])
 
   const pandaPositions = [
-    { x: 45, y: 40, w: 110, rot: -0.22 },
-    { x: 645, y: 40, w: 110, rot: 0.2 },
-    { x: 40, y: 450, w: 105, rot: 0.25 },
-    { x: 655, y: 450, w: 105, rot: -0.15 },
+    { x: 75, y: 55, w: 120, rot: -0.22 },
+    { x: 605, y: 55, w: 120, rot: 0.2 },
+    { x: 70, y: 430, w: 115, rot: 0.25 },
+    { x: 615, y: 430, w: 115, rot: -0.15 },
   ]
 
   const handleDownload = useCallback(async () => {
@@ -141,12 +141,12 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.lineWidth = 3
     roundRect(ctx, 32, 32, 736, 536, 18)
 
-    drawStar(ctx, 44, 44, 12, 6, 0.55)
-    drawStar(ctx, 756, 44, 12, 6, 0.55)
-    drawStar(ctx, 44, 556, 12, 6, 0.55)
-    drawStar(ctx, 756, 556, 12, 6, 0.55)
-    drawStar(ctx, 400, 38, 6, 3, 0.35)
-    drawStar(ctx, 400, 562, 6, 3, 0.35)
+    drawStar(ctx, 65, 65, 12, 6, 0.55)
+    drawStar(ctx, 735, 65, 12, 6, 0.55)
+    drawStar(ctx, 65, 535, 12, 6, 0.55)
+    drawStar(ctx, 735, 535, 12, 6, 0.55)
+    drawStar(ctx, 400, 52, 6, 3, 0.35)
+    drawStar(ctx, 400, 548, 6, 3, 0.35)
 
     ctx.save()
     ctx.shadowColor = 'rgba(255, 107, 157, 0.6)'
