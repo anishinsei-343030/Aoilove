@@ -315,7 +315,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
           <p className="text-white/50 text-sm uppercase tracking-widest mb-2">
             Officially awarded to
           </p>
-          <p className="font-heading text-3xl sm:text-4xl bg-gradient-to-r from-sakura via-starlight to-cyan bg-clip-text text-transparent font-bold mb-4">
+          <p className="font-heading text-3xl sm:text-4xl bg-gradient-to-r from-sakura via-starlight to-cyan bg-clip-text text-transparent leading-[1.4] py-1 mb-4">
             {name.charAt(0).toUpperCase() + name.slice(1).toLowerCase()}
           </p>
           <p className="text-white/40 text-sm">
