@@ -38,7 +38,7 @@ export default function Letter() {
             A Letter for You
           </motion.h1>
           <motion.p
-            className="text-white/40 text-sm mt-3"
+            className="text-white/50 text-sm mt-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
@@ -68,13 +68,13 @@ export default function Letter() {
               {reasonsList.map((reason, i) => (
                 <motion.div
                   key={i}
-                  className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]"
+                  className="p-5 rounded-xl bg-gradient-to-br from-starlight/[0.12] to-rose-400/[0.08] backdrop-blur-md border border-starlight/20"
                   initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
                 >
-                  <p className="text-white/60 text-sm leading-relaxed">
+                  <p className="text-white/75 text-sm leading-relaxed">
                     {reason}
                   </p>
                 </motion.div>

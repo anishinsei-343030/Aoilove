@@ -45,17 +45,19 @@ function TimelineSection({
               backgroundColor: isVisible ? moment.color : 'transparent',
             }}
           />
-          <div className="text-3xl mb-2">{moment.icon}</div>
-          <h2
-            className="text-2xl sm:text-3xl mb-1"
-            style={{ color: moment.color }}
-          >
-            {moment.title}
-          </h2>
-          <p className="text-white/40 text-sm mb-4 tracking-wider uppercase">
-            {moment.subtitle}
-          </p>
-          <p className="text-white/60 leading-relaxed">{moment.description}</p>
+          <div className="bg-gradient-to-br from-starlight/[0.12] to-rose-400/[0.08] backdrop-blur-md border border-starlight/20 rounded-xl p-5">
+            <div className="text-3xl mb-2">{moment.icon}</div>
+            <h2
+              className="text-2xl sm:text-3xl mb-1"
+              style={{ color: moment.color }}
+            >
+              {moment.title}
+            </h2>
+            <p className="text-white/50 text-sm mb-4 tracking-wider uppercase">
+              {moment.subtitle}
+            </p>
+            <p className="text-white/70 leading-relaxed">{moment.description}</p>
+          </div>
         </div>
       </motion.div>
     </div>
@@ -82,7 +84,7 @@ export default function Timeline() {
             Our Story
           </motion.h1>
           <motion.p
-            className="text-white/40 text-sm mt-3"
+            className="text-white/50 text-sm mt-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}

@@ -24,7 +24,7 @@ function Polaroid({ src, index, onClick }: PolaroidProps) {
       whileHover={{ scale: 1.05, rotate: 0, z: 10 }}
       onClick={onClick}
     >
-      <div className="bg-white/10 backdrop-blur-sm p-3 pb-8 rounded-sm shadow-lg hover:shadow-xl transition-shadow">
+      <div className="bg-gradient-to-br from-starlight/[0.12] to-rose-400/[0.08] backdrop-blur-md border border-starlight/20 p-3 pb-8 rounded-sm shadow-lg hover:shadow-xl transition-shadow">
         <div className="w-48 sm:w-56 h-48 sm:h-56 bg-white/5 rounded-sm overflow-hidden mb-3">
           {imgError ? (
             <div className="w-full h-full flex items-center justify-center">
@@ -39,7 +39,7 @@ function Polaroid({ src, index, onClick }: PolaroidProps) {
             <img src={src} alt="" className="w-full h-full object-cover" onError={() => setImgError(true)} />
           )}
         </div>
-        <p className="text-white/50 text-xs text-center tracking-wide">
+        <p className="text-white/60 text-xs text-center tracking-wide">
           ✨ A special moment
         </p>
       </div>
@@ -129,7 +129,7 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
             </div>
           </>
         )}
-          <div className="bg-white/10 backdrop-blur-sm p-6 pb-10 rounded-sm shadow-2xl">
+          <div className="bg-gradient-to-br from-starlight/[0.12] to-rose-400/[0.08] backdrop-blur-md border border-starlight/20 p-6 pb-10 rounded-sm shadow-2xl">
             <div className="w-full aspect-square bg-white/5 rounded-sm flex items-center justify-center overflow-hidden" key={index}>
               {imgError ? (
                 <div className="text-center">
@@ -142,7 +142,7 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
                 <img src={`/photos/photo-${index + 1}.jpg`} alt="" className="w-full h-full object-contain" onError={() => setImgError(true)} />
               )}
             </div>
-            <p className="text-white/70 text-center mt-4 font-heading text-lg">
+            <p className="text-white/80 text-center mt-4 font-heading text-lg">
               A beautiful memory ✨
             </p>
           </div>

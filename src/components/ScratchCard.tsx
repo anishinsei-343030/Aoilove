@@ -117,7 +117,7 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      <div className="p-6 sm:p-10 rounded-2xl bg-white/5 border border-glass-border">
+      <div className="p-6 sm:p-10 rounded-2xl bg-gradient-to-br from-starlight/[0.12] to-rose-400/[0.08] backdrop-blur-md border border-starlight/20">
         {children}
       </div>
       {!scratched && (
