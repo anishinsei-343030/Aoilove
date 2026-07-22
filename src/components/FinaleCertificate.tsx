@@ -195,9 +195,13 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.fillText('Officially awarded to', 400, 285)
 
     ctx.save()
-    ctx.shadowColor = 'rgba(212, 163, 71, 0.3)'
+    const nameGrad = ctx.createLinearGradient(200, 0, 600, 0)
+    nameGrad.addColorStop(0, '#ff8fa3')
+    nameGrad.addColorStop(0.5, '#a78bfa')
+    nameGrad.addColorStop(1, '#06b6d4')
+    ctx.shadowColor = 'rgba(167, 139, 250, 0.3)'
     ctx.shadowBlur = 14
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
+    ctx.fillStyle = nameGrad
     ctx.font = '62px "Great Vibes", "Playfair Display", serif'
     ctx.fillText(name.charAt(0).toUpperCase() + name.slice(1).toLowerCase(), 400, 370)
     ctx.restore()
@@ -311,7 +315,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
           <p className="text-white/50 text-sm uppercase tracking-widest mb-2">
             Officially awarded to
           </p>
-          <p className="font-heading text-3xl sm:text-4xl text-white/90 mb-4">
+          <p className="font-heading text-3xl sm:text-4xl bg-gradient-to-r from-sakura via-starlight to-cyan bg-clip-text text-transparent font-bold mb-4">
             {name.charAt(0).toUpperCase() + name.slice(1).toLowerCase()}
           </p>
           <p className="text-white/40 text-sm">
