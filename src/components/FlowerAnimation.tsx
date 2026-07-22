@@ -92,7 +92,7 @@ export function FlowerAnimation() {
     window.addEventListener('resize', resize)
     resize()
 
-    const fireflies: Firefly[] = Array.from({ length: 80 }, () => ({
+    const fireflies: Firefly[] = Array.from({ length: 25 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
       size: Math.random() * 2 + 0.5,

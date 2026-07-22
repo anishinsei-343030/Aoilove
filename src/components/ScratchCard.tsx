@@ -122,25 +122,23 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
       <div className="p-6 sm:p-10 rounded-2xl bg-gradient-to-br from-starlight/[0.12] to-rose-400/[0.08] backdrop-blur-md border border-starlight/20">
         {children}
       </div>
-      {!scratched && (
-        ready ? (
-          <canvas
-            ref={canvasRef}
-            width={size.w}
-            height={size.h}
-            className="absolute inset-0 w-full h-full rounded-2xl cursor-crosshair touch-none"
-            onPointerDown={handlePointerDown}
-            onPointerUp={handlePointerUp}
-            onPointerMove={handlePointerMove}
-            onPointerLeave={handlePointerUp}
-          />
-        ) : (
-          <div className="absolute inset-0 w-full h-full rounded-2xl bg-[#8b5cf6] flex items-center justify-center pointer-events-none">
-            <p className="text-[#a78bfa] font-bold text-lg tracking-wider">
-              Scratch to reveal ✨
-            </p>
-          </div>
-        )
+      <canvas
+        ref={canvasRef}
+        width={size.w}
+        height={size.h}
+        className="absolute inset-0 w-full h-full rounded-2xl cursor-crosshair touch-none"
+        style={{ display: scratched ? 'none' : 'block' }}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerUp}
+      />
+      {!scratched && !ready && (
+        <div className="absolute inset-0 w-full h-full rounded-2xl bg-[#8b5cf6] flex items-center justify-center cursor-wait">
+          <p className="text-[#a78bfa] font-bold text-lg tracking-wider">
+            Scratch to reveal ✨
+          </p>
+        </div>
       )}
       {scratched && (
         <motion.div

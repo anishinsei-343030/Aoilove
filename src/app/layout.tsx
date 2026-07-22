@@ -45,7 +45,7 @@ export default function RootLayout({
       <body className="font-sans overflow-x-hidden">
         <AudioProvider>
           <FloatingHearts count={10} />
-          <FloatingBalloons count={4} />
+          <FloatingBalloons count={6} />
           <ThemeToggle />
           <PaletteRoot>
             <PageTransition>{children}</PageTransition>
