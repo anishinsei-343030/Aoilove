@@ -322,14 +322,14 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     })
 
     const flowerPositions = [
-      { x: 240, y: 360, w: 40, rot: -0.2 },
-      { x: 520, y: 360, w: 40, rot: 0.15 },
+      { x: 240, y: 360, w: 65, rot: -0.2 },
+      { x: 520, y: 360, w: 65, rot: 0.15 },
     ]
     flowerPositions.forEach((fp, i) => {
       const img = flowerImagesRef.current[i]
       if (!img || !img.complete) return
       ctx.save()
-      ctx.globalAlpha = 0.35
+      ctx.globalAlpha = 0.55
       ctx.translate(fp.x + fp.w / 2, fp.y + fp.w / 2)
       ctx.rotate(fp.rot)
       ctx.drawImage(img, -fp.w / 2, -fp.w / 2, fp.w, fp.w)
@@ -337,8 +337,8 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     })
 
     const certPetPositions = [
-      { x: 330, y: 360, w: 35, rot: -0.1 },
-      { x: 470, y: 360, w: 35, rot: 0.1 },
+      { x: 310, y: 360, w: 55, rot: -0.1 },
+      { x: 475, y: 360, w: 55, rot: 0.1 },
     ]
     certPetPositions.forEach((pp, i) => {
       const img = petImagesRef.current[i]
@@ -433,10 +433,10 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
         <img src="/pandas/pandaputih.gif" alt="" className="absolute top-6 right-6 w-20 opacity-95 rotate-12 pointer-events-none z-0" />
         <img src="/pandas/pusn.gif" alt="" className="absolute bottom-10 left-6 w-18 opacity-95 rotate-15 pointer-events-none z-0" />
         <img src="/pandas/mndkat.gif" alt="" className="absolute bottom-10 right-6 w-18 opacity-95 -rotate-6 pointer-events-none z-0" />
-        <img src="/Flowers/Flor_de_Margarita_Gerbera_png_aislado_sobre_fondo_transparente___PSD_generado_con_IA-removebg-preview.png" alt="" className="absolute top-[56%] left-2 sm:left-8 w-10 opacity-30 -rotate-12 pointer-events-none z-0" />
-        <img src="/Flowers/Sunflower_PNG__Free_AI-Generated_PSD-removebg-preview.png" alt="" className="absolute top-[56%] right-2 sm:right-8 w-8 opacity-25 rotate-12 pointer-events-none z-0" />
-        <img src="/Pets/CertificatePet2.png" alt="" className="absolute top-[56%] left-[30%] w-8 opacity-70 pointer-events-none z-0" />
-        <img src="/Pets/CertificatePet1.png" alt="" className="absolute top-[56%] right-[30%] w-8 opacity-70 pointer-events-none z-0" />
+        <img src="/Flowers/Flor_de_Margarita_Gerbera_png_aislado_sobre_fondo_transparente___PSD_generado_con_IA-removebg-preview.png" alt="" className="absolute top-[56%] left-2 sm:left-8 w-14 opacity-50 -rotate-12 pointer-events-none z-0" />
+        <img src="/Flowers/Sunflower_PNG__Free_AI-Generated_PSD-removebg-preview.png" alt="" className="absolute top-[56%] right-2 sm:right-8 w-12 opacity-50 rotate-12 pointer-events-none z-0" />
+        <img src="/Pets/CertificatePet2.png" alt="" className="absolute top-[56%] left-[30%] w-12 opacity-70 pointer-events-none z-0" />
+        <img src="/Pets/CertificatePet1.png" alt="" className="absolute top-[56%] right-[30%] w-12 opacity-70 pointer-events-none z-0" />
         <div className="absolute top-16 left-12 w-4 h-4 rounded-full bg-rose-300/20 pointer-events-none -rotate-12 z-0" />
         <div className="absolute top-14 right-14 w-3 h-3 rounded-full bg-pink-400/20 pointer-events-none rotate-45 z-0" />
         <div className="absolute top-28 left-8 w-3 h-3 rounded-full bg-rose-200/25 pointer-events-none rotate-30 z-0" />
