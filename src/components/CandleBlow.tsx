@@ -44,9 +44,12 @@ export function CandleBlow() {
             aria-label="Blow out the candle"
           >
             <div className="w-24 h-48 relative pointer-events-none">
-              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-32 bg-gradient-to-t from-violet/60 to-violet/30 rounded-full">
+              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-10 h-36 bg-gradient-to-t from-violet-300/80 via-violet-200/70 to-purple-100/85 rounded-sm rounded-t-sm shadow-inner">
                 <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-6 bg-starlight/20 rounded-full blur-sm" />
+                <div className="absolute -right-1 top-2 w-1.5 h-4 bg-gradient-to-b from-purple-100/80 to-violet-200/60 rounded-full" />
+                <div className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-8 h-1.5 bg-violet-200/40 rounded-full blur-[1px]" />
               </div>
+              <div className="absolute left-1/2 -translate-x-1/2 bottom-36 w-[2px] h-3 bg-gray-700 rounded-full" />
               <AnimatePresence>
                 {flameVisible && (
                   <motion.div
