@@ -14,12 +14,13 @@ import { FloatingFish } from '@/components/FloatingFish'
 import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { useStore } from '@/store/useStore'
 import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
+import { ScrollIndicator } from '@/components/ScrollIndicator'
 import { certificateName, finalMessages, giftMessages } from '@/lib/messages'
 import { celebrate } from '@/lib/celebrate'
 
 export default function Finale() {
   const setStage = useStore((s) => s.setStage)
-  useAutoScrollNav()
+  const { dir, progress } = useAutoScrollNav()
   const nickname = useStore((s) => s.nickname)
   const candleBlown = useStore((s) => s.candleBlown)
 
@@ -136,6 +137,7 @@ export default function Finale() {
           </AnimatePresence>
         </div>
       </main>
+      <ScrollIndicator dir={dir} progress={progress} />
     </>
   )
 }

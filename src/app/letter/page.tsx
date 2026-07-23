@@ -14,11 +14,12 @@ import { FloatingFish } from '@/components/FloatingFish'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { useStore } from '@/store/useStore'
 import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
+import { ScrollIndicator } from '@/components/ScrollIndicator'
 import { letterContent, reasonsList } from '@/lib/messages'
 
 export default function Letter() {
   const setStage = useStore((s) => s.setStage)
-  useAutoScrollNav()
+  const { dir, progress } = useAutoScrollNav()
   const completeStage = useStore((s) => s.completeStage)
   const letterRevealed = useStore((s) => s.letterRevealed)
   const revealLetter = useStore((s) => s.revealLetter)
@@ -91,6 +92,7 @@ export default function Letter() {
           </motion.div>
         </div>
       </main>
+      <ScrollIndicator dir={dir} progress={progress} />
     </>
   )
 }
