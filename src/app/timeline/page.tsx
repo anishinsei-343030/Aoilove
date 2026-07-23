@@ -10,6 +10,7 @@ import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { FloatingButterflies } from '@/components/FloatingButterflies'
 import { FloatingFish } from '@/components/FloatingFish'
 import { useIntersectionReveal } from '@/hooks/useIntersectionReveal'
+import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 import { useStore } from '@/store/useStore'
 import { timelineMoments } from '@/lib/messages'
 
@@ -69,6 +70,7 @@ function TimelineSection({
 
 export default function Timeline() {
   const setStage = useStore((s) => s.setStage)
+  useAutoScrollNav()
   useEffect(() => { setStage(1) }, [setStage])
 
   return (

@@ -14,10 +14,12 @@ import { FloatingFish } from '@/components/FloatingFish'
 import { FloatingPandas } from '@/components/FloatingPandas'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { useStore } from '@/store/useStore'
+import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 import { wishesList } from '@/lib/messages'
 
 export default function Wishes() {
   const setStage = useStore((s) => s.setStage)
+  useAutoScrollNav()
   const completeStage = useStore((s) => s.completeStage)
 
   useEffect(() => { setStage(4) }, [setStage])

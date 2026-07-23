@@ -12,9 +12,11 @@ import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { PolaroidGrid } from '@/components/PolaroidGrid'
 import { useStore } from '@/store/useStore'
+import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 
 export default function Gallery() {
   const setStage = useStore((s) => s.setStage)
+  useAutoScrollNav()
   const completeStage = useStore((s) => s.completeStage)
   useEffect(() => { setStage(2) }, [setStage])
   const bottomRef = useRef<HTMLDivElement>(null)

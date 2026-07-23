@@ -13,11 +13,13 @@ import { FloatingButterflies } from '@/components/FloatingButterflies'
 import { FloatingFish } from '@/components/FloatingFish'
 import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { useStore } from '@/store/useStore'
+import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 import { certificateName, finalMessages, giftMessages } from '@/lib/messages'
 import { celebrate } from '@/lib/celebrate'
 
 export default function Finale() {
   const setStage = useStore((s) => s.setStage)
+  useAutoScrollNav()
   const nickname = useStore((s) => s.nickname)
   const candleBlown = useStore((s) => s.candleBlown)
 
