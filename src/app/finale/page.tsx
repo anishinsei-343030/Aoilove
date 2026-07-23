@@ -9,6 +9,9 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { CandleBlow } from '@/components/CandleBlow'
 import { FinaleCertificate } from '@/components/FinaleCertificate'
 import { SakuraPetals } from '@/components/SakuraPetals'
+import { FloatingButterflies } from '@/components/FloatingButterflies'
+import { FloatingFish } from '@/components/FloatingFish'
+import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { useStore } from '@/store/useStore'
 import { certificateName, finalMessages, giftMessages } from '@/lib/messages'
 import { celebrate } from '@/lib/celebrate'
@@ -48,6 +51,9 @@ export default function Finale() {
   return (
     <>
       <FlowerAnimation />
+      <FloatingButterflies count={2} />
+      <FloatingFish count={2} />
+      <FloatingFlowers count={2} />
       <SakuraPetals count={30} />
       <AmbientAudio />
       <ThemeToggle />

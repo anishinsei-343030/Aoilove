@@ -10,6 +10,7 @@ import { ScratchCard } from '@/components/ScratchCard'
 import { FloatingPandas } from '@/components/FloatingPandas'
 import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { FloatingButterflies } from '@/components/FloatingButterflies'
+import { FloatingFish } from '@/components/FloatingFish'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { useStore } from '@/store/useStore'
 import { letterContent, reasonsList } from '@/lib/messages'
@@ -29,6 +30,7 @@ export default function Letter() {
       <FloatingPandas count={3} />
       <FloatingFlowers count={2} />
       <FloatingButterflies count={1} />
+      <FloatingFish count={1} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />

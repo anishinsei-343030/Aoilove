@@ -9,7 +9,10 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { WishCard } from '@/components/WishCard'
 import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { WishWell } from '@/components/WishWell'
+import { FloatingButterflies } from '@/components/FloatingButterflies'
+import { FloatingFish } from '@/components/FloatingFish'
 import { FloatingPandas } from '@/components/FloatingPandas'
+import { SakuraPetals } from '@/components/SakuraPetals'
 import { useStore } from '@/store/useStore'
 import { wishesList } from '@/lib/messages'
 
@@ -22,8 +25,11 @@ export default function Wishes() {
   return (
     <>
       <ParticleBackground />
+      <SakuraPetals count={15} />
       <FloatingPandas count={4} />
       <FloatingFlowers count={3} />
+      <FloatingButterflies count={2} />
+      <FloatingFish count={2} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />
