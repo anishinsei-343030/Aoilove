@@ -41,7 +41,7 @@ function Polaroid({ src, index, onClick }: PolaroidProps) {
           )}
         </div>
         <p className="text-text-primary/60 text-xs text-center tracking-wide">
-          {galleryCaptions[index].emoji} {galleryCaptions[index].word}
+          {galleryCaptions[index % galleryCaptions.length].emoji} {galleryCaptions[index % galleryCaptions.length].word}
         </p>
       </div>
     </motion.button>
@@ -144,7 +144,7 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
               )}
             </div>
           <p className="text-center mt-4 text-sm font-heading bg-gradient-to-r from-starlight to-sakura bg-clip-text text-transparent">
-            {galleryLightboxCaptions[index]}
+            {galleryLightboxCaptions[index % galleryLightboxCaptions.length]}
           </p>
           </div>
       </motion.div>
@@ -154,7 +154,7 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
 
 export function PolaroidGrid() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-  const total = 10
+  const total = 34
 
   const handlePrev = () => {
     setLightboxIndex((i) => (i !== null ? (i - 1 + total) % total : 0))
