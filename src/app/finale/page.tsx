@@ -57,7 +57,7 @@ export default function Finale() {
       <FloatingButterflies count={2} />
       <FloatingFish count={2} />
       <FloatingFlowers count={2} />
-      <SakuraPetals count={30} />
+      <SakuraPetals count={15} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />
