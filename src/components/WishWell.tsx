@@ -36,11 +36,11 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
           viewport={{ once: true }}
           className="text-center"
         >
-          <p className="text-text-primary/70 font-heading text-lg mb-2">
+          <p className="bg-gradient-to-r from-starlight to-cyan bg-clip-text text-transparent font-heading text-lg mb-2">
             Cast your own wish into the universe 🌌
           </p>
           <p className="text-text-primary/30 text-sm mb-6">
-            Write a wish for Aoi
+            Write your wish
           </p>
           <div className="relative w-full max-w-md mx-auto">
             <textarea
@@ -78,7 +78,7 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
             </motion.p>
           )}
           <motion.button
-            className="mt-4 px-8 py-3 rounded-xl bg-starlight/20 border border-starlight/40 text-starlight hover:bg-starlight/30 transition-all font-medium relative overflow-hidden"
+            className="mt-4 px-8 py-3 rounded-xl bg-starlight/20 border border-starlight/40 text-starlight hover:bg-starlight/30 transition-all font-heading relative overflow-hidden"
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={handleSend}
