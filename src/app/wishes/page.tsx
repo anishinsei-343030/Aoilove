@@ -22,6 +22,7 @@ export default function Wishes() {
   const setStage = useStore((s) => s.setStage)
   const { dir, progress } = useAutoScrollNav()
   const completeStage = useStore((s) => s.completeStage)
+  const wishes = useStore((s) => s.wishes)
 
   useEffect(() => { setStage(4) }, [setStage])
 
@@ -62,6 +63,30 @@ export default function Wishes() {
             ))}
           </div>
         </div>
+
+        {wishes.length > 0 && (
+          <div className="max-w-xl mx-auto px-6 pb-10">
+            <h2 className="text-xl font-heading text-center text-text-primary/70 mb-6">
+              Your Wishes ✨
+            </h2>
+            <div className="space-y-3">
+              {wishes.map((wish, i) => (
+                <motion.div
+                  key={i}
+                  className="p-4 rounded-xl bg-gradient-to-br from-starlight/[0.08] to-rose-400/[0.06] border border-starlight/15"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="text-xl mt-0.5">💭</span>
+                    <p className="text-text-primary/80 text-sm leading-relaxed">{wish}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="max-w-xl mx-auto px-6 pb-20">
           <WishWell onWishSent={() => completeStage(4)} />

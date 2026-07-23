@@ -43,6 +43,8 @@ interface Store {
   revealLetter: () => void
   completedStages: number[]
   completeStage: (stage: number) => void
+  wishes: string[]
+  addWish: (text: string) => void
 }
 
 const initialOrder = shuffleArray(tracks.length)
@@ -85,4 +87,6 @@ export const useStore = create<Store>((set) => ({
         ? s.completedStages
         : [...s.completedStages, stage],
     })),
+  wishes: [],
+  addWish: (text) => set((s) => ({ wishes: [...s.wishes, text] })),
 }))

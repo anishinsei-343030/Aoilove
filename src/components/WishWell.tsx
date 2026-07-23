@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { celebrate } from '@/lib/celebrate'
+import { useStore } from '@/store/useStore'
 
 const MAX_LENGTH = 300
 
@@ -11,6 +12,7 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState(false)
   const [sending, setSending] = useState(false)
+  const addWish = useStore((s) => s.addWish)
 
   const handleSend = () => {
     const trimmed = wish.trim()
@@ -23,6 +25,7 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
       setSending(false)
       setSent(true)
       onWishSent?.()
+      addWish(trimmed)
       celebrate({ particleCount: 80, spread: 70, origin: { y: 0.7 } })
     }, 600)
   }
