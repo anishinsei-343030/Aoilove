@@ -93,7 +93,7 @@ export default function Finale() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5 }}
               >
-                <div className="text-4xl mb-4">🎆</div>
+                <div className="text-4xl mb-4">🎇</div>
                 {finalMessages.slice(0, messageIndex).map((msg, i) => (
                   <motion.p
                     key={i}

@@ -20,7 +20,7 @@ export const timelineMoments = [
     description:
       'It started with words. Late-night texts that turned into hours, sentences that turned into stories, and before we knew it, two strangers became something more.',
     color: '#818cf8',
-    icon: '💫',
+    icon: '🌠',
   },
   {
     title: 'The Spark',
@@ -60,7 +60,7 @@ export const timelineMoments = [
     description:
       'It was never about grand gestures. It was about the way laughter sounded at midnight, the shared silences that said everything.',
     color: '#ff8fa3',
-    icon: '💫',
+    icon: '🌠',
   },
   {
     title: 'Quiet Comfort',
@@ -68,7 +68,7 @@ export const timelineMoments = [
     description:
       'The best moments weren\'t planned. They were the quiet ones — a shared glance across the room, the comfort of knowing someone is there without needing to say a word.',
     color: '#10b981',
-    icon: '🏠',
+    icon: '💝',
   },
   {
     title: 'Adventures Together',
@@ -92,7 +92,7 @@ export const timelineMoments = [
     description:
       'Not every day was easy. But every storm brought us closer. We learned that holding on is sometimes the bravest thing you can do.',
     color: '#8b5cf6',
-    icon: '🌈',
+    icon: '🌤️',
   },
   {
     title: 'The Little Victories',
@@ -124,7 +124,7 @@ export const timelineMoments = [
     description:
       'This isn\'t the end of the story. It\'s the beginning of everything. Forever yours, Aoi. Here\'s to all the chapters we haven\'t written yet.',
     color: '#d4a373',
-    icon: '🌌',
+    icon: '🌃',
   },
 ]
 
@@ -135,7 +135,7 @@ export const wishesList = [
     text: 'May every moment of this new year bring you the kind of happiness that makes your heart feel weightless.',
   },
   {
-    icon: '💫',
+    icon: '🌠',
     title: 'Dream Without Limits',
     text: 'Chase every dream that sets your soul on fire. The universe is cheering for you.',
   },
@@ -145,7 +145,7 @@ export const wishesList = [
     text: 'May you always feel how deeply you are loved — by the people around you and by the universe itself.',
   },
   {
-    icon: '🌈',
+    icon: '🌤️',
     title: 'New Adventures',
     text: 'May this year open doors you didn\'t even know existed, and lead you to places that take your breath away.',
   },
@@ -189,27 +189,27 @@ export const certificateName = 'Aoi'
 export const galleryCaptions = [
   { word: 'Radiant', emoji: '✨' },
   { word: 'Bloom', emoji: '🌸' },
-  { word: 'Starlight', emoji: '💫' },
+  { word: 'Starlight', emoji: '🌠' },
   { word: 'Moonbeam', emoji: '🌙' },
   { word: 'Sunshine', emoji: '☀️' },
   { word: 'Grace', emoji: '🦋' },
   { word: 'Cherish', emoji: '💕' },
   { word: 'Serene', emoji: '🌊' },
   { word: 'Beautiful', emoji: '🌺' },
-  { word: 'Infinite', emoji: '🌌' },
+  { word: 'Infinite', emoji: '🌃' },
 ]
 
 export const galleryLightboxCaptions = [
   'You light up every room ✨',
   'Blooming in your own way 🌸',
-  'Made of stardust and dreams 💫',
+  'Made of stardust and dreams 🌠',
   'Soft as moonlight, bright as dawn 🌙',
   'Warmth that never fades ☀️',
   'Dancing through life 🦋',
   'Worth every moment 💕',
   'Calm in every storm 🌊',
   'Beauty that speaks for itself 🌺',
-  'An endless universe in your eyes 🌌',
+  'An endless universe in your eyes 🌃',
 ]
 
 export const finalMessages = [
@@ -240,6 +240,6 @@ export const reasonsList = [
   'Your kindness has a ripple effect — you\'ve touched more hearts than you\'ll ever know. 🌊',
   'The way you care about the little things shows how big your heart really is. 🕯️',
   'You\'ve been through storms and still come out radiating light. That\'s real strength. 🦋',
-  'Every time you laugh, the world becomes a better place. Never stop laughing. 💫',
+  'Every time you laugh, the world becomes a better place. Never stop laughing. 🌠',
   'You inspire people just by existing — and you don\'t even realize it. 🌟',
 ]

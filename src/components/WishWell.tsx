@@ -40,7 +40,7 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
           className="text-center"
         >
           <p className="bg-gradient-to-r from-starlight to-cyan bg-clip-text text-transparent font-heading text-lg mb-2">
-            Cast your own wish into the universe 🌌
+            Cast your own wish into the universe 🌃
           </p>
           <p className="text-text-primary/30 text-sm mb-6">
             Write your wish
