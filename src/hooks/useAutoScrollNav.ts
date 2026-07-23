@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useStore } from '@/store/useStore'
 
@@ -13,8 +13,8 @@ const stages = [
   { label: 'Finale', href: '/finale' },
 ]
 
-const DOWN_ZONE = 200
-const UP_ZONE = 80
+const PULL_THRESHOLD = 200
+const WHEEL_EDGE = 10
 
 export function useAutoScrollNav() {
   const router = useRouter()
@@ -26,55 +26,138 @@ export function useAutoScrollNav() {
   const [dir, setDir] = useState<'up' | 'down' | null>(null)
   const [progress, setProgress] = useState(0)
 
+  const indicatorRef = useRef({ dir: null as typeof dir, progress: 0 })
+  const resetTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const updateIndicator = (d: typeof dir, p: number) => {
+    indicatorRef.current = { dir: d, progress: p }
+    setDir(d)
+    setProgress(p)
+    if (d !== null && resetTimeoutRef.current) {
+      clearTimeout(resetTimeoutRef.current)
+      resetTimeoutRef.current = undefined
+    }
+  }
+
+  const navigate = useCallback((targetStage: number) => {
+    if (targetStage < 0 || targetStage >= stages.length) return
+    cooldownRef.current = true
+    setStage(targetStage)
+    router.push(stages[targetStage].href)
+    setTimeout(() => { cooldownRef.current = false }, 2000)
+  }, [router, setStage])
+
+  const isGated = useCallback((stageIndex: number, direction: 'up' | 'down'): boolean => {
+    if (stageIndex === 3 && direction === 'down' && !letterRevealed) return true
+    if (stageIndex === 4 && direction === 'down' && !completedStages.includes(4)) return true
+    return false
+  }, [letterRevealed, completedStages])
+
+  const resetIndicator = useCallback(() => {
+    setProgress(0)
+    indicatorRef.current.progress = 0
+    if (resetTimeoutRef.current) clearTimeout(resetTimeoutRef.current)
+    resetTimeoutRef.current = setTimeout(() => {
+      updateIndicator(null, 0)
+    }, 400)
+  }, [])
+
   useEffect(() => {
-    const handleScroll = () => {
+    return () => {
+      if (resetTimeoutRef.current) clearTimeout(resetTimeoutRef.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    let touchStartY = 0
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (cooldownRef.current) return
+      touchStartY = e.touches[0].clientY
+    }
+
+    const onTouchMove = (e: TouchEvent) => {
       if (cooldownRef.current) return
 
       const scrollTop = window.scrollY
       const docHeight = document.documentElement.scrollHeight
       const winHeight = window.innerHeight
-      const scrollBottom = scrollTop + winHeight
-      const distFromBottom = docHeight - scrollBottom
-      const distFromTop = scrollTop
+      const atBottom = scrollTop + winHeight >= docHeight - 1
+      const atTop = scrollTop <= 1
 
-      if (distFromBottom < DOWN_ZONE && currentStage > 0 && currentStage < stages.length - 1) {
-        if (currentStage === 3 && !letterRevealed) { setDir(null); setProgress(0); return }
-        if (currentStage === 4 && !completedStages.includes(4)) { setDir(null); setProgress(0); return }
+      if (!atBottom && !atTop) return
 
-        const p = Math.max(0, Math.min(1, (DOWN_ZONE - distFromBottom) / DOWN_ZONE))
-        setDir('down')
-        setProgress(p)
+      const delta = touchStartY - e.touches[0].clientY
 
-        if (p >= 1) {
-          cooldownRef.current = true
-          setStage(currentStage + 1)
-          router.push(stages[currentStage + 1].href)
-          setTimeout(() => { cooldownRef.current = false }, 2000)
-        }
+      if (atBottom && delta > 0 && currentStage < stages.length - 1) {
+        if (isGated(currentStage, 'down')) return
+        e.preventDefault()
+        const p = Math.min(1, delta / PULL_THRESHOLD)
+        updateIndicator('down', p)
         return
       }
 
-      if (distFromTop < UP_ZONE && currentStage > 0) {
-        const p = Math.max(0, Math.min(1, (UP_ZONE - distFromTop) / UP_ZONE))
-        setDir('up')
-        setProgress(p)
-
-        if (p >= 1) {
-          cooldownRef.current = true
-          setStage(currentStage - 1)
-          router.push(stages[currentStage - 1].href)
-          setTimeout(() => { cooldownRef.current = false }, 2000)
-        }
+      if (atTop && delta < 0 && currentStage > 0) {
+        e.preventDefault()
+        const p = Math.min(1, -delta / PULL_THRESHOLD)
+        updateIndicator('up', p)
         return
       }
 
-      setDir(null)
-      setProgress(0)
+      if (indicatorRef.current.dir !== null) resetIndicator()
     }
 
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [currentStage, router, setStage, letterRevealed, completedStages])
+    const onTouchEnd = () => {
+      if (cooldownRef.current) return
+      const { dir: d, progress: p } = indicatorRef.current
+      if (d === null) return
+
+      if (p >= 1) {
+        if (d === 'down') navigate(currentStage + 1)
+        else navigate(currentStage - 1)
+      } else {
+        resetIndicator()
+      }
+    }
+
+    const onWheel = (e: WheelEvent) => {
+      if (cooldownRef.current || e.deltaY === 0) return
+
+      const scrollTop = window.scrollY
+      const docHeight = document.documentElement.scrollHeight
+      const winHeight = window.innerHeight
+      const distFromBottom = docHeight - (scrollTop + winHeight)
+      const distFromTop = scrollTop
+
+      if (distFromBottom <= WHEEL_EDGE && e.deltaY > 0 && currentStage < stages.length - 1) {
+        if (isGated(currentStage, 'down')) return
+        updateIndicator('down', 1)
+        navigate(currentStage + 1)
+        return
+      }
+
+      if (distFromTop <= WHEEL_EDGE && e.deltaY < 0 && currentStage > 0) {
+        updateIndicator('up', 1)
+        navigate(currentStage - 1)
+        return
+      }
+    }
+
+    document.body.style.overscrollBehavior = 'none'
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: false })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
+    window.addEventListener('wheel', onWheel, { passive: true })
+
+    return () => {
+      document.body.style.overscrollBehavior = ''
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
+      window.removeEventListener('touchend', onTouchEnd)
+      window.removeEventListener('wheel', onWheel)
+    }
+  }, [currentStage, navigate, isGated, resetIndicator])
 
   return { dir, progress }
 }

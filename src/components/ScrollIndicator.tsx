@@ -9,7 +9,7 @@ export function ScrollIndicator({ dir, progress }: ScrollIndicatorProps) {
   if (dir === null || progress <= 0) return null
 
   const rotation = dir === 'up' ? -progress * 180 : progress * 180
-  const opacity = Math.min(progress * 2, 0.8)
+  const opacity = Math.min(progress * 2, 0.9)
 
   return (
     <div
@@ -17,7 +17,7 @@ export function ScrollIndicator({ dir, progress }: ScrollIndicatorProps) {
       style={{
         transform: `translateX(-50%) rotate(${rotation}deg)`,
         opacity,
-        transition: 'transform 0.1s ease-out, opacity 0.2s ease-out',
+        transition: 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease-out',
         width: 36,
         height: 36,
       }}
