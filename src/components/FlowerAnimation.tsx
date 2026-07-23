@@ -92,7 +92,7 @@ export function FlowerAnimation() {
     window.addEventListener('resize', resize)
     resize()
 
-    const fireflies: Firefly[] = Array.from({ length: 25 }, () => ({
+    const fireflies: Firefly[] = Array.from({ length: 8 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
       size: Math.random() * 2 + 0.5,
@@ -119,8 +119,6 @@ export function FlowerAnimation() {
       grad.addColorStop(1, c2)
 
       ctx.fillStyle = grad
-      ctx.shadowColor = c2
-      ctx.shadowBlur = 15
 
       ctx.beginPath()
       ctx.moveTo(0, 0)
@@ -149,13 +147,11 @@ export function FlowerAnimation() {
       ctx.strokeStyle = '#00e5ff'
       ctx.lineWidth = 3.5
       ctx.lineCap = 'round'
-      ctx.shadowBlur = 12
-      ctx.shadowColor = '#00e5ff'
 
       ctx.beginPath()
       ctx.moveTo(startX, startY)
 
-      for (let t = 0; t <= progress; t += 0.01) {
+      for (let t = 0; t <= progress; t += 0.02) {
         const cx = Math.pow(1 - t, 2) * startX + 2 * (1 - t) * t * cpX + Math.pow(t, 2) * endX
         const cy = Math.pow(1 - t, 2) * startY + 2 * (1 - t) * t * cpY + Math.pow(t, 2) * endY
         ctx.lineTo(cx, cy)
@@ -181,8 +177,6 @@ export function FlowerAnimation() {
       ctx.scale(bloomProgress, bloomProgress)
 
       ctx.fillStyle = petalColor
-      ctx.shadowColor = glowColor
-      ctx.shadowBlur = 25
 
       for (let i = -1; i <= 1; i++) {
         ctx.save()
@@ -228,8 +222,6 @@ export function FlowerAnimation() {
         ctx.save()
         ctx.globalAlpha = f.opacity
         ctx.fillStyle = f.color
-        ctx.shadowBlur = 10
-        ctx.shadowColor = f.color
         ctx.beginPath()
         ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2)
         ctx.fill()
