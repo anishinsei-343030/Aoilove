@@ -28,7 +28,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     const old = sourceRef.current
     sourceRef.current = null
     if (old) { try { old.stop() } catch {} }
-    wasStoppedRef.current = false
 
     try {
       const resp = await fetch(`/music/track-${trackIndex + 1}.mp3`)
@@ -44,7 +43,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       src.onended = () => { if (!wasStoppedRef.current) nextTrack() }
       src.start()
       sourceRef.current = src
-    } catch {}
+      wasStoppedRef.current = false
+    } catch (e) { console.error('Audio: failed to load track', e) }
   }, [nextTrack])
 
   const loadAndPlayRef = useRef(loadAndPlay)
