@@ -111,6 +111,11 @@ const floralPetals = [
   { x: 600, y: 98, s: 10, r: -0.7, c: petalColors[2] },
 ]
 
+function hexToRgba(hex: string, a: number) {
+  const c = hex.replace('#', '')
+  return `rgba(${parseInt(c.substring(0, 2), 16)},${parseInt(c.substring(2, 4), 16)},${parseInt(c.substring(4, 6), 16)},${a})`
+}
+
 export function FinaleCertificate({ name }: FinaleCertificateProps) {
   const candleBlown = useStore((s) => s.candleBlown)
   const pandaImagesRef = useRef<HTMLImageElement[]>([])
@@ -148,10 +153,17 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     const ctx = cvs.getContext('2d')
     if (!ctx) return
     await document.fonts.ready
+    const root = getComputedStyle(document.documentElement)
+    const bgDeep = root.getPropertyValue('--deep-space').trim()
+    const bgTwilight = root.getPropertyValue('--twilight').trim()
+    const textColor = root.getPropertyValue('--text-primary').trim()
+    const sakura = root.getPropertyValue('--sakura').trim()
+    const starlight = root.getPropertyValue('--starlight').trim()
+    const cyan = root.getPropertyValue('--cyan').trim()
 
     const grad = ctx.createRadialGradient(400, 300, 0, 400, 300, 500)
-    grad.addColorStop(0, '#1f1250')
-    grad.addColorStop(1, '#080310')
+    grad.addColorStop(0, bgTwilight)
+    grad.addColorStop(1, bgDeep)
     ctx.fillStyle = grad
     ctx.fillRect(0, 0, 800, 600)
 
@@ -199,7 +211,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     drawStar(ctx, 400, 548, 6, 3, 0.35)
 
     ctx.save()
-    ctx.shadowColor = 'rgba(255, 107, 157, 0.6)'
+    ctx.shadowColor = hexToRgba(sakura, 0.6)
     ctx.shadowBlur = 50
     ctx.font = '90px sans-serif'
     ctx.textAlign = 'center'
@@ -238,7 +250,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.stroke()
     drawDiamond(ctx, 400, 230, 5)
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'
+    ctx.fillStyle = hexToRgba(textColor, 0.5)
     ctx.font = '16px "Inter", sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -246,10 +258,10 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
 
     ctx.save()
     const nameGrad = ctx.createLinearGradient(200, 0, 600, 0)
-    nameGrad.addColorStop(0, '#ff8fa3')
-    nameGrad.addColorStop(0.5, '#a78bfa')
-    nameGrad.addColorStop(1, '#06b6d4')
-    ctx.shadowColor = 'rgba(167, 139, 250, 0.3)'
+    nameGrad.addColorStop(0, sakura)
+    nameGrad.addColorStop(0.5, starlight)
+    nameGrad.addColorStop(1, cyan)
+    ctx.shadowColor = hexToRgba(starlight, 0.3)
     ctx.shadowBlur = 14
     ctx.fillStyle = nameGrad
     ctx.font = '62px "Great Vibes", "Playfair Display", serif'
@@ -269,7 +281,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     drawStar(ctx, 260, 370, 4, 2, 0.2)
     drawStar(ctx, 540, 370, 4, 2, 0.2)
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)'
+    ctx.fillStyle = hexToRgba(textColor, 0.4)
     ctx.font = '20px "Inter", sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'

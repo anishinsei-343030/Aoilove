@@ -215,7 +215,7 @@ export const galleryLightboxCaptions = [
 export const finalMessages = [
   'Some people grow older.',
   'Legends level up.',
-  'FOREVER YOURS, AOI',
+  'Forever Yours Aoi',
   'See you next time, legend.',
 ]
 
