@@ -9,6 +9,7 @@ import { SakuraPetals } from '@/components/SakuraPetals'
 import { FloatingButterflies } from '@/components/FloatingButterflies'
 import { FloatingFish } from '@/components/FloatingFish'
 import { FloatingFlowers } from '@/components/FloatingFlowers'
+import { FloatingPets } from '@/components/FloatingPets'
 import { LoveRing } from '@/components/LoveRing'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { StageNavigation } from '@/components/StageNavigation'
@@ -35,6 +36,7 @@ export default function Landing() {
       <FloatingButterflies count={2} scale={1.4} />
       <FloatingFish count={2} />
       <FloatingFlowers count={2} />
+      <FloatingPets count={2} />
       <AmbientAudio />
       <StageNavigation />
       <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 pb-24 md:pb-0">

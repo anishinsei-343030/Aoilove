@@ -11,6 +11,7 @@ import { FloatingPandas } from '@/components/FloatingPandas'
 import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { FloatingButterflies } from '@/components/FloatingButterflies'
 import { FloatingFish } from '@/components/FloatingFish'
+import { FloatingPets } from '@/components/FloatingPets'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { useStore } from '@/store/useStore'
 import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
@@ -34,6 +35,7 @@ export default function Letter() {
       <FloatingFlowers count={2} />
       <FloatingButterflies count={1} />
       <FloatingFish count={1} />
+      <FloatingPets count={2} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />

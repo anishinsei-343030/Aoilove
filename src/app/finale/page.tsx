@@ -12,6 +12,7 @@ import { SakuraPetals } from '@/components/SakuraPetals'
 import { FloatingButterflies } from '@/components/FloatingButterflies'
 import { FloatingFish } from '@/components/FloatingFish'
 import { FloatingFlowers } from '@/components/FloatingFlowers'
+import { FloatingPets } from '@/components/FloatingPets'
 import { useStore } from '@/store/useStore'
 import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 import { ScrollIndicator } from '@/components/ScrollIndicator'
@@ -57,6 +58,7 @@ export default function Finale() {
       <FloatingButterflies count={2} />
       <FloatingFish count={2} />
       <FloatingFlowers count={2} />
+      <FloatingPets count={3} />
       <SakuraPetals count={15} />
       <AmbientAudio />
       <ThemeToggle />
@@ -93,7 +95,7 @@ export default function Finale() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5 }}
               >
-                <div className="text-4xl mb-4">🎇</div>
+                <img src="/Pets/FinalyPicture.png" alt="" className="w-24 h-24 mx-auto mb-4 object-contain" />
                 {finalMessages.slice(0, messageIndex).map((msg, i) => (
                   <motion.p
                     key={i}

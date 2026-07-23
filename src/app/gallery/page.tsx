@@ -6,6 +6,7 @@ import { FlowerAnimation } from '@/components/FlowerAnimation'
 import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { FloatingButterflies } from '@/components/FloatingButterflies'
 import { FloatingFish } from '@/components/FloatingFish'
+import { FloatingPets } from '@/components/FloatingPets'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { StageNavigation } from '@/components/StageNavigation'
 import { AmbientAudio } from '@/components/AmbientAudio'
@@ -45,6 +46,7 @@ export default function Gallery() {
       <FloatingFish count={2} />
       <SakuraPetals count={15} />
       <FloatingFlowers count={2} />
+      <FloatingPets count={2} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />

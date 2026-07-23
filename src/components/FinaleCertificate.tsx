@@ -120,6 +120,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
   const candleBlown = useStore((s) => s.candleBlown)
   const pandaImagesRef = useRef<HTMLImageElement[]>([])
   const flowerImagesRef = useRef<HTMLImageElement[]>([])
+  const petImagesRef = useRef<HTMLImageElement[]>([])
 
   useEffect(() => {
     const srcs = ['/pandas/cilukba.gif', '/pandas/pandaputih.gif', '/pandas/pusn.gif', '/pandas/mndkat.gif']
@@ -136,6 +137,12 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
       const img = new Image()
       img.src = src
       flowerImagesRef.current.push(img)
+    })
+    const petSrcs = ['/Pets/CertificatePet1.png', '/Pets/CertificatePet2.png']
+    petSrcs.forEach((src) => {
+      const img = new Image()
+      img.src = src
+      petImagesRef.current.push(img)
     })
   }, [])
 
@@ -329,6 +336,21 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
       ctx.restore()
     })
 
+    const certPetPositions = [
+      { x: 330, y: 360, w: 35, rot: -0.1 },
+      { x: 470, y: 360, w: 35, rot: 0.1 },
+    ]
+    certPetPositions.forEach((pp, i) => {
+      const img = petImagesRef.current[i]
+      if (!img || !img.complete) return
+      ctx.save()
+      ctx.globalAlpha = 0.7
+      ctx.translate(pp.x + pp.w / 2, pp.y + pp.w / 2)
+      ctx.rotate(pp.rot)
+      ctx.drawImage(img, -pp.w / 2, -pp.w / 2, pp.w, pp.w)
+      ctx.restore()
+    })
+
     cvs.toBlob((blob) => {
       if (!blob) return
       const url = URL.createObjectURL(blob)
@@ -413,6 +435,8 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
         <img src="/pandas/mndkat.gif" alt="" className="absolute bottom-10 right-6 w-18 opacity-95 -rotate-6 pointer-events-none z-0" />
         <img src="/Flowers/Flor_de_Margarita_Gerbera_png_aislado_sobre_fondo_transparente___PSD_generado_con_IA-removebg-preview.png" alt="" className="absolute top-[56%] left-2 sm:left-8 w-10 opacity-30 -rotate-12 pointer-events-none z-0" />
         <img src="/Flowers/Sunflower_PNG__Free_AI-Generated_PSD-removebg-preview.png" alt="" className="absolute top-[56%] right-2 sm:right-8 w-8 opacity-25 rotate-12 pointer-events-none z-0" />
+        <img src="/Pets/CertificatePet2.png" alt="" className="absolute top-[56%] left-[30%] w-8 opacity-70 pointer-events-none z-0" />
+        <img src="/Pets/CertificatePet1.png" alt="" className="absolute top-[56%] right-[30%] w-8 opacity-70 pointer-events-none z-0" />
         <div className="absolute top-16 left-12 w-4 h-4 rounded-full bg-rose-300/20 pointer-events-none -rotate-12 z-0" />
         <div className="absolute top-14 right-14 w-3 h-3 rounded-full bg-pink-400/20 pointer-events-none rotate-45 z-0" />
         <div className="absolute top-28 left-8 w-3 h-3 rounded-full bg-rose-200/25 pointer-events-none rotate-30 z-0" />

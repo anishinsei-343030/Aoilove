@@ -11,6 +11,7 @@ import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { WishWell } from '@/components/WishWell'
 import { FloatingButterflies } from '@/components/FloatingButterflies'
 import { FloatingFish } from '@/components/FloatingFish'
+import { FloatingPets } from '@/components/FloatingPets'
 import { FloatingPandas } from '@/components/FloatingPandas'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { useStore } from '@/store/useStore'
@@ -34,6 +35,7 @@ export default function Wishes() {
       <FloatingFlowers count={3} />
       <FloatingButterflies count={2} />
       <FloatingFish count={2} />
+      <FloatingPets count={3} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />
