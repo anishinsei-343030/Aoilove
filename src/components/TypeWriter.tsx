@@ -52,7 +52,7 @@ export function TypeWriter({ lines, onComplete, className = '' }: TypeWriterProp
           }
         }
       },
-      isDeleting ? 100 : 200 + Math.random() * 150
+      isDeleting ? 154 : 307 + Math.random() * 231
     )
 
     return () => clearTimeout(timeout)
