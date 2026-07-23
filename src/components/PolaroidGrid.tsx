@@ -154,7 +154,7 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
 
 export function PolaroidGrid() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-  const total = 34
+  const total = 37
 
   const handlePrev = () => {
     setLightboxIndex((i) => (i !== null ? (i - 1 + total) % total : 0))
