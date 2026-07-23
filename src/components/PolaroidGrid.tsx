@@ -143,9 +143,9 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
                 <img src={`/photos/photo-${index + 1}.jpg`} alt="" className="w-full h-full object-contain" onError={() => setImgError(true)} />
               )}
             </div>
-            <p className="text-text-primary/80 text-center mt-4 font-heading text-lg">
-              {galleryLightboxCaptions[index]}
-            </p>
+          <p className="text-white/90 text-center mt-4 text-base font-medium">
+            {galleryLightboxCaptions[index]}
+          </p>
           </div>
       </motion.div>
     </motion.div>

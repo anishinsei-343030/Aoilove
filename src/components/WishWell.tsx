@@ -21,11 +21,11 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
       return
     }
     setSending(true)
+    addWish(trimmed)
     setTimeout(() => {
       setSending(false)
       setSent(true)
       onWishSent?.()
-      addWish(trimmed)
       celebrate({ particleCount: 80, spread: 70, origin: { y: 0.7 } })
     }, 600)
   }
