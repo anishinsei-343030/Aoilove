@@ -69,6 +69,13 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     return () => { _resumeAndPlay = null }
   }, [])
 
+  // Start audio on first user interaction anywhere
+  useEffect(() => {
+    const handler = () => resumeAudio()
+    document.addEventListener('pointerdown', handler, { once: true })
+    return () => document.removeEventListener('pointerdown', handler)
+  }, [])
+
   // Cleanup AudioContext on unmount
   useEffect(() => {
     return () => {
