@@ -11,12 +11,12 @@ interface Stage {
 }
 
 const stages: Stage[] = [
-  { label: 'Home', href: '/', icon: '🏠' },
-  { label: 'Story', href: '/timeline', icon: '📖' },
-  { label: 'Gallery', href: '/gallery', icon: '🖼' },
-  { label: 'Letter', href: '/letter', icon: '💌' },
-  { label: 'Wishes', href: '/wishes', icon: '⭐' },
-  { label: 'Finale', href: '/finale', icon: '🎆' },
+  { label: 'Home', href: '/', icon: '/logos/Home.png' },
+  { label: 'Story', href: '/timeline', icon: '/logos/Story.png' },
+  { label: 'Gallery', href: '/gallery', icon: '/logos/Gallery.png' },
+  { label: 'Letter', href: '/letter', icon: '/logos/Letter.png' },
+  { label: 'Wishes', href: '/wishes', icon: '/logos/Wishes.png' },
+  { label: 'Finale', href: '/finale', icon: '/logos/Finale.png' },
 ]
 
 export function StageNavigation() {
@@ -79,16 +79,7 @@ export function StageNavigation() {
               aria-label={stage.label}
               aria-current={activeIndex === i ? 'page' : undefined}
             >
-              <span className="text-lg leading-none">{stage.icon}</span>
-              <span
-                className={`text-[10px] leading-tight transition-colors ${
-                  activeIndex === i
-                    ? 'text-starlight'
-                    : 'text-text-primary/35'
-                }`}
-              >
-                {stage.label}
-              </span>
+              <img src={stage.icon} alt={stage.label} className="w-7 h-7 object-contain" />
               {activeIndex === i && (
                 <motion.div
                   layoutId="mobile-nav-indicator"
