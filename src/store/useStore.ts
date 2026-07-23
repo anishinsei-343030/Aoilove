@@ -73,7 +73,7 @@ export const useStore = create<Store>((set) => ({
   setStage: (stage) => set({ currentStage: stage }),
   paletteIndex: 0,
   cyclePalette: () =>
-    set((s) => ({ paletteIndex: (s.paletteIndex + 1) % 3 })),
+    set((s) => ({ paletteIndex: (s.paletteIndex + 1) % 2 })),
   candleBlown: false,
   blowCandle: () => set({ candleBlown: true }),
   letterRevealed: false,
