@@ -143,7 +143,7 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
                 <img src={`/photos/photo-${index + 1}.jpg`} alt="" className="w-full h-full object-contain" onError={() => setImgError(true)} />
               )}
             </div>
-          <p className="text-white/90 text-center mt-4 text-base font-medium">
+          <p className="text-center mt-4 text-sm font-heading bg-gradient-to-r from-starlight to-sakura bg-clip-text text-transparent">
             {galleryLightboxCaptions[index]}
           </p>
           </div>
