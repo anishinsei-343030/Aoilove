@@ -2,12 +2,7 @@
 
 import { useMemo } from 'react'
 
-const butterflyFiles = [
-  'download__1_-removebg-preview.png',
-  'download__2_-removebg-preview.png',
-  'download-removebg-preview.png',
-  'I_M_YOUR_KING__BABY___kingkaisen__on_Tumblr-removebg-preview.png',
-]
+const butterflyFiles = Array.from({ length: 13 }, (_, i) => `butterfly${i + 1}.png`)
 
 interface FloatingButterfliesProps {
   count?: number

@@ -8,6 +8,7 @@ import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { FloatingButterflies } from '@/components/FloatingButterflies'
+import { FloatingFish } from '@/components/FloatingFish'
 import { useIntersectionReveal } from '@/hooks/useIntersectionReveal'
 import { useStore } from '@/store/useStore'
 import { timelineMoments } from '@/lib/messages'
@@ -75,6 +76,7 @@ export default function Timeline() {
       <ParticleBackground />
       <FloatingFlowers count={2} />
       <FloatingButterflies count={2} />
+      <FloatingFish count={2} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />

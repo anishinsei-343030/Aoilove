@@ -14,7 +14,7 @@ const stages: Stage[] = [
   { label: 'Home', href: '/', icon: '/logos/Home.png' },
   { label: 'Story', href: '/timeline', icon: '/logos/Story.png' },
   { label: 'Gallery', href: '/gallery', icon: '/logos/Gallery.png' },
-  { label: 'Letter', href: '/letter', icon: '/logos/Letter.png' },
+  { label: 'Letter', href: '/letter', icon: '/logos/Letter1.png' },
   { label: 'Wishes', href: '/wishes', icon: '/logos/Wishes.png' },
   { label: 'Finale', href: '/finale', icon: '/logos/Finale.png' },
 ]
