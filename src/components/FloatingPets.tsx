@@ -14,7 +14,7 @@ export function FloatingPets({ count = 2 }: FloatingPetsProps) {
       file: petFiles[Math.floor(Math.random() * petFiles.length)],
       x: Math.random() * 80 + 8,
       y: Math.random() * 70 + 10,
-      size: Math.random() * 20 + 30,
+      size: Math.random() * 40 + 60,
       delay: Math.random() * 4,
       duration: 5 + Math.random() * 3,
     })),
