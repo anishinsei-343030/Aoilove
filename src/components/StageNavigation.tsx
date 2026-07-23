@@ -52,7 +52,7 @@ export function StageNavigation() {
               className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
                 activeIndex === i
                   ? 'bg-starlight shadow-[0_0_8px_rgba(167,139,250,0.6)] scale-125'
-                  : 'bg-white/20 hover:bg-white/40 hover:scale-110'
+                  : 'bg-text-primary/20 hover:bg-text-primary/40 hover:scale-110'
               }`}
             />
             <span className="absolute right-full mr-3 px-2 py-1 rounded text-xs whitespace-nowrap bg-deep-space/80 backdrop-blur-sm text-starlight opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
@@ -61,13 +61,13 @@ export function StageNavigation() {
           </motion.button>
         ))}
         {stages.length > 1 && (
-          <div className="w-px h-8 bg-white/10 mt-1" />
+          <div className="w-px h-8 bg-text-primary/10 mt-1" />
         )}
       </nav>
 
       {/* Mobile bottom nav */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-deep-space/80 backdrop-blur-lg border-t border-white/[0.06]"
+        className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-deep-space/80 backdrop-blur-lg border-t border-text-primary/[0.06]"
         aria-label="Page navigation"
       >
         <div className="flex items-center justify-around px-2 py-1 safe-area-bottom">
@@ -84,7 +84,7 @@ export function StageNavigation() {
                 className={`text-[10px] leading-tight transition-colors ${
                   activeIndex === i
                     ? 'text-starlight'
-                    : 'text-white/35'
+                    : 'text-text-primary/35'
                 }`}
               >
                 {stage.label}

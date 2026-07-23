@@ -377,20 +377,20 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
             Certificate of Awesomeness
           </h2>
           <div className="w-16 h-px bg-starlight/30 mx-auto my-4" />
-          <p className="text-white/50 text-sm uppercase tracking-widest mb-2">
+          <p className="text-text-primary/50 text-sm uppercase tracking-widest mb-2">
             Officially awarded to
           </p>
           <p className="font-heading text-3xl sm:text-4xl bg-gradient-to-r from-sakura via-starlight to-cyan bg-clip-text text-transparent leading-[1.4] py-1 mb-4">
             {name.charAt(0).toUpperCase() + name.slice(1).toLowerCase()}
           </p>
-          <p className="text-white/40 text-sm">
+          <p className="text-text-primary/40 text-sm">
             For being absolutely, unequivocally, wonderfully
           </p>
           <p className="text-starlight font-heading text-xl mt-2">
             One of a kind ✨
           </p>
           {!candleBlown && (
-            <p className="text-white/30 text-xs mt-8 animate-pulse">
+            <p className="text-text-primary/30 text-xs mt-8 animate-pulse">
               Blow out the candle above to seal this certificate
             </p>
           )}

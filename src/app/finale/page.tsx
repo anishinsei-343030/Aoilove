@@ -62,7 +62,7 @@ export default function Finale() {
             The Grand Finale
           </motion.h1>
           <motion.p
-            className="text-white/40 text-sm mt-3"
+            className="text-text-primary/40 text-sm mt-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
@@ -93,7 +93,7 @@ export default function Finale() {
                         ? 'text-2xl sm:text-3xl bg-gradient-to-r from-sakura via-starlight to-cyan bg-clip-text text-transparent font-bold'
                         : i === finalMessages.length - 2
                           ? 'text-xl sm:text-2xl text-starlight'
-                          : 'text-white/60'
+                          : 'text-text-primary/60'
                     }`}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -114,11 +114,11 @@ export default function Finale() {
                     transition={{ delay: 0.5 }}
                     className="mt-8 space-y-4"
                   >
-                    <p className="text-white/50 text-sm italic max-w-md mx-auto leading-relaxed">
+                    <p className="text-text-primary/50 text-sm italic max-w-md mx-auto leading-relaxed">
                       &ldquo;{randomGiftMessage}&rdquo;
                     </p>
-                    <div className="w-16 h-px bg-white/10 mx-auto" />
-                    <p className="text-white/30 text-xs">
+                    <div className="w-16 h-px bg-text-primary/10 mx-auto" />
+                    <p className="text-text-primary/30 text-xs">
                       💕 Beneath this moon, forever yours — AniShinSei 💕
                     </p>
                   </motion.div>

@@ -39,7 +39,7 @@ function TimelineSection({
         animate={isVisible ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.7, ease: 'easeOut' }}
       >
-        <div className="relative pl-8 sm:pl-12 border-l-2 border-white/10">
+        <div className="relative pl-8 sm:pl-12 border-l-2 border-text-primary/10">
           <div
             className="absolute left-0 top-0 -translate-x-1/2 w-4 h-4 rounded-full border-2"
             style={{
@@ -55,10 +55,10 @@ function TimelineSection({
             >
               {moment.title}
             </h2>
-            <p className="text-white/50 text-sm mb-4 tracking-wider uppercase">
+            <p className="text-text-primary/50 text-sm mb-4 tracking-wider uppercase">
               {moment.subtitle}
             </p>
-            <p className="text-white/70 leading-relaxed">{moment.description}</p>
+            <p className="text-text-primary/70 leading-relaxed">{moment.description}</p>
           </div>
         </div>
       </motion.div>
@@ -88,7 +88,7 @@ export default function Timeline() {
             Our Story
           </motion.h1>
           <motion.p
-            className="text-white/50 text-sm mt-3"
+            className="text-text-primary/50 text-sm mt-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}

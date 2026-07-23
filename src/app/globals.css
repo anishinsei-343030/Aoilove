@@ -14,6 +14,9 @@
   --color-cyan: var(--cyan);
   --color-cosmic-cyan: var(--cosmic-cyan);
   --color-warm-gold: var(--warm-gold);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
 }
 
 :root {
@@ -69,6 +72,17 @@ h1, h2, h3, h4, h5, h6 {
   color: white;
 }
 
+html[data-mode="light"] ::selection {
+  color: #1a0520;
+}
+
+html[data-mode="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.2);
+}
+html[data-mode="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 58, 237, 0.35);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -100,12 +114,12 @@ h1, h2, h3, h4, h5, h6 {
     box-shadow: 0 0 20px rgba(255, 143, 163, 0.5);
   }
   .glass {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
     backdrop-filter: blur(8px);
   }
   .glass-hover:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--glass-hover);
   }
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);

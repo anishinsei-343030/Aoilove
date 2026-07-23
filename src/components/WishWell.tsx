@@ -28,7 +28,7 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
   }
 
   return (
-    <div className="my-12 p-6 sm:p-8 rounded-2xl bg-gradient-to-b from-white/[0.04] to-transparent border border-white/[0.06]">
+    <div className="my-12 p-6 sm:p-8 rounded-2xl bg-gradient-to-b from-text-primary/[0.04] to-transparent border border-text-primary/[0.06]">
       {!sent ? (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -36,10 +36,10 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
           viewport={{ once: true }}
           className="text-center"
         >
-          <p className="text-white/70 font-heading text-lg mb-2">
+          <p className="text-text-primary/70 font-heading text-lg mb-2">
             Cast your own wish into the universe 🌌
           </p>
-          <p className="text-white/30 text-sm mb-6">
+          <p className="text-text-primary/30 text-sm mb-6">
             Write a wish for Aoi
           </p>
           <div className="relative w-full max-w-md mx-auto">
@@ -54,7 +54,7 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
               maxLength={MAX_LENGTH}
               className={`w-full block bg-glass border ${
                 error ? 'border-sakura-dark' : 'border-glass-border'
-              } rounded-xl px-5 py-3 text-white placeholder-white/20 outline-none transition-all resize-none focus:border-starlight`}
+              } rounded-xl px-5 py-3 text-text-primary placeholder-text-primary/20 outline-none transition-all resize-none focus:border-starlight`}
             />
             <div
               className={`absolute bottom-3 right-3 text-xs transition-colors ${
@@ -62,7 +62,7 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
                   ? 'text-sakura-dark'
                   : wish.length > MAX_LENGTH * 0.8
                     ? 'text-amber-400/60'
-                    : 'text-white/25'
+                    : 'text-text-primary/25'
               }`}
             >
               {wish.length}/{MAX_LENGTH}
@@ -114,7 +114,7 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
           <p className="text-starlight font-heading text-lg">
             Your wish has been cast into the stars
           </p>
-          <p className="text-white/30 text-sm mt-2">
+          <p className="text-text-primary/30 text-sm mt-2">
             &ldquo;{wish.trim()}&rdquo;
           </p>
         </motion.div>

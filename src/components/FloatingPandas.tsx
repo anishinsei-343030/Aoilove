@@ -54,7 +54,7 @@ function FloatingPanda({ panda, index, onPop, popped }: FloatingPandaProps) {
       whileHover={{ scale: 1.2 }}
     >
       <div
-        className="rounded-full overflow-hidden shadow-lg border-2 border-white/10"
+        className="rounded-full overflow-hidden shadow-lg border-2 border-text-primary/10"
         style={{ width: size, height: size }}
       >
         <img

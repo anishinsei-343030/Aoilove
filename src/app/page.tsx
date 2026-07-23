@@ -61,7 +61,7 @@ export default function Landing() {
                 <h1 className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-starlight via-cyan to-sakura bg-clip-text text-transparent py-2">
                   This is for you
                 </h1>
-                <p className="text-white/40 text-sm mt-3 tracking-wider">
+                <p className="text-text-primary/40 text-sm mt-3 tracking-wider">
                   A little gift from your beloved Shin
                 </p>
               </motion.div>

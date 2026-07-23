@@ -42,7 +42,7 @@ export default function Letter() {
             A Letter for You
           </motion.h1>
           <motion.p
-            className="text-white/50 text-sm mt-3"
+            className="text-text-primary/50 text-sm mt-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
@@ -53,7 +53,7 @@ export default function Letter() {
 
         <div className="max-w-xl mx-auto px-6 pb-24 md:pb-16">
           <ScratchCard className="mb-8" initialRevealed={letterRevealed} onRevealed={() => { completeStage(3); revealLetter() }}>
-            <div className="font-body-serif text-white/80 leading-relaxed space-y-4 whitespace-pre-line">
+            <div className="font-body-serif text-text-primary/80 leading-relaxed space-y-4 whitespace-pre-line">
               {letterContent}
             </div>
           </ScratchCard>
@@ -65,7 +65,7 @@ export default function Letter() {
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
           >
-            <h2 className="text-center text-xl text-white/70 mb-6">
+            <h2 className="text-center text-xl text-text-primary/70 mb-6">
               Reasons today is special ✨
             </h2>
             <div className="space-y-4">
@@ -78,7 +78,7 @@ export default function Letter() {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
                 >
-                  <p className="text-white/75 text-sm leading-relaxed">
+                  <p className="text-text-primary/75 text-sm leading-relaxed">
                     {reason}
                   </p>
                 </motion.div>

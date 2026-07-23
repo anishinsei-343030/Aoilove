@@ -30,7 +30,7 @@ export function FloatingBalloons({ count = 4 }: FloatingBalloonsProps) {
             <div className="flex flex-col items-center">
               <span className="leading-none drop-shadow-lg opacity-30">🎈</span>
               <div
-                className="w-px h-16 bg-gradient-to-b from-white/20 to-transparent"
+                className="w-px h-16 bg-gradient-to-b from-text-primary/20 to-transparent"
               />
             </div>
           </div>

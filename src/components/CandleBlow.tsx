@@ -76,7 +76,7 @@ export function CandleBlow() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1 }}
-          className="text-white/50 text-sm tracking-wider"
+          className="text-text-primary/50 text-sm tracking-wider"
         >
           {micDenied
             ? 'Tap the candle to blow it out ✨'
@@ -91,7 +91,7 @@ export function CandleBlow() {
           <p className="text-starlight text-2xl font-heading mb-2">
             Your wish has been made ✨
           </p>
-          <p className="text-white/40 text-sm">
+          <p className="text-text-primary/40 text-sm">
             The universe is listening
           </p>
         </motion.div>

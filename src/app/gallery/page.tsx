@@ -49,7 +49,7 @@ export default function Gallery() {
             Our Gallery
           </motion.h1>
           <motion.p
-            className="text-white/40 text-sm mt-3"
+            className="text-text-primary/40 text-sm mt-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}

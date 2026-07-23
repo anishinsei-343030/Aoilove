@@ -26,21 +26,21 @@ function Polaroid({ src, index, onClick }: PolaroidProps) {
       onClick={onClick}
     >
       <div className="bg-gradient-to-br from-starlight/[0.12] to-rose-400/[0.08] backdrop-blur-md border border-starlight/20 p-3 pb-8 rounded-sm shadow-lg hover:shadow-xl transition-shadow">
-        <div className="w-48 sm:w-56 h-48 sm:h-56 bg-white/5 rounded-sm overflow-hidden mb-3">
+        <div className="w-48 sm:w-56 h-48 sm:h-56 bg-text-primary/5 rounded-sm overflow-hidden mb-3">
           {imgError ? (
             <div className="w-full h-full flex items-center justify-center">
               <div className="text-center p-4">
                 <div className="w-16 h-16 mx-auto mb-2 rounded-full bg-gradient-to-br from-starlight/30 to-cyan/30 flex items-center justify-center text-2xl">
                   📸
                 </div>
-                <p className="text-white/40 text-xs">Photo {index + 1}</p>
+                <p className="text-text-primary/40 text-xs">Photo {index + 1}</p>
               </div>
             </div>
           ) : (
             <img src={src} alt="" className="w-full h-full object-cover" onError={() => setImgError(true)} />
           )}
         </div>
-        <p className="text-white/60 text-xs text-center tracking-wide">
+        <p className="text-text-primary/60 text-xs text-center tracking-wide">
           {galleryCaptions[index].emoji} {galleryCaptions[index].word}
         </p>
       </div>
@@ -103,7 +103,7 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
         key={index}
       >
         <button
-          className="absolute -top-12 right-0 text-white/60 hover:text-white transition-colors text-xl z-10"
+          className="absolute -top-12 right-0 text-text-primary/60 hover:text-text-primary transition-colors text-xl z-10"
           onClick={onClose}
           aria-label="Close lightbox"
         >
@@ -112,38 +112,38 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
         {total > 1 && (
           <>
             <button
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white/60 hover:text-white flex items-center justify-center transition-all backdrop-blur-sm z-10"
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-text-primary/10 hover:bg-text-primary/20 text-text-primary/60 hover:text-text-primary flex items-center justify-center transition-all backdrop-blur-sm z-10"
               onClick={(e) => { e.stopPropagation(); onPrev() }}
               aria-label="Previous photo"
             >
               ‹
             </button>
             <button
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white/60 hover:text-white flex items-center justify-center transition-all backdrop-blur-sm z-10"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-text-primary/10 hover:bg-text-primary/20 text-text-primary/60 hover:text-text-primary flex items-center justify-center transition-all backdrop-blur-sm z-10"
               onClick={(e) => { e.stopPropagation(); onNext() }}
               aria-label="Next photo"
             >
               ›
             </button>
-            <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-white/40 text-xs tracking-wider">
+            <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-text-primary/40 text-xs tracking-wider">
               {index + 1} / {total}
             </div>
           </>
         )}
           <div className="bg-gradient-to-br from-starlight/[0.12] to-rose-400/[0.08] backdrop-blur-md border border-starlight/20 p-6 pb-10 rounded-sm shadow-2xl">
-            <div className="w-full aspect-square bg-white/5 rounded-sm flex items-center justify-center overflow-hidden" key={index}>
+            <div className="w-full aspect-square bg-text-primary/5 rounded-sm flex items-center justify-center overflow-hidden" key={index}>
               {imgError ? (
                 <div className="text-center">
                   <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-starlight/30 to-cyan/30 flex items-center justify-center text-4xl">
                     📸
                   </div>
-                  <p className="text-white/60 text-sm">Could not load photo</p>
+                  <p className="text-text-primary/60 text-sm">Could not load photo</p>
                 </div>
               ) : (
                 <img src={`/photos/photo-${index + 1}.jpg`} alt="" className="w-full h-full object-contain" onError={() => setImgError(true)} />
               )}
             </div>
-            <p className="text-white/80 text-center mt-4 font-heading text-lg">
+            <p className="text-text-primary/80 text-center mt-4 font-heading text-lg">
               {galleryLightboxCaptions[index]}
             </p>
           </div>
