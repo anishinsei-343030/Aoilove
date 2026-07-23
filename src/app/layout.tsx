@@ -30,7 +30,7 @@ const greatVibes = Great_Vibes({
 export const metadata: Metadata = {
   title: "Aoi",
   description: "A gift from the heart, across the stars.",
-  icons: [{ rel: "icon", url: "/logos/Aoi.png" }],
+  icons: { icon: "/logos/Aoi.png" },
 };
 
 export default function RootLayout({
