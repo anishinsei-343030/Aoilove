@@ -41,7 +41,7 @@ function FloatingPanda({ panda, index, onPop, popped }: FloatingPandaProps) {
       style={{
         left: pos.x + 'vw',
         top: pos.y + 'vh',
-        animation: `pandaEntry ${8 + Math.random() * 4}s ease-in-out ${Math.random() * 10}s infinite`,
+        animation: `pandaEntry ${15 + Math.random() * 5}s ease-in-out ${-Math.random() * 20}s infinite`,
       }}
       onClick={() => onPop(index)}
     >
