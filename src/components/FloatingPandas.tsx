@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, memo } from 'react'
 import { createPortal } from 'react-dom'
 
 const pandaList = [
@@ -29,9 +29,11 @@ interface FloatingPandaProps {
   popped: boolean
 }
 
-function FloatingPanda({ panda, index, onPop, popped }: FloatingPandaProps) {
+const FloatingPanda = memo(function FloatingPanda({ panda, index, onPop, popped }: FloatingPandaProps) {
   const [pos] = useState(getRandomPosition)
   const [size] = useState(() => Math.random() * 20 + 50)
+  const [animDuration] = useState(() => 15 + Math.random() * 5)
+  const [animDelay] = useState(() => -Math.random() * 20)
 
   if (popped) return null
 
@@ -41,7 +43,7 @@ function FloatingPanda({ panda, index, onPop, popped }: FloatingPandaProps) {
       style={{
         left: pos.x + 'vw',
         top: pos.y + 'vh',
-        animation: `pandaEntry ${15 + Math.random() * 5}s ease-in-out ${-Math.random() * 20}s infinite`,
+        animation: `pandaEntry ${animDuration}s ease-in-out ${animDelay}s infinite`,
       }}
       onClick={() => onPop(index)}
     >
@@ -57,7 +59,7 @@ function FloatingPanda({ panda, index, onPop, popped }: FloatingPandaProps) {
       </div>
     </div>
   )
-}
+})
 
 interface FloatingPandasProps {
   count?: number
