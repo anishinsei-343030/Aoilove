@@ -53,6 +53,12 @@ html {
   overscroll-behavior: contain;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
 body {
   margin: 0;
   padding: 0;

@@ -119,14 +119,11 @@ export function useAutoScrollNav() {
       }
     }
 
-    document.body.style.overscrollBehavior = 'none'
-
     window.addEventListener('touchstart', onTouchStart, { passive: true })
     window.addEventListener('touchmove', onTouchMove, { passive: false })
     window.addEventListener('touchend', onTouchEnd, { passive: true })
 
     return () => {
-      document.body.style.overscrollBehavior = ''
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('touchend', onTouchEnd)
