@@ -79,7 +79,7 @@ export default function Landing() {
         </AnimatePresence>
       </main>
       <motion.div
-        className="fixed bottom-0 left-0 right-0 z-10 flex justify-center gap-6 pb-16"
+        className="fixed bottom-0 left-0 right-0 z-10 flex justify-center gap-8 pb-20"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 1.5 }}
