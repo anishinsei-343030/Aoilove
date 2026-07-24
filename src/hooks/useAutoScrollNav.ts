@@ -119,27 +119,14 @@ export function useAutoScrollNav() {
       }
     }
 
-    const onWheel = (e: WheelEvent) => {
-      const scrollTop = window.scrollY
-      const docHeight = document.documentElement.scrollHeight
-      const winHeight = window.innerHeight
-      const atBottom = scrollTop + winHeight >= docHeight - 1
-      const atTop = scrollTop <= 0
-      if ((atBottom && e.deltaY > 0) || (atTop && e.deltaY < 0)) {
-        e.preventDefault()
-      }
-    }
-
     window.addEventListener('touchstart', onTouchStart, { passive: true })
     window.addEventListener('touchmove', onTouchMove, { passive: false })
     window.addEventListener('touchend', onTouchEnd, { passive: true })
-    window.addEventListener('wheel', onWheel, { passive: false })
 
     return () => {
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('touchend', onTouchEnd)
-      window.removeEventListener('wheel', onWheel)
     }
   }, [currentStage, navigate, isGated, resetIndicator])
 

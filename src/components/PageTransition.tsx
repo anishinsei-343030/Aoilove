@@ -11,6 +11,18 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
     window.scrollTo(0, 0)
   }, [pathname])
 
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1
+      const atTop = window.scrollY <= 0
+      if ((atBottom && e.deltaY > 0) || (atTop && e.deltaY < 0)) {
+        e.preventDefault()
+      }
+    }
+    window.addEventListener('wheel', onWheel, { passive: false })
+    return () => window.removeEventListener('wheel', onWheel)
+  }, [])
+
   return (
     <div className="relative">
       <AnimatePresence mode="popLayout">

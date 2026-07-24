@@ -50,6 +50,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
   overscroll-behavior: none;
 }
 
@@ -59,7 +60,6 @@ body {
   background: var(--deep-space);
   color: var(--text-primary);
   font-family: 'Inter', sans-serif;
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
