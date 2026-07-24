@@ -110,7 +110,7 @@ export function SakuraPetals({ count = 30 }: { count?: number }) {
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 pointer-events-none z-20 overflow-hidden"
+      className="fixed inset-0 pointer-events-none z-[120] overflow-hidden"
     />
   )
 }
