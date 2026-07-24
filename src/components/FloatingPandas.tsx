@@ -72,7 +72,9 @@ export function FloatingPandas({ count = 4 }: FloatingPandasProps) {
     Array.from({ length: count }, (_, i) => i % pandaList.length)
   )
   const [popped, setPopped] = useState<Set<number>>(new Set())
-  const [key, setKey] = useState(0)
+  const [resetCounts, setResetCounts] = useState<number[]>(() =>
+    Array.from({ length: count }, () => 0)
+  )
 
   const handlePop = useCallback((index: number) => {
     setPopped((prev) => {
@@ -86,7 +88,11 @@ export function FloatingPandas({ count = 4 }: FloatingPandasProps) {
         next.delete(index)
         return next
       })
-      setKey((k) => k + 1)
+      setResetCounts((prev) => {
+        const next = [...prev]
+        next[index]++
+        return next
+      })
     }, 2000)
   }, [])
 
@@ -95,7 +101,7 @@ export function FloatingPandas({ count = 4 }: FloatingPandasProps) {
     <>
       {Array.from({ length: count }, (_, i) => (
         <FloatingPanda
-          key={`${i}-${key}`}
+          key={`${i}-${resetCounts[i]}`}
           panda={pandaList[activeIndices[i] % pandaList.length]}
           index={i}
           onPop={handlePop}
