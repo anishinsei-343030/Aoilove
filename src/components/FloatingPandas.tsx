@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
-import { motion, AnimatePresence } from 'framer-motion'
 
 const pandaList = [
   { file: 'pandaputih.gif', label: 'Hello!' },
@@ -37,25 +36,17 @@ function FloatingPanda({ panda, index, onPop, popped }: FloatingPandaProps) {
   if (popped) return null
 
   return (
-    <motion.div
+    <div
       className="fixed z-[120] cursor-pointer"
-      initial={{ opacity: 0, scale: 0, x: pos.x + 'vw', y: pos.y + 'vh' }}
-      animate={{
-        opacity: [0, 1, 1, 0],
-        scale: [0, 1, 1, 0.8],
-        y: [pos.y + 'vh', pos.y - 5 + 'vh', pos.y - 10 + 'vh', pos.y - 15 + 'vh'],
-      }}
-      transition={{
-        duration: 8 + Math.random() * 4,
-        repeat: Infinity,
-        ease: 'easeInOut',
-        times: [0, 0.1, 0.7, 1],
+      style={{
+        left: pos.x + 'vw',
+        top: pos.y + 'vh',
+        animation: `pandaEntry ${8 + Math.random() * 4}s ease-in-out ${Math.random() * 10}s infinite`,
       }}
       onClick={() => onPop(index)}
-      whileHover={{ scale: 1.2 }}
     >
       <div
-        className="rounded-full overflow-hidden shadow-lg border-2 border-text-primary/10"
+        className="rounded-full overflow-hidden shadow-lg border-2 border-text-primary/10 hover:scale-110 transition-transform"
         style={{ width: size, height: size }}
       >
         <img
@@ -64,7 +55,7 @@ function FloatingPanda({ panda, index, onPop, popped }: FloatingPandaProps) {
           className="w-full h-full object-cover"
         />
       </div>
-    </motion.div>
+    </div>
   )
 }
 
@@ -99,7 +90,7 @@ export function FloatingPandas({ count = 4 }: FloatingPandasProps) {
 
   if (!mounted) return null
   return createPortal(
-    <AnimatePresence key={key}>
+    <>
       {Array.from({ length: count }, (_, i) => (
         <FloatingPanda
           key={`${i}-${key}`}
@@ -109,7 +100,7 @@ export function FloatingPandas({ count = 4 }: FloatingPandasProps) {
           popped={popped.has(i)}
         />
       ))}
-    </AnimatePresence>,
+    </>,
     document.body
   )
 }
