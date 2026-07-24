@@ -35,7 +35,7 @@ export function StageNavigation() {
     <>
       {/* Desktop side nav */}
       <nav
-        className="fixed right-6 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col gap-4 items-center"
+        className="fixed right-6 top-1/2 -translate-y-1/2 z-[110] hidden md:flex flex-col gap-4 items-center"
         aria-label="Page navigation"
       >
         {stages.map((stage, i) => (
@@ -48,11 +48,13 @@ export function StageNavigation() {
             aria-label={`Go to ${stage.label}`}
             onClick={() => navigate(i, stage.href)}
           >
-            <div
-              className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+            <img
+              src={stage.icon}
+              alt={stage.label}
+              className={`w-7 h-7 object-contain transition-all duration-300 ${
                 activeIndex === i
-                  ? 'bg-starlight shadow-[0_0_8px_rgba(167,139,250,0.6)] scale-125'
-                  : 'bg-text-primary/20 hover:bg-text-primary/40 hover:scale-110'
+                  ? 'opacity-100 drop-shadow-[0_0_6px_rgba(167,139,250,0.8)] scale-110'
+                  : 'opacity-40 hover:opacity-70 hover:scale-110'
               }`}
             />
             <span className="absolute right-full mr-3 px-2 py-1 rounded text-xs whitespace-nowrap bg-deep-space/80 backdrop-blur-sm text-starlight opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
@@ -67,7 +69,7 @@ export function StageNavigation() {
 
       {/* Mobile bottom nav */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-deep-space/80 backdrop-blur-lg border-t border-text-primary/[0.06]"
+        className="fixed bottom-0 left-0 right-0 z-[110] md:hidden bg-deep-space/80 backdrop-blur-lg border-t border-text-primary/[0.06]"
         aria-label="Page navigation"
       >
         <div className="flex items-center justify-around px-2 py-1 safe-area-bottom">

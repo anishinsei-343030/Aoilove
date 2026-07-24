@@ -14,7 +14,7 @@ export function ScrollIndicator({ dir, progress }: ScrollIndicatorProps) {
 
   return (
     <div
-      className={`fixed z-[100] pointer-events-none ${dir === 'up' ? 'top-6' : 'bottom-6'} left-1/2 flex flex-col items-center gap-1`}
+      className={`fixed z-[110] pointer-events-none ${dir === 'up' ? 'top-6' : 'bottom-6'} left-1/2 flex flex-col items-center gap-1`}
       style={{
         transform: `translateX(-50%) translateY(${slideY}%)`,
         opacity,
