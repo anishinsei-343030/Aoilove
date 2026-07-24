@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 
 const pandaList = [
@@ -72,6 +73,8 @@ interface FloatingPandasProps {
 }
 
 export function FloatingPandas({ count = 4 }: FloatingPandasProps) {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const [activeIndices, setActiveIndices] = useState<number[]>(() =>
     Array.from({ length: count }, (_, i) => i % pandaList.length)
   )
@@ -94,7 +97,8 @@ export function FloatingPandas({ count = 4 }: FloatingPandasProps) {
     }, 2000)
   }, [])
 
-  return (
+  if (!mounted) return null
+  return createPortal(
     <AnimatePresence key={key}>
       {Array.from({ length: count }, (_, i) => (
         <FloatingPanda
@@ -105,6 +109,7 @@ export function FloatingPandas({ count = 4 }: FloatingPandasProps) {
           popped={popped.has(i)}
         />
       ))}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   )
 }
