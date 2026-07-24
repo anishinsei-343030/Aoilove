@@ -65,7 +65,7 @@ export default function Finale() {
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />
-      <main className="relative z-10 min-h-screen">
+      <main className="relative z-10">
         <div className="pt-24 pb-8 text-center px-6">
           <motion.h1
             className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-sakura via-starlight to-cyan bg-clip-text text-transparent py-2"
