@@ -7,7 +7,8 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
   return (
-    <AnimatePresence mode="sync">
+    <div className="relative min-h-screen">
+      <AnimatePresence mode="popLayout">
       <motion.div
         key={pathname}
         initial={false}
@@ -17,6 +18,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
       >
         {children}
       </motion.div>
-    </AnimatePresence>
+      </AnimatePresence>
+    </div>
   )
 }
