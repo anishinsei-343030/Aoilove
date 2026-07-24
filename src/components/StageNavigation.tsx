@@ -37,7 +37,9 @@ export function StageNavigation() {
         {stages.map((stage, i) => (
           <motion.button
             key={stage.href}
-            className="group relative flex items-center justify-center"
+            className={`group relative flex-col items-center p-2 rounded-lg transition-all duration-300 ${
+              activeIndex === i ? 'bg-starlight/10 ring-1 ring-starlight/30' : ''
+            }`}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: i * 0.1 }}
@@ -49,11 +51,17 @@ export function StageNavigation() {
               alt={stage.label}
               className={`w-7 h-7 object-contain transition-all duration-300 ${
                 activeIndex === i
-                  ? 'opacity-100 drop-shadow-[0_0_6px_rgba(167,139,250,0.8)] scale-110'
+                  ? 'opacity-100 drop-shadow-[0_0_12px_rgba(167,139,250,1.0)] scale-110'
                   : 'opacity-40 hover:opacity-70 hover:scale-110'
               }`}
             />
-            <span className="absolute right-full mr-3 px-2 py-1 rounded text-xs whitespace-nowrap bg-deep-space/80 backdrop-blur-sm text-starlight opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+            {activeIndex === i && (
+              <motion.div
+                layoutId="pc-nav-indicator"
+                className="w-5 h-0.5 rounded-full bg-starlight shadow-[0_0_6px_rgba(167,139,250,0.6)]"
+              />
+            )}
+            <span className="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-2 py-1 rounded text-xs whitespace-nowrap bg-deep-space/80 backdrop-blur-sm text-starlight opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
               {stage.label}
             </span>
           </motion.button>
