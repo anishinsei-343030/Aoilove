@@ -38,7 +38,7 @@ function FloatingPanda({ panda, index, onPop, popped }: FloatingPandaProps) {
 
   return (
     <motion.div
-      className="fixed z-30 cursor-pointer"
+      className="fixed z-[120] cursor-pointer"
       initial={{ opacity: 0, scale: 0, x: pos.x + 'vw', y: pos.y + 'vh' }}
       animate={{
         opacity: [0, 1, 1, 0],
