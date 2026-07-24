@@ -87,14 +87,14 @@ export default function Landing() {
         <motion.img
           src="/Pets/LandingPagePet1.png"
           alt=""
-          className="h-32 w-auto object-contain"
+          className="h-16 w-auto object-contain"
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.img
           src="/Pets/LandingPagePet2.png"
           alt=""
-          className="h-32 w-auto object-contain"
+          className="h-16 w-auto object-contain"
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
         />
