@@ -12,7 +12,7 @@ export function FloatingHearts({ count = 8 }: FloatingHeartsProps) {
   if (reduced) return null
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div className="fixed inset-0 pointer-events-none z-[120] overflow-hidden">
       {Array.from({ length: count }, (_, i) => (
         <div
           key={i}
