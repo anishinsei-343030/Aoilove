@@ -31,7 +31,7 @@ interface FloatingPandaProps {
 
 function FloatingPanda({ panda, index, onPop, popped }: FloatingPandaProps) {
   const [pos] = useState(getRandomPosition)
-  const [size] = useState(() => Math.random() * 30 + 70)
+  const [size] = useState(() => Math.random() * 20 + 50)
 
   if (popped) return null
 

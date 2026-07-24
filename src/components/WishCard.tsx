@@ -12,7 +12,7 @@ interface WishCardProps {
 export function WishCard({ icon, title, text, index }: WishCardProps) {
   return (
     <motion.div
-      className="group p-6 rounded-2xl bg-gradient-to-br from-starlight/[0.12] to-rose-400/[0.08] backdrop-blur-md border border-starlight/20 hover:bg-text-primary/[0.2] hover:border-starlight/40 transition-[background-color,border-color,transform] duration-300"
+      className="group p-6 rounded-2xl bg-gradient-to-br from-starlight/[0.15] to-rose-400/[0.10] backdrop-blur-md border border-starlight/20 hover:bg-text-primary/[0.2] hover:border-starlight/40 transition-[background-color,border-color,transform] duration-300"
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
