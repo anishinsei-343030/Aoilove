@@ -10,6 +10,7 @@ import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { FloatingButterflies } from '@/components/FloatingButterflies'
 import { FloatingFish } from '@/components/FloatingFish'
 import { FloatingPets } from '@/components/FloatingPets'
+import { FloatingBalloons } from '@/components/FloatingBalloons'
 import { useIntersectionReveal } from '@/hooks/useIntersectionReveal'
 import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 import { ScrollIndicator } from '@/components/ScrollIndicator'
@@ -82,6 +83,7 @@ export default function Timeline() {
       <FloatingButterflies count={2} />
       <FloatingFish count={2} />
       <FloatingPets count={2} />
+      <FloatingBalloons count={4} />
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />

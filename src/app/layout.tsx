@@ -3,7 +3,6 @@ import { Playfair_Display, Inter, Great_Vibes } from "next/font/google";
 import { PageTransition } from "@/components/PageTransition";
 import { AudioProvider } from "@/components/AudioProvider";
 import { FloatingHearts } from "@/components/FloatingHearts";
-import { FloatingBalloons } from "@/components/FloatingBalloons";
 import { PaletteRoot } from "@/components/PaletteRoot";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import "./globals.css";
@@ -45,7 +44,6 @@ export default function RootLayout({
       <body className="font-sans overflow-x-hidden">
         <AudioProvider>
           <FloatingHearts count={10} />
-          <FloatingBalloons count={4} />
           <ThemeToggle />
           <PaletteRoot>
             <PageTransition>{children}</PageTransition>

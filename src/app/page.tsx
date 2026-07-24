@@ -6,10 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { TypeWriter } from '@/components/TypeWriter'
 import { ParticleBackground } from '@/components/ParticleBackground'
 import { SakuraPetals } from '@/components/SakuraPetals'
-import { FloatingButterflies } from '@/components/FloatingButterflies'
-import { FloatingFish } from '@/components/FloatingFish'
-import { FloatingFlowers } from '@/components/FloatingFlowers'
-import { FloatingPets } from '@/components/FloatingPets'
 import { LoveRing } from '@/components/LoveRing'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { StageNavigation } from '@/components/StageNavigation'
@@ -32,11 +28,7 @@ export default function Landing() {
   return (
     <>
       <ParticleBackground />
-      <SakuraPetals count={25} />
-      <FloatingButterflies count={2} scale={1.4} />
-      <FloatingFish count={2} />
-      <FloatingFlowers count={2} />
-      <FloatingPets count={2} />
+      <SakuraPetals count={10} />
       <AmbientAudio />
       <StageNavigation />
       <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 pb-24 md:pb-0">
@@ -86,6 +78,10 @@ export default function Landing() {
           )}
         </AnimatePresence>
       </main>
+      <div className="fixed bottom-0 left-0 right-0 z-10 flex justify-center gap-4 pb-4">
+        <img src="/Pets/LandingPagePet1.png" alt="" className="h-32 w-auto object-contain" />
+        <img src="/Pets/LandingPagePet2.png" alt="" className="h-32 w-auto object-contain" />
+      </div>
     </>
   )
 }

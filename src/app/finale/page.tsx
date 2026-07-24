@@ -13,6 +13,7 @@ import { FloatingButterflies } from '@/components/FloatingButterflies'
 import { FloatingFish } from '@/components/FloatingFish'
 import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { FloatingPets } from '@/components/FloatingPets'
+import { FloatingBalloons } from '@/components/FloatingBalloons'
 import { useStore } from '@/store/useStore'
 import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 import { ScrollIndicator } from '@/components/ScrollIndicator'
@@ -59,6 +60,7 @@ export default function Finale() {
       <FloatingFish count={2} />
       <FloatingFlowers count={2} />
       <FloatingPets count={3} />
+      <FloatingBalloons count={4} />
       <SakuraPetals count={15} />
       <AmbientAudio />
       <ThemeToggle />
