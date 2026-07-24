@@ -1,6 +1,5 @@
 'use client'
 
-import { useStore } from '@/store/useStore'
 import { useRouter, usePathname } from 'next/navigation'
 import { motion } from 'framer-motion'
 
@@ -20,14 +19,11 @@ const stages: Stage[] = [
 ]
 
 export function StageNavigation() {
-  const currentStage = useStore((s) => s.currentStage)
-  const setStage = useStore((s) => s.setStage)
   const router = useRouter()
   const pathname = usePathname()
   const activeIndex = stages.findIndex((s) => s.href === pathname)
 
-  const navigate = (i: number, href: string) => {
-    setStage(i)
+  const navigate = (href: string) => {
     router.push(href)
   }
 
@@ -46,7 +42,7 @@ export function StageNavigation() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: i * 0.1 }}
             aria-label={`Go to ${stage.label}`}
-            onClick={() => navigate(i, stage.href)}
+            onClick={() => navigate(stage.href)}
           >
             <img
               src={stage.icon}
@@ -77,7 +73,7 @@ export function StageNavigation() {
             <motion.button
               key={stage.href}
               className="flex flex-col items-center gap-0.5 py-2 px-1.5 rounded-lg transition-colors min-w-0 flex-1"
-              onClick={() => navigate(i, stage.href)}
+              onClick={() => navigate(stage.href)}
               aria-label={stage.label}
               aria-current={activeIndex === i ? 'page' : undefined}
             >
