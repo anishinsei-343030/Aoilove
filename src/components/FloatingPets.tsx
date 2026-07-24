@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 
-const petFiles = Array.from({ length: 7 }, (_, i) => `Pet${i + 1}.png`)
+const petFiles = Array.from({ length: 5 }, (_, i) => `Pet${i + 1}.png`)
 
 interface FloatingPetsProps {
   count?: number
