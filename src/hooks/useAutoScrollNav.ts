@@ -14,7 +14,6 @@ const stages = [
 ]
 
 const PULL_THRESHOLD = 200
-const WHEEL_EDGE = 10
 
 export function useAutoScrollNav() {
   const router = useRouter()

@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { ParticleBackground } from '@/components/ParticleBackground'
 import { StageNavigation } from '@/components/StageNavigation'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -78,7 +77,6 @@ export default function Timeline() {
 
   return (
     <>
-      <ParticleBackground />
       <FloatingFlowers count={2} />
       <FloatingButterflies count={2} />
       <FloatingFish count={2} />

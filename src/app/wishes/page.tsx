@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { ParticleBackground } from '@/components/ParticleBackground'
 import { StageNavigation } from '@/components/StageNavigation'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -30,7 +29,6 @@ export default function Wishes() {
 
   return (
     <>
-      <ParticleBackground />
       <SakuraPetals count={15} />
       <FloatingPandas count={4} />
       <FloatingFlowers count={3} />

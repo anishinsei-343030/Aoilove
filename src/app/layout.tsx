@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Inter, Great_Vibes } from "next/font/google";
+import { ParticleBackground } from "@/components/ParticleBackground";
 import { PageTransition } from "@/components/PageTransition";
 import { AudioProvider } from "@/components/AudioProvider";
 import { FloatingHearts } from "@/components/FloatingHearts";
@@ -46,6 +47,7 @@ export default function RootLayout({
           <FloatingHearts count={10} />
           <ThemeToggle />
           <PaletteRoot>
+            <ParticleBackground />
             <PageTransition>{children}</PageTransition>
           </PaletteRoot>
         </AudioProvider>

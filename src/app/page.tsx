@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { TypeWriter } from '@/components/TypeWriter'
-import { ParticleBackground } from '@/components/ParticleBackground'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { LoveRing } from '@/components/LoveRing'
 import { AmbientAudio } from '@/components/AmbientAudio'
@@ -27,7 +26,6 @@ export default function Landing() {
 
   return (
     <>
-      <ParticleBackground />
       <SakuraPetals count={10} />
       <AmbientAudio />
       <StageNavigation />
