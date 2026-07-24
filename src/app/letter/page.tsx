@@ -41,7 +41,7 @@ export default function Letter() {
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />
-      <main className="relative z-10 min-h-screen">
+      <main className="relative z-[100] min-h-screen">
         <div className="pt-24 pb-8 text-center px-6">
           <motion.h1
             className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-sakura to-starlight bg-clip-text text-transparent py-2"

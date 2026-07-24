@@ -87,7 +87,7 @@ export default function Timeline() {
       <AmbientAudio />
       <ThemeToggle />
       <StageNavigation />
-      <main className="relative z-10 pb-24 md:pb-12">
+      <main className="relative z-[100] pb-24 md:pb-12">
         <div className="pt-24 pb-8 text-center px-6">
           <motion.h1
             className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-starlight to-sakura bg-clip-text text-transparent py-2"
