@@ -78,7 +78,7 @@ export default function Landing() {
           )}
         </AnimatePresence>
       </main>
-      <div className="fixed bottom-0 left-0 right-0 z-10 flex justify-center gap-4 pb-24">
+      <div className="fixed bottom-0 left-0 right-0 z-10 flex justify-center gap-4 pb-16">
         <img src="/Pets/LandingPagePet1.png" alt="" className="h-32 w-auto object-contain" />
         <img src="/Pets/LandingPagePet2.png" alt="" className="h-32 w-auto object-contain" />
       </div>
