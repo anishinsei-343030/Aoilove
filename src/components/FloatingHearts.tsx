@@ -1,16 +1,10 @@
 'use client'
 
-import { useReducedMotion } from '@/hooks/useReducedMotion'
-
 interface FloatingHeartsProps {
   count?: number
 }
 
 export function FloatingHearts({ count = 8 }: FloatingHeartsProps) {
-  const reduced = useReducedMotion()
-
-  if (reduced) return null
-
   return (
     <div className="fixed inset-0 pointer-events-none z-[120] overflow-hidden">
       {Array.from({ length: count }, (_, i) => (
