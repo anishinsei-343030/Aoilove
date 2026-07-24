@@ -19,9 +19,8 @@ function Polaroid({ src, index, onClick }: PolaroidProps) {
     <motion.button
       className="group cursor-pointer"
       initial={{ opacity: 0, y: 40, rotate: rotation }}
-      whileInView={{ opacity: 1, y: 0, rotate: rotation }}
+      whileInView={{ opacity: 1, y: 0, rotate: rotation, transition: { delay: index * 0.08, duration: 0.5 } }}
       viewport={{ once: true }}
-      transition={{ delay: index * 0.08, duration: 0.5 }}
       whileHover={{ scale: 1.05, rotate: 0, z: 10 }}
       onClick={onClick}
     >
