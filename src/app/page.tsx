@@ -78,10 +78,27 @@ export default function Landing() {
           )}
         </AnimatePresence>
       </main>
-      <div className="fixed bottom-0 left-0 right-0 z-10 flex justify-center gap-4 pb-16">
-        <img src="/Pets/LandingPagePet1.png" alt="" className="h-32 w-auto object-contain" />
-        <img src="/Pets/LandingPagePet2.png" alt="" className="h-32 w-auto object-contain" />
-      </div>
+      <motion.div
+        className="fixed bottom-0 left-0 right-0 z-10 flex justify-center gap-4 pb-16"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 1.5 }}
+      >
+        <motion.img
+          src="/Pets/LandingPagePet1.png"
+          alt=""
+          className="h-32 w-auto object-contain"
+          animate={{ y: [0, -8, 0] }}
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.img
+          src="/Pets/LandingPagePet2.png"
+          alt=""
+          className="h-32 w-auto object-contain"
+          animate={{ y: [0, -8, 0] }}
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+        />
+      </motion.div>
     </>
   )
 }
