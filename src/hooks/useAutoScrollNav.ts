@@ -15,6 +15,7 @@ const stages = [
 
 const PULL_THRESHOLD = 200
 const WHEEL_EDGE = 10
+const WHEEL_ACCUM_THRESHOLD = 150
 
 export function useAutoScrollNav() {
   const router = useRouter()
@@ -25,6 +26,7 @@ export function useAutoScrollNav() {
   const cooldownRef = useRef(false)
   const [dir, setDir] = useState<'up' | 'down' | null>(null)
   const [progress, setProgress] = useState(0)
+  const wheelAccumulatorRef = useRef(0)
 
   const indicatorRef = useRef({ dir: null as typeof dir, progress: 0 })
   const resetTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -128,17 +130,36 @@ export function useAutoScrollNav() {
       const winHeight = window.innerHeight
       const distFromBottom = docHeight - (scrollTop + winHeight)
       const distFromTop = scrollTop
+      const atEdge = distFromBottom <= WHEEL_EDGE || distFromTop <= WHEEL_EDGE
+
+      if (!atEdge) {
+        if (wheelAccumulatorRef.current !== 0) {
+          wheelAccumulatorRef.current = 0
+          if (indicatorRef.current.dir !== null) resetIndicator()
+        }
+        return
+      }
 
       if (distFromBottom <= WHEEL_EDGE && e.deltaY > 0 && currentStage < stages.length - 1) {
         if (isGated(currentStage, 'down')) return
-        updateIndicator('down', 1)
-        navigate(currentStage + 1)
+        wheelAccumulatorRef.current += e.deltaY
+        const p = Math.min(1, wheelAccumulatorRef.current / WHEEL_ACCUM_THRESHOLD)
+        updateIndicator('down', p)
+        if (p >= 1) {
+          wheelAccumulatorRef.current = 0
+          navigate(currentStage + 1)
+        }
         return
       }
 
       if (distFromTop <= WHEEL_EDGE && e.deltaY < 0 && currentStage > 0) {
-        updateIndicator('up', 1)
-        navigate(currentStage - 1)
+        wheelAccumulatorRef.current += Math.abs(e.deltaY)
+        const p = Math.min(1, wheelAccumulatorRef.current / WHEEL_ACCUM_THRESHOLD)
+        updateIndicator('up', p)
+        if (p >= 1) {
+          wheelAccumulatorRef.current = 0
+          navigate(currentStage - 1)
+        }
         return
       }
     }

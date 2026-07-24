@@ -71,6 +71,7 @@ export function ParticleBackground() {
         camera={{ position: [0, 0, 15], fov: 60 }}
         dpr={[1, 1.5]}
         gl={{ antialias: false }}
+        style={{ position: 'absolute', zIndex: -10, pointerEvents: 'none' }}
       >
         <ParticleField />
       </Canvas>
