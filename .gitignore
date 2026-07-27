@@ -20,6 +20,9 @@
 # production
 /build
 
+# electron
+/dist/release
+
 # misc
 .DS_Store
 *.pem
