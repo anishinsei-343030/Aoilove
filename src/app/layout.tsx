@@ -3,6 +3,7 @@ import { Playfair_Display, Inter, Great_Vibes } from "next/font/google";
 import { ParticleBackground } from "@/components/ParticleBackground";
 import { PageTransition } from "@/components/PageTransition";
 import { AudioProvider } from "@/components/AudioProvider";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { FloatingHearts } from "@/components/FloatingHearts";
 import { PwaRegister } from "@/components/PwaRegister";
 import { PaletteRoot } from "@/components/PaletteRoot";
@@ -50,7 +51,9 @@ export default function RootLayout({
           <FloatingHearts count={10} />
           <ThemeToggle />
           <PaletteRoot>
-            <ParticleBackground />
+            <ErrorBoundary>
+              <ParticleBackground />
+            </ErrorBoundary>
             <PageTransition>{children}</PageTransition>
           </PaletteRoot>
         </AudioProvider>
