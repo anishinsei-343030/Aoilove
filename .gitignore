@@ -20,8 +20,13 @@
 # production
 /build
 
+# capacitor
+/android
+/assets/logo.png
+
 # misc
 .DS_Store
+.idea/
 *.pem
 
 # debug
