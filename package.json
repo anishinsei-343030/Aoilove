@@ -1,30 +1,11 @@
 {
   "name": "for-aoi",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
-  "main": "electron/main.js",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "electron:dev": "electron . --dev",
-    "electron:build": "npm run build && electron-builder"
-  },
-  "build": {
-    "appId": "com.foraoi.app",
-    "productName": "For Aoi",
-    "directories": {
-      "output": "dist/release"
-    },
-    "files": [
-      "electron/**/*",
-      "out/**/*",
-      "src/app/icon.png"
-    ],
-    "win": {
-      "target": "nsis",
-      "icon": "src/app/icon.png"
-    }
+    "start": "next start"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
@@ -43,8 +24,6 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "electron": "^43.2.0",
-    "electron-builder": "^26.15.3",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

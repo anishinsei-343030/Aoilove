@@ -4,6 +4,7 @@ import { ParticleBackground } from "@/components/ParticleBackground";
 import { PageTransition } from "@/components/PageTransition";
 import { AudioProvider } from "@/components/AudioProvider";
 import { FloatingHearts } from "@/components/FloatingHearts";
+import { PwaRegister } from "@/components/PwaRegister";
 import { PaletteRoot } from "@/components/PaletteRoot";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import "./globals.css";
@@ -30,6 +31,7 @@ const greatVibes = Great_Vibes({
 export const metadata: Metadata = {
   title: "Aoi",
   description: "A gift from the heart, across the stars.",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({
@@ -44,6 +46,7 @@ export default function RootLayout({
     >
       <body className="font-sans overflow-x-hidden">
         <AudioProvider>
+          <PwaRegister />
           <FloatingHearts count={10} />
           <ThemeToggle />
           <PaletteRoot>
