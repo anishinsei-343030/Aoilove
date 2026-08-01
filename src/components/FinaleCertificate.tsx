@@ -239,7 +239,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.font = '40px "Great Vibes", "Playfair Display", serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('Certificate of Awesomeness', 400, 190)
+    ctx.fillText('Certificate of Best Girlfriend Ever', 400, 190)
     ctx.restore()
 
     drawStar(ctx, 235, 190, 5, 2.5, 0.25)
@@ -292,14 +292,14 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.font = '20px "Inter", sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('For being absolutely, unequivocally, wonderfully', 400, 435)
+    ctx.fillText('For being the sweetest, most caring, and most wonderful', 400, 435)
 
     ctx.save()
     ctx.shadowColor = 'rgba(212, 163, 71, 0.25)'
     ctx.shadowBlur = 10
     ctx.fillStyle = '#d4a373'
     ctx.font = '42px "Great Vibes", "Playfair Display", serif'
-    ctx.fillText('One of a kind \u2728', 400, 505)
+    ctx.fillText('My one and only \uD83D\uDC95', 400, 505)
     ctx.restore()
 
     ctx.strokeStyle = 'rgba(212, 163, 71, 0.2)'
@@ -408,7 +408,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
         <div className="relative z-10">
           <div className="text-6xl mb-4" style={{ filter: 'drop-shadow(0 0 10px rgba(255,107,157,0.4))' }}>💕</div>
           <h2 className="text-2xl sm:text-3xl text-starlight mb-2">
-            Certificate of Awesomeness
+            Certificate of Best Girlfriend Ever
           </h2>
           <div className="w-16 h-px bg-starlight/30 mx-auto my-4" />
           <p className="text-text-primary/50 text-sm uppercase tracking-widest mb-2">
@@ -418,10 +418,10 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
             {name.charAt(0).toUpperCase() + name.slice(1).toLowerCase()}
           </p>
           <p className="text-text-primary/40 text-sm">
-            For being absolutely, unequivocally, wonderfully
+            For being the sweetest, most caring, and most wonderful
           </p>
           <p className="text-starlight font-heading text-xl mt-2">
-            One of a kind ✨
+            My one and only 💕
           </p>
           {!candleBlown && (
             <p className="text-text-primary/30 text-xs mt-8 animate-pulse">
