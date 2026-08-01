@@ -292,14 +292,15 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ctx.font = '20px "Inter", sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('For being the sweetest, most caring, and most wonderful', 400, 435)
+    ctx.fillText('For being the sweetest, most caring, and most', 400, 425)
+    ctx.fillText('wonderful', 400, 450)
 
     ctx.save()
     ctx.shadowColor = 'rgba(212, 163, 71, 0.25)'
     ctx.shadowBlur = 10
     ctx.fillStyle = '#d4a373'
     ctx.font = '42px "Great Vibes", "Playfair Display", serif'
-    ctx.fillText('My one and only \uD83D\uDC95', 400, 505)
+    ctx.fillText('My one and only \uD83D\uDC95', 400, 515)
     ctx.restore()
 
     ctx.strokeStyle = 'rgba(212, 163, 71, 0.2)'
@@ -418,7 +419,8 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
             {name.charAt(0).toUpperCase() + name.slice(1).toLowerCase()}
           </p>
           <p className="text-text-primary/40 text-sm">
-            For being the sweetest, most caring, and most wonderful
+            For being the sweetest, most caring, and most<br />
+            wonderful
           </p>
           <p className="text-starlight font-heading text-xl mt-2">
             My one and only 💕
