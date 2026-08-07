@@ -9,6 +9,7 @@ export interface Wish {
   id: string
   text: string
   created_at: string
+  synced?: boolean
 }
 
 export const pageRoutes = ['/', '/timeline', '/gallery', '/letter', '/wishes', '/finale']
@@ -59,6 +60,21 @@ interface Store {
 
 const initialOrder = shuffleArray(tracks.length)
 
+async function insertCloudWish(text: string): Promise<Wish | null> {
+  if (!supabase) return null
+  try {
+    const { data, error } = await supabase
+      .from(WISHES_TABLE)
+      .insert({ text })
+      .select('id, text, created_at')
+      .single()
+    if (error) return null
+    return { id: data.id, text: data.text, created_at: data.created_at }
+  } catch {
+    return null
+  }
+}
+
 export const useStore = create<Store>((set) => ({
   nickname: '',
   setNickname: (name) => set({ nickname: name }),
@@ -103,29 +119,15 @@ export const useStore = create<Store>((set) => ({
       id: crypto.randomUUID(),
       text,
       created_at: new Date().toISOString(),
+      synced: false,
     }
     set((s) => ({ wishes: [...s.wishes, local] }))
-    if (!supabase) return false
-    try {
-      const { data, error } = await supabase
-        .from(WISHES_TABLE)
-        .insert({ text })
-        .select('id, text, created_at')
-        .single()
-      if (error) return false
-      set((s) => {
-        const rest = s.wishes.filter((w) => w.id !== local.id)
-        const cloud: Wish = {
-          id: data.id,
-          text: data.text,
-          created_at: data.created_at,
-        }
-        return { wishes: [...rest, cloud] }
-      })
-      return true
-    } catch {
-      return false
-    }
+    const cloud = await insertCloudWish(text)
+    if (!cloud) return false
+    set((s) => ({
+      wishes: [...s.wishes.filter((w) => w.id !== local.id), cloud],
+    }))
+    return true
   },
   hydrateWishes: async () => {
     if (!supabase) return
@@ -137,9 +139,27 @@ export const useStore = create<Store>((set) => ({
       if (error) return
       const cloud = (data ?? []) as Wish[]
       const cloudIds = new Set(cloud.map((w) => w.id))
-      set((s) => ({
-        wishes: [...cloud, ...s.wishes.filter((w) => !cloudIds.has(w.id))],
-      }))
+      const state = useStore.getState()
+      const merged = [...cloud, ...state.wishes.filter((w) => !cloudIds.has(w.id))]
+      set({ wishes: merged })
+      for (const w of merged) {
+        if (w.synced !== false) continue
+        const current = useStore.getState().wishes.find((x) => x.id === w.id)
+        if (!current || current.synced !== false) continue
+        set((s) => ({
+          wishes: s.wishes.map((x) => (x.id === w.id ? { ...x, synced: true } : x)),
+        }))
+        const inserted = await insertCloudWish(w.text)
+        if (!inserted) {
+          set((s) => ({
+            wishes: s.wishes.map((x) => (x.id === w.id ? { ...x, synced: false } : x)),
+          }))
+          continue
+        }
+        set((s) => ({
+          wishes: [...s.wishes.filter((x) => x.id !== w.id), inserted],
+        }))
+      }
     } catch {
       // keep local wishes when offline
     }

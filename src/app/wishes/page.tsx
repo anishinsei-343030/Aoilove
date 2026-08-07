@@ -32,6 +32,12 @@ export default function Wishes() {
   useEffect(() => { setStage(4) }, [setStage])
   useEffect(() => { hydrateWishes() }, [hydrateWishes])
 
+  useEffect(() => {
+    const onOnline = () => { hydrateWishes() }
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
+  }, [hydrateWishes])
+
   const handleTitleTap = () => {
     const now = Date.now()
     titleTaps.current = [...titleTaps.current.filter((t) => now - t < 1500), now]
