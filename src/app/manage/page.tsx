@@ -36,9 +36,16 @@ export default function Manage() {
         .then((w) => setWishes(w))
         .catch(() => setError('Could not load wishes.'))
     })
+    const poll = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return
+      fetchWishes()
+        .then((w) => setWishes(w))
+        .catch(() => undefined)
+    }, 15000)
     return () => {
       active = false
       unsub()
+      window.clearInterval(poll)
     }
   }, [unlocked])
 
