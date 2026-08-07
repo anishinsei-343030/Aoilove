@@ -12,7 +12,8 @@ export function useAudioSynth() {
 
   const getCtx = useCallback(() => {
     if (!ctxRef.current) {
-      const AC = window.AudioContext || (window as any).webkitAudioContext
+      const w = window as unknown as { AudioContext: typeof AudioContext; webkitAudioContext?: typeof AudioContext }
+      const AC = w.AudioContext || w.webkitAudioContext
       ctxRef.current = new AC()
     }
     return ctxRef.current

@@ -18,11 +18,9 @@ import { timelineMoments } from '@/lib/messages'
 
 function TimelineSection({
   moment,
-  index,
   isLast,
 }: {
   moment: (typeof timelineMoments)[number]
-  index: number
   isLast: boolean
 }) {
   const { ref, isVisible } = useIntersectionReveal(0.2)
@@ -104,7 +102,7 @@ export default function Timeline() {
           </motion.p>
         </div>
         {timelineMoments.map((moment, i) => (
-          <TimelineSection key={i} moment={moment} index={i} isLast={i === timelineMoments.length - 1} />
+          <TimelineSection key={i} moment={moment} isLast={i === timelineMoments.length - 1} />
         ))}
       </main>
       <ScrollIndicator dir={dir} progress={progress} />

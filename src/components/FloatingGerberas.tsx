@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useState } from 'react'
 
 const gerberaFiles = ['pink.webp', 'red.webp', 'yellow.webp']
 
@@ -9,7 +9,7 @@ interface FloatingGerberasProps {
 }
 
 export function FloatingGerberas({ count = 3 }: FloatingGerberasProps) {
-  const items = useMemo(() =>
+  const [items] = useState(() =>
     Array.from({ length: count }, (_, i) => ({
       file: gerberaFiles[i % gerberaFiles.length],
       x: Math.random() * 80 + 8,
@@ -17,8 +17,8 @@ export function FloatingGerberas({ count = 3 }: FloatingGerberasProps) {
       size: Math.random() * 30 + 50,
       delay: Math.random() * 3,
       duration: 4 + Math.random() * 2,
-    })),
-  [count])
+    }))
+  )
 
   return (
     <>

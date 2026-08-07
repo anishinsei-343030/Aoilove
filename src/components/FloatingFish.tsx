@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useState } from 'react'
 
 const fishFiles = Array.from({ length: 7 }, (_, i) => `fish${i + 1}.png`)
 
@@ -10,7 +10,7 @@ interface FloatingFishProps {
 }
 
 export function FloatingFish({ count = 2, scale = 1 }: FloatingFishProps) {
-  const items = useMemo(() =>
+  const [items] = useState(() =>
     Array.from({ length: count }, () => ({
       file: fishFiles[Math.floor(Math.random() * fishFiles.length)],
       x: Math.random() * 80 + 8,
@@ -18,8 +18,8 @@ export function FloatingFish({ count = 2, scale = 1 }: FloatingFishProps) {
       size: (Math.random() * 30 + 40) * scale,
       delay: Math.random() * 4,
       duration: 6 + Math.random() * 4,
-    })),
-  [count, scale])
+    }))
+  )
 
   return (
     <>

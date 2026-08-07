@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback, memo } from 'react'
+import { useState, useCallback, memo, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 
 const pandaList = [
@@ -66,11 +66,12 @@ interface FloatingPandasProps {
 }
 
 export function FloatingPandas({ count = 4 }: FloatingPandasProps) {
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
-  const [activeIndices, setActiveIndices] = useState<number[]>(() =>
-    Array.from({ length: count }, (_, i) => i % pandaList.length)
+  const isMounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
   )
+  const activeIndices = Array.from({ length: count }, (_, i) => i % pandaList.length)
   const [popped, setPopped] = useState<Set<number>>(new Set())
   const [resetCounts, setResetCounts] = useState<number[]>(() =>
     Array.from({ length: count }, () => 0)
@@ -96,7 +97,7 @@ export function FloatingPandas({ count = 4 }: FloatingPandasProps) {
     }, 2000)
   }, [])
 
-  if (!mounted) return null
+  if (!isMounted) return null
   return createPortal(
     <>
       {Array.from({ length: count }, (_, i) => (

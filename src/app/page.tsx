@@ -9,14 +9,12 @@ import { LoveRing } from '@/components/LoveRing'
 import { AmbientAudio } from '@/components/AmbientAudio'
 import { StageNavigation } from '@/components/StageNavigation'
 import { resumeAudio } from '@/components/AudioProvider'
-import { useStore } from '@/store/useStore'
 import { openingLines } from '@/lib/messages'
 
 export default function Landing() {
   const [introDone, setIntroDone] = useState(false)
   const [navigating, setNavigating] = useState(false)
   const router = useRouter()
-  const completeStage = useStore((s) => s.completeStage)
 
   const goToTimeline = () => {
     resumeAudio()

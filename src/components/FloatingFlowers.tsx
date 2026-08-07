@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useState } from 'react'
 
 const flowerFiles = [
   'download-removebg-preview.png',
@@ -17,7 +17,7 @@ interface FloatingFlowersProps {
 }
 
 export function FloatingFlowers({ count = 3 }: FloatingFlowersProps) {
-  const items = useMemo(() =>
+  const [items] = useState(() =>
     Array.from({ length: count }, () => ({
       file: flowerFiles[Math.floor(Math.random() * flowerFiles.length)],
       x: Math.random() * 80 + 8,
@@ -25,8 +25,8 @@ export function FloatingFlowers({ count = 3 }: FloatingFlowersProps) {
       size: Math.random() * 40 + 60,
       delay: Math.random() * 3,
       duration: 4 + Math.random() * 2,
-    })),
-  [count])
+    }))
+  )
 
   return (
     <>

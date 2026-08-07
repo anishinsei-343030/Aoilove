@@ -47,9 +47,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     } catch (e) { console.error('Audio: failed to load track', e) }
   }, [nextTrack])
 
-  const loadAndPlayRef = useRef(loadAndPlay)
-  loadAndPlayRef.current = loadAndPlay
-
   // Expose resume function — creates AudioContext on user gesture
   useEffect(() => {
     _resumeAndPlay = () => {
@@ -64,10 +61,10 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       }
       if (ctx.state === 'suspended') ctx.resume()
       const s = useStore.getState()
-      if (s.audioEnabled) loadAndPlayRef.current(s.currentTrack)
+      if (s.audioEnabled) loadAndPlay(s.currentTrack)
     }
     return () => { _resumeAndPlay = null }
-  }, [])
+  }, [loadAndPlay])
 
   // Start audio on first user interaction anywhere
   useEffect(() => {

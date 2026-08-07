@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
 
 interface TypeWriterProps {
   lines: string[]
@@ -10,25 +11,20 @@ interface TypeWriterProps {
 }
 
 export function TypeWriter({ lines, onComplete, className = '' }: TypeWriterProps) {
+  const reduced = useReducedMotion()
   const [lineIndex, setLineIndex] = useState(0)
   const [charIndex, setCharIndex] = useState(0)
   const [isDeleting, setIsDeleting] = useState(false)
   const [done, setDone] = useState(false)
-  const [reduced, setReduced] = useState(false)
 
   const currentLine = lines[lineIndex] ?? ''
 
   useEffect(() => {
-    setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  }, [])
+    if (reduced) onComplete()
+  }, [reduced, onComplete])
 
   useEffect(() => {
-    if (reduced) {
-      setDone(true)
-      onComplete()
-      return
-    }
-    if (done) return
+    if (reduced || done) return
 
     const timeout = setTimeout(
       () => {

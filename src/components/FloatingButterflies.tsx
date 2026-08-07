@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useState } from 'react'
 
 const butterflyFiles = Array.from({ length: 13 }, (_, i) => `butterfly${i + 1}.png`)
 
@@ -10,7 +10,7 @@ interface FloatingButterfliesProps {
 }
 
 export function FloatingButterflies({ count = 2, scale = 1 }: FloatingButterfliesProps) {
-  const items = useMemo(() =>
+  const [items] = useState(() =>
     Array.from({ length: count }, () => ({
       file: butterflyFiles[Math.floor(Math.random() * butterflyFiles.length)],
       x: Math.random() * 80 + 8,
@@ -18,8 +18,8 @@ export function FloatingButterflies({ count = 2, scale = 1 }: FloatingButterflie
       size: (Math.random() * 25 + 35) * scale,
       delay: Math.random() * 4,
       duration: 5 + Math.random() * 3,
-    })),
-  [count, scale])
+    }))
+  )
 
   return (
     <>

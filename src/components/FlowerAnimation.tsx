@@ -102,7 +102,7 @@ export function FlowerAnimation() {
       color: Math.random() > 0.5 ? '#00ffff' : '#ccff00',
     }))
 
-    let startTime = Date.now()
+    const startTime = Date.now()
 
     function drawLeaf(
       x: number, y: number, length: number, w: number,

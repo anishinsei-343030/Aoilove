@@ -1,22 +1,35 @@
 'use client'
 
+import { useState } from 'react'
+
 interface FloatingHeartsProps {
   count?: number
 }
 
 export function FloatingHearts({ count = 8 }: FloatingHeartsProps) {
+  const [items] = useState(() =>
+    Array.from({ length: count }, (_, i) => ({
+      key: i,
+      left: `${10 + Math.random() * 80}%`,
+      bottom: `${Math.random() * 20}%`,
+      fontSize: `${16 + Math.random() * 24}px`,
+      opacity: 0.2 + Math.random() * 0.3,
+      animation: `heartFloat ${12 + Math.random() * 12}s ease-in-out ${Math.random() * 10}s infinite`,
+    }))
+  )
+
   return (
     <div className="fixed inset-0 pointer-events-none z-[120] overflow-hidden">
-      {Array.from({ length: count }, (_, i) => (
+      {items.map((item) => (
         <div
-          key={i}
+          key={item.key}
           className="absolute"
           style={{
-            left: `${10 + Math.random() * 80}%`,
-            bottom: `${Math.random() * 20}%`,
-            fontSize: `${16 + Math.random() * 24}px`,
-            opacity: 0.2 + Math.random() * 0.3,
-            animation: `heartFloat ${12 + Math.random() * 12}s ease-in-out ${Math.random() * 10}s infinite`,
+            left: item.left,
+            bottom: item.bottom,
+            fontSize: item.fontSize,
+            opacity: item.opacity,
+            animation: item.animation,
           }}
         >
           <svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" className="text-sakura">

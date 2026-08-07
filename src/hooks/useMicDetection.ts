@@ -16,7 +16,8 @@ export function useMicDetection() {
         .getUserMedia({ audio: true })
         .then((stream) => {
           streamRef.current = stream
-          const AC = window.AudioContext || (window as any).webkitAudioContext
+          const w = window as unknown as { AudioContext: typeof AudioContext; webkitAudioContext?: typeof AudioContext }
+          const AC = w.AudioContext || w.webkitAudioContext
           const ctx = new AC()
           const analyser = ctx.createAnalyser()
           const source = ctx.createMediaStreamSource(stream)

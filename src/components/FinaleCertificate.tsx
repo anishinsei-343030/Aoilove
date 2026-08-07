@@ -33,7 +33,8 @@ function drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r1: num
     const a = (i * Math.PI) / 4 - Math.PI / 2
     const x = cx + r * Math.cos(a)
     const y = cy + r * Math.sin(a)
-    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+    if (i === 0) ctx.moveTo(x, y)
+    else ctx.lineTo(x, y)
   }
   ctx.closePath()
   ctx.fill()
@@ -116,11 +117,18 @@ function hexToRgba(hex: string, a: number) {
   return `rgba(${parseInt(c.substring(0, 2), 16)},${parseInt(c.substring(2, 4), 16)},${parseInt(c.substring(4, 6), 16)},${a})`
 }
 
+const pandaPositions = [
+  { x: 75, y: 55, w: 120, rot: -0.22 },
+  { x: 605, y: 55, w: 120, rot: 0.2 },
+  { x: 70, y: 410, w: 115, rot: 0.25 },
+  { x: 615, y: 410, w: 115, rot: -0.15 },
+]
+
 export function FinaleCertificate({ name }: FinaleCertificateProps) {
-  const candleBlown = useStore((s) => s.candleBlown)
   const pandaImagesRef = useRef<HTMLImageElement[]>([])
   const flowerImagesRef = useRef<HTMLImageElement[]>([])
   const petImagesRef = useRef<HTMLImageElement[]>([])
+  const candleBlown = useStore((s) => s.candleBlown)
 
   useEffect(() => {
     const srcs = ['/pandas/cilukba.gif', '/pandas/pandaputih.gif', '/pandas/pusn.gif', '/pandas/mndkat.gif']
@@ -145,13 +153,6 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
       petImagesRef.current.push(img)
     })
   }, [])
-
-  const pandaPositions = [
-    { x: 75, y: 55, w: 120, rot: -0.22 },
-    { x: 605, y: 55, w: 120, rot: 0.2 },
-    { x: 70, y: 410, w: 115, rot: 0.25 },
-    { x: 615, y: 410, w: 115, rot: -0.15 },
-  ]
 
   const handleDownload = useCallback(async () => {
     const cvs = document.createElement('canvas')

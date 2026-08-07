@@ -28,7 +28,7 @@ export function useAutoScrollNav() {
   const indicatorRef = useRef({ dir: null as typeof dir, progress: 0 })
   const resetTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  const updateIndicator = (d: typeof dir, p: number) => {
+  const updateIndicator = useCallback((d: typeof dir, p: number) => {
     indicatorRef.current = { dir: d, progress: p }
     setDir(d)
     setProgress(p)
@@ -36,7 +36,7 @@ export function useAutoScrollNav() {
       clearTimeout(resetTimeoutRef.current)
       resetTimeoutRef.current = undefined
     }
-  }
+  }, [])
 
   const navigate = useCallback((targetStage: number) => {
     if (targetStage < 0 || targetStage >= stages.length) return
@@ -59,7 +59,7 @@ export function useAutoScrollNav() {
     resetTimeoutRef.current = setTimeout(() => {
       updateIndicator(null, 0)
     }, 400)
-  }, [])
+  }, [updateIndicator])
 
   useEffect(() => {
     return () => {
@@ -141,7 +141,7 @@ export function useAutoScrollNav() {
       window.removeEventListener('touchend', onTouchEnd)
       window.removeEventListener('wheel', onWheel)
     }
-  }, [currentStage, navigate, isGated, resetIndicator])
+  }, [currentStage, navigate, isGated, resetIndicator, updateIndicator])
 
   return { dir, progress }
 }

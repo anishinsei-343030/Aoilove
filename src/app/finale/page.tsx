@@ -50,8 +50,9 @@ export default function Finale() {
     celebrate({ particleCount: 200, spread: 120, origin: { y: 0.5 } })
   }, [showMessage, messageIndex])
 
-  const randomGiftMessage =
+  const [randomGiftMessage] = useState(() =>
     giftMessages[Math.floor(Math.random() * giftMessages.length)]
+  )
 
   return (
     <>

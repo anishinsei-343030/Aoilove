@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '@/store/useStore'
 import { useMicDetection } from '@/hooks/useMicDetection'
@@ -10,19 +10,17 @@ export function CandleBlow() {
   const { candleBlown, blowCandle } = useStore()
   const { startListening, micDenied } = useMicDetection()
   const [flameVisible, setFlameVisible] = useState(true)
-  const [attempted, setAttempted] = useState(false)
 
-  const handleBlow = () => {
+  const handleBlow = useCallback(() => {
     if (candleBlown) return
     setFlameVisible(false)
     setTimeout(() => blowCandle(), 300)
-  }
+  }, [candleBlown, blowCandle])
 
   useEffect(() => {
-    if (candleBlown || attempted) return
-    setAttempted(true)
+    if (candleBlown) return
     startListening(handleBlow)
-  }, [candleBlown, startListening, attempted])
+  }, [candleBlown, startListening, handleBlow])
 
   useEffect(() => {
     if (candleBlown) {

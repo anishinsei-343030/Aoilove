@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useState } from 'react'
 
 const petFiles = Array.from({ length: 5 }, (_, i) => `Pet${i + 1}.png`)
 
@@ -9,7 +9,7 @@ interface FloatingPetsProps {
 }
 
 export function FloatingPets({ count = 2 }: FloatingPetsProps) {
-  const items = useMemo(() => {
+  const [items] = useState(() => {
     const shuffled = [...petFiles].sort(() => Math.random() - 0.5)
     const selected = shuffled.slice(0, Math.min(count, petFiles.length))
     return selected.map((file) => ({
@@ -20,7 +20,7 @@ export function FloatingPets({ count = 2 }: FloatingPetsProps) {
       delay: Math.random() * 4,
       duration: 5 + Math.random() * 3,
     }))
-  }, [count])
+  })
 
   return (
     <>
