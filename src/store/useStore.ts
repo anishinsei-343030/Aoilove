@@ -1,6 +1,15 @@
 'use client'
 
 import { create } from 'zustand'
+import { supabase } from '@/lib/supabase'
+
+const WISHES_TABLE = 'wishes'
+
+export interface Wish {
+  id: string
+  text: string
+  created_at: string
+}
 
 export const pageRoutes = ['/', '/timeline', '/gallery', '/letter', '/wishes', '/finale']
 
@@ -43,8 +52,9 @@ interface Store {
   revealLetter: () => void
   completedStages: number[]
   completeStage: (stage: number) => void
-  wishes: string[]
-  addWish: (text: string) => void
+  wishes: Wish[]
+  addWish: (text: string) => Promise<boolean>
+  hydrateWishes: () => Promise<void>
 }
 
 const initialOrder = shuffleArray(tracks.length)
@@ -88,5 +98,50 @@ export const useStore = create<Store>((set) => ({
         : [...s.completedStages, stage],
     })),
   wishes: [],
-  addWish: (text) => set((s) => ({ wishes: [...s.wishes, text] })),
+  addWish: async (text) => {
+    const local: Wish = {
+      id: crypto.randomUUID(),
+      text,
+      created_at: new Date().toISOString(),
+    }
+    set((s) => ({ wishes: [...s.wishes, local] }))
+    if (!supabase) return false
+    try {
+      const { data, error } = await supabase
+        .from(WISHES_TABLE)
+        .insert({ text })
+        .select('id, text, created_at')
+        .single()
+      if (error) return false
+      set((s) => {
+        const rest = s.wishes.filter((w) => w.id !== local.id)
+        const cloud: Wish = {
+          id: data.id,
+          text: data.text,
+          created_at: data.created_at,
+        }
+        return { wishes: [...rest, cloud] }
+      })
+      return true
+    } catch {
+      return false
+    }
+  },
+  hydrateWishes: async () => {
+    if (!supabase) return
+    try {
+      const { data, error } = await supabase
+        .from(WISHES_TABLE)
+        .select('id, text, created_at')
+        .order('created_at', { ascending: true })
+      if (error) return
+      const cloud = (data ?? []) as Wish[]
+      const cloudIds = new Set(cloud.map((w) => w.id))
+      set((s) => ({
+        wishes: [...cloud, ...s.wishes.filter((w) => !cloudIds.has(w.id))],
+      }))
+    } catch {
+      // keep local wishes when offline
+    }
+  },
 }))

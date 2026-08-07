@@ -24,8 +24,10 @@ export default function Wishes() {
   const { dir, progress } = useAutoScrollNav()
   const completeStage = useStore((s) => s.completeStage)
   const wishes = useStore((s) => s.wishes)
+  const hydrateWishes = useStore((s) => s.hydrateWishes)
 
   useEffect(() => { setStage(4) }, [setStage])
+  useEffect(() => { hydrateWishes() }, [hydrateWishes])
 
   return (
     <>
@@ -74,7 +76,7 @@ export default function Wishes() {
             <div className="space-y-3">
               {wishes.map((wish, i) => (
                 <motion.div
-                  key={i}
+                  key={wish.id}
                   className="p-4 rounded-xl bg-gradient-to-br from-starlight/[0.08] to-rose-400/[0.06] border border-starlight/15"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -82,7 +84,7 @@ export default function Wishes() {
                 >
                   <div className="flex items-start gap-3">
                     <span className="text-xl mt-0.5">💭</span>
-                    <p className="text-text-primary/80 text-sm leading-relaxed">{wish}</p>
+                    <p className="text-text-primary/80 text-sm leading-relaxed">{wish.text}</p>
                   </div>
                 </motion.div>
               ))}

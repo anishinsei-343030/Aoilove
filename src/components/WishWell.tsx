@@ -11,23 +11,27 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
   const [wish, setWish] = useState('')
   const [sent, setSent] = useState(false)
   const [error, setError] = useState(false)
+  const [offline, setOffline] = useState(false)
   const [sending, setSending] = useState(false)
   const addWish = useStore((s) => s.addWish)
 
-  const handleSend = () => {
+  const handleSend = async () => {
     const trimmed = wish.trim()
     if (trimmed.length < 3) {
       setError(true)
       return
     }
     setSending(true)
-    addWish(trimmed)
-    setTimeout(() => {
-      setSending(false)
+    setOffline(false)
+    const saved = await addWish(trimmed)
+    setSending(false)
+    if (saved) {
       setSent(true)
       onWishSent?.()
       celebrate({ particleCount: 80, spread: 70, origin: { y: 0.7 } })
-    }, 600)
+    } else {
+      setOffline(true)
+    }
   }
 
   return (
@@ -78,6 +82,15 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
               className="text-sakura-dark text-sm mt-2"
             >
               Write at least 3 characters for your wish ✨
+            </motion.p>
+          )}
+          {offline && (
+            <motion.p
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-amber-400/70 text-sm mt-2"
+            >
+              No connection to the stars right now — wish kept safe on this device. It will appear everywhere once you&rsquo;re back online ✨
             </motion.p>
           )}
           <motion.button
