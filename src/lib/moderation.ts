@@ -1,0 +1,65 @@
+import { supabase } from '@/lib/supabase'
+import type { Wish } from '@/store/useStore'
+
+const WISHES_TABLE = 'wishes'
+const PASS_KEY = 'aoi_manage_pass'
+
+export function getStoredPass(): string {
+  if (typeof window === 'undefined') return ''
+  try {
+    return sessionStorage.getItem(PASS_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+export function storePass(pass: string): void {
+  if (typeof window === 'undefined') return
+  try {
+    sessionStorage.setItem(PASS_KEY, pass)
+  } catch {
+    return
+  }
+}
+
+export function clearPass(): void {
+  if (typeof window === 'undefined') return
+  try {
+    sessionStorage.removeItem(PASS_KEY)
+  } catch {
+    return
+  }
+}
+
+export async function fetchWishes(): Promise<Wish[]> {
+  if (!supabase) return []
+  const { data, error } = await supabase
+    .from(WISHES_TABLE)
+    .select('id, text, created_at')
+    .order('created_at', { ascending: false })
+  if (error || !data) return []
+  return data as Wish[]
+}
+
+export async function deleteWish(id: string, pass: string): Promise<boolean> {
+  if (!supabase) return false
+  const { data, error } = await supabase.rpc('delete_wish_as_owner', {
+    p_id: id,
+    p_pass: pass,
+  })
+  if (error) return false
+  return data === true
+}
+
+export function subscribeWishes(onChange: () => void): () => void {
+  if (!supabase) return () => {}
+  const client = supabase
+  const channel = client
+    .channel('wishes-live')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: WISHES_TABLE }, onChange)
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: WISHES_TABLE }, onChange)
+    .subscribe()
+  return () => {
+    void client.removeChannel(channel)
+  }
+}

@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { StageNavigation } from '@/components/StageNavigation'
 import { AmbientAudio } from '@/components/AmbientAudio'
@@ -25,9 +26,20 @@ export default function Wishes() {
   const completeStage = useStore((s) => s.completeStage)
   const wishes = useStore((s) => s.wishes)
   const hydrateWishes = useStore((s) => s.hydrateWishes)
+  const router = useRouter()
+  const titleTaps = useRef<number[]>([])
 
   useEffect(() => { setStage(4) }, [setStage])
   useEffect(() => { hydrateWishes() }, [hydrateWishes])
+
+  const handleTitleTap = () => {
+    const now = Date.now()
+    titleTaps.current = [...titleTaps.current.filter((t) => now - t < 1500), now]
+    if (titleTaps.current.length >= 3) {
+      titleTaps.current = []
+      router.push('/manage')
+    }
+  }
 
   return (
     <>
@@ -44,9 +56,10 @@ export default function Wishes() {
       <main className="relative z-10">
         <div className="pt-24 pb-8 text-center px-6">
           <motion.h1
-            className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-cyan to-starlight bg-clip-text text-transparent py-2"
+            className="text-3xl sm:text-4xl md:text-5xl bg-gradient-to-r from-cyan to-starlight bg-clip-text text-transparent py-2 cursor-default"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
+            onClick={handleTitleTap}
           >
             Wishes for You
           </motion.h1>
