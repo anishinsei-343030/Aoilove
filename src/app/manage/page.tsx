@@ -58,9 +58,9 @@ export default function Manage() {
     }
     setBusy(true)
     setError(null)
-    const ok = await verifyOwnerPassphrase(trimmed)
+    const result = await verifyOwnerPassphrase(trimmed)
     setBusy(false)
-    if (!ok) {
+    if (result === 'invalid') {
       setError('Passphrase not accepted — check capitals and spaces, then try again.')
       return
     }

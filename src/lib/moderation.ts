@@ -53,13 +53,15 @@ export async function deleteWish(id: string, pass: string): Promise<DeleteResult
   return data === true ? 'deleted' : 'wrong-pass'
 }
 
-export async function verifyOwnerPassphrase(pass: string): Promise<boolean> {
-  if (!supabase) return false
+export type VerifyResult = 'valid' | 'invalid' | 'unavailable'
+
+export async function verifyOwnerPassphrase(pass: string): Promise<VerifyResult> {
+  if (!supabase) return 'unavailable'
   const { data, error } = await supabase.rpc('verify_owner_passphrase', {
     p_pass: pass.trim(),
   })
-  if (error) return false
-  return data === true
+  if (error) return error.code === 'PGRST202' ? 'unavailable' : 'invalid'
+  return data === true ? 'valid' : 'invalid'
 }
 
 export function subscribeWishes(onChange: () => void): () => void {
