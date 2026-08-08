@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import {
@@ -10,6 +10,7 @@ import {
   getStoredPass,
   storePass,
   subscribeWishes,
+  verifyOwnerPassphrase,
 } from '@/lib/moderation'
 import type { Wish } from '@/store/useStore'
 
@@ -17,7 +18,7 @@ export default function Manage() {
   const [pass, setPass] = useState(() => getStoredPass())
   const [unlocked, setUnlocked] = useState(() => getStoredPass().length > 0)
   const [wishes, setWishes] = useState<Wish[] | null>(null)
-  const [busyId, setBusyId] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
@@ -49,15 +50,22 @@ export default function Manage() {
     }
   }, [unlocked])
 
-  const handleUnlock = () => {
+  const handleUnlock = async () => {
     const trimmed = pass.trim()
     if (trimmed.length < 3) {
       setError('Enter the owner passphrase to open the management room.')
       return
     }
+    setBusy(true)
+    setError(null)
+    const ok = await verifyOwnerPassphrase(trimmed)
+    setBusy(false)
+    if (!ok) {
+      setError('Passphrase not accepted — check capitals and spaces, then try again.')
+      return
+    }
     storePass(trimmed)
     setUnlocked(true)
-    setError(null)
   }
 
   const handleLock = () => {
@@ -69,16 +77,18 @@ export default function Manage() {
 
   const handleDelete = async (wish: Wish) => {
     if (!window.confirm(`Delete this wish forever?\n\n"${wish.text}"`)) return
-    setBusyId(wish.id)
+    setBusy(true)
     setError(null)
     setNotice(null)
-    const ok = await deleteWish(wish.id, getStoredPass())
-    setBusyId(null)
-    if (ok) {
+    const result = await deleteWish(wish.id, getStoredPass())
+    setBusy(false)
+    if (result === 'deleted') {
       setWishes((w) => (w ?? []).filter((x) => x.id !== wish.id))
       setNotice('Wish removed.')
+    } else if (result === 'wrong-pass') {
+      setError('Passphrase not accepted — check capitals and spaces, then retry.')
     } else {
-      setError('Could not delete — the passphrase was not accepted.')
+      setError('Connection lost — the wish is still in the jar. Try again.')
     }
   }
 
@@ -112,15 +122,16 @@ export default function Manage() {
             autoComplete="off"
             className="w-full block bg-glass border border-glass-border rounded-xl px-5 py-3 text-text-primary placeholder-text-primary/25 outline-none transition-all focus:border-starlight"
             onKeyDown={(e) => {
-              if (e.key === 'Enter') handleUnlock()
+              if (e.key === 'Enter') void handleUnlock()
             }}
           />
           {error && <p className="text-sakura-dark text-sm mt-2">{error}</p>}
           <button
-            onClick={handleUnlock}
-            className="mt-4 w-full px-8 py-3 rounded-xl bg-starlight/20 border border-starlight/40 text-starlight hover:bg-starlight/30 transition-all font-heading"
+            onClick={() => void handleUnlock()}
+            disabled={busy}
+            className="mt-4 w-full px-8 py-3 rounded-xl bg-starlight/20 border border-starlight/40 text-starlight hover:bg-starlight/30 transition-all font-heading disabled:opacity-50"
           >
-            Unlock the room
+            {busy ? 'Checking…' : 'Unlock the room'}
           </button>
         </motion.div>
       ) : (
@@ -167,13 +178,13 @@ export default function Manage() {
                           {new Date(wish.created_at).toLocaleString()}
                         </p>
                       </div>
-                      <button
-                        onClick={() => handleDelete(wish)}
-                        disabled={busyId === wish.id}
-                        className="shrink-0 px-3 py-1.5 rounded-lg text-xs border border-sakura-dark/50 text-sakura hover:bg-sakura/10 transition-all disabled:opacity-50"
-                      >
-                        {busyId === wish.id ? '…' : 'Delete'}
-                      </button>
+<button
+            onClick={() => void handleDelete(wish)}
+            disabled={busy}
+            className="shrink-0 px-3 py-1.5 rounded-lg text-xs border border-sakura-dark/50 text-sakura hover:bg-sakura/10 transition-all disabled:opacity-50"
+          >
+            {busy ? '…' : 'Delete'}
+          </button>
                     </div>
                   </div>
                 ))}

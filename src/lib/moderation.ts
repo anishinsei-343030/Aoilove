@@ -41,11 +41,22 @@ export async function fetchWishes(): Promise<Wish[]> {
   return data as Wish[]
 }
 
-export async function deleteWish(id: string, pass: string): Promise<boolean> {
-  if (!supabase) return false
-  const { data, error } = await supabase.rpc('delete_wish_as_owner', {
+export type DeleteResult = 'deleted' | 'wrong-pass' | 'failed'
+
+export async function deleteWish(id: string, pass: string): Promise<DeleteResult> {
+  if (!supabase) return 'failed'
+  const { data, error } = await supabase.rpc('delete_wish_owner', {
     p_id: id,
-    p_pass: pass,
+    p_pass: pass.trim(),
+  })
+  if (error) return 'failed'
+  return data === true ? 'deleted' : 'wrong-pass'
+}
+
+export async function verifyOwnerPassphrase(pass: string): Promise<boolean> {
+  if (!supabase) return false
+  const { data, error } = await supabase.rpc('verify_owner_passphrase', {
+    p_pass: pass.trim(),
   })
   if (error) return false
   return data === true
