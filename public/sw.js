@@ -1,19 +1,14 @@
-const CACHE = "for-aoi-v5"
+const CACHE = "for-aoi-v6"
 const ROUTES = ["/", "/timeline", "/gallery", "/letter", "/wishes", "/manage", "/finale", "/manage/"]
 const ORIGIN = self.location.origin
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ROUTES)).catch(() => undefined))
-  self.skipWaiting()
-})
-
-self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .catch(() => undefined)
+    caches.open(CACHE).then((cache) =>
+      Promise.allSettled(ROUTES.map((route) => cache.add(route)))
+    )
   )
+  self.skipWaiting()
 })
 
 self.addEventListener("fetch", (event) => {
@@ -29,6 +24,16 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(asset(request))
 })
 
+async function findInAnyCache(request) {
+  const keys = await caches.keys()
+  for (const key of keys) {
+    const cache = await caches.open(key)
+    const hit = await cache.match(request)
+    if (hit) return hit
+  }
+  return undefined
+}
+
 async function navigate(request) {
   try {
     const fresh = await fetch(request)
@@ -38,16 +43,16 @@ async function navigate(request) {
     }
     return fresh
   } catch {
-    const cached = await caches.match(request)
+    const cached = await findInAnyCache(request)
     if (cached) return cached
-    const root = await caches.match("/")
+    const root = await findInAnyCache("/")
     if (root) return root
-    return Response.error()
+    return fetch(request)
   }
 }
 
 async function asset(request) {
-  const cached = await caches.match(request)
+  const cached = await findInAnyCache(request)
   if (cached) return cached
   try {
     const fresh = await fetch(request)

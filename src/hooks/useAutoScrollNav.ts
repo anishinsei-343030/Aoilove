@@ -14,6 +14,7 @@ const stages = [
 ]
 
 const PULL_THRESHOLD = 200
+const ARM_MIN = 24
 
 export function useAutoScrollNav() {
   const router = useRouter()
@@ -69,14 +70,17 @@ export function useAutoScrollNav() {
 
   useEffect(() => {
     let touchStartY = 0
+    let touchStartedOnCanvas = false
 
     const onTouchStart = (e: TouchEvent) => {
       if (cooldownRef.current) return
       touchStartY = e.touches[0].clientY
+      const target = e.target as Element | null
+      touchStartedOnCanvas = target !== null && target.closest('canvas') !== null
     }
 
     const onTouchMove = (e: TouchEvent) => {
-      if (cooldownRef.current) return
+      if (cooldownRef.current || touchStartedOnCanvas) return
 
       const scrollTop = window.scrollY
       const docHeight = document.documentElement.scrollHeight
@@ -87,6 +91,11 @@ export function useAutoScrollNav() {
       if (!atBottom && !atTop) return
 
       const delta = touchStartY - e.touches[0].clientY
+
+      if (Math.abs(delta) < ARM_MIN) {
+        if (indicatorRef.current.dir !== null) resetIndicator()
+        return
+      }
 
       if (atBottom && delta > 0 && currentStage < stages.length - 1) {
         if (isGated(currentStage, 'down')) return
