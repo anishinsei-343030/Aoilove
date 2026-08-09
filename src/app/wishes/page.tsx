@@ -16,7 +16,6 @@ import { FloatingPandas } from '@/components/FloatingPandas'
 import { FloatingBalloons } from '@/components/FloatingBalloons'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { useStore } from '@/store/useStore'
-import { subscribeWishes } from '@/lib/moderation'
 import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 import { ScrollIndicator } from '@/components/ScrollIndicator'
 import { wishesList } from '@/lib/messages'
@@ -33,15 +32,11 @@ export default function Wishes() {
   useEffect(() => { setStage(4) }, [setStage])
   useEffect(() => {
     hydrateWishes()
-    const unsub = subscribeWishes(() => {
-      void hydrateWishes()
-    })
     const onVisible = () => {
       if (document.visibilityState === 'visible') void hydrateWishes()
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => {
-      unsub()
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [hydrateWishes])
