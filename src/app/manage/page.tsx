@@ -13,6 +13,7 @@ import {
   verifyOwnerPassphrase,
 } from '@/lib/moderation'
 import type { Wish } from '@/store/useStore'
+import { reportDiagnostic } from '@/lib/diagnostics'
 
 export default function Manage() {
   const [pass, setPass] = useState(() => getStoredPass())
@@ -23,6 +24,21 @@ export default function Manage() {
   const [notice, setNotice] = useState<string | null>(null)
 
   useEffect(() => {
+    const onError = (e: ErrorEvent) => {
+      void reportDiagnostic('pageerror', e.message)
+    }
+    const onRejection = (e: PromiseRejectionEvent) => {
+      void reportDiagnostic('pageerror', String(e.reason))
+    }
+    window.addEventListener('error', onError)
+    window.addEventListener('unhandledrejection', onRejection)
+    return () => {
+      window.removeEventListener('error', onError)
+      window.removeEventListener('unhandledrejection', onRejection)
+    }
+  }, [])
+
+  useEffect(() => {
     if (!unlocked) return
     let active = true
     fetchWishes()
@@ -30,7 +46,10 @@ export default function Manage() {
         if (active) setWishes(w)
       })
       .catch(() => {
-        if (active) setError('Could not load wishes.')
+        if (active) {
+          setError('Could not load wishes.')
+          void reportDiagnostic('wishes-fetch-fail', 'initial load')
+        }
       })
     const unsub = subscribeWishes(() => {
       fetchWishes()
@@ -89,6 +108,7 @@ export default function Manage() {
       setError('Passphrase not accepted — check capitals and spaces, then retry.')
     } else {
       setError('Connection lost — the wish is still in the jar. Try again.')
+      void reportDiagnostic('rpc-delete-fail', 'delete wish')
     }
   }
 
