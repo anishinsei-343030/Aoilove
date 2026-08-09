@@ -62,10 +62,18 @@ export default function Manage() {
         .then((w) => setWishes(w))
         .catch(() => undefined)
     }, 15000)
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      void fetchWishes()
+        .then((w) => setWishes(w))
+        .catch(() => undefined)
+    }
+    document.addEventListener('visibilitychange', onVisible)
     return () => {
       active = false
       unsub()
       window.clearInterval(poll)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [unlocked])
 

@@ -64,15 +64,33 @@ export async function verifyOwnerPassphrase(pass: string): Promise<VerifyResult>
   return data === true ? 'valid' : 'invalid'
 }
 
-export function subscribeWishes(onChange: () => void): () => void {
-  if (!supabase) return () => {}
-  const client = supabase
-  const channel = client
+type WishListener = () => void
+
+let wishesChannel: ReturnType<typeof supabase.channel> | null = null
+const wishesListeners = new Set<WishListener>()
+
+function ensureWishesChannel(): void {
+  if (!supabase || wishesChannel) return
+  wishesChannel = supabase
     .channel('wishes-live')
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: WISHES_TABLE }, onChange)
-    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: WISHES_TABLE }, onChange)
-    .subscribe()
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: WISHES_TABLE }, () => {
+      wishesListeners.forEach((listener) => listener())
+    })
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: WISHES_TABLE }, () => {
+      wishesListeners.forEach((listener) => listener())
+    })
+  try {
+    wishesChannel.subscribe()
+  } catch {
+    wishesChannel = null
+  }
+}
+
+export function subscribeWishes(onChange: WishListener): () => void {
+  if (!supabase) return () => {}
+  ensureWishesChannel()
+  wishesListeners.add(onChange)
   return () => {
-    void client.removeChannel(channel)
+    wishesListeners.delete(onChange)
   }
 }
