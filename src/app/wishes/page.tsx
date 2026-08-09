@@ -19,6 +19,7 @@ import { useStore } from '@/store/useStore'
 import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 import { ScrollIndicator } from '@/components/ScrollIndicator'
 import { wishesList } from '@/lib/messages'
+import { subscribeWishes } from '@/lib/moderation'
 
 export default function Wishes() {
   const setStage = useStore((s) => s.setStage)
@@ -36,8 +37,10 @@ export default function Wishes() {
       if (document.visibilityState === 'visible') void hydrateWishes()
     }
     document.addEventListener('visibilitychange', onVisible)
+    const unsub = subscribeWishes(() => void hydrateWishes())
     return () => {
       document.removeEventListener('visibilitychange', onVisible)
+      unsub()
     }
   }, [hydrateWishes])
 
