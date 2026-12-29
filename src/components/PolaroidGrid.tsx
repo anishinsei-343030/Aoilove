@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { galleryCaptions, galleryLightboxCaptions } from '@/lib/messages'
 
@@ -36,7 +37,14 @@ function Polaroid({ src, index, onClick }: PolaroidProps) {
               </div>
             </div>
           ) : (
-            <img src={src} alt="" className="w-full h-full object-cover" onError={() => setImgError(true)} />
+            <img
+              src={src}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover"
+              onError={() => setImgError(true)}
+            />
           )}
         </div>
         <p className="text-text-primary/60 text-xs text-center tracking-wide">
@@ -66,8 +74,13 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
       if (e.key === 'ArrowLeft') onPrev()
       if (e.key === 'ArrowRight') onNext()
     }
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', handleKey)
+    }
   }, [onClose, onPrev, onNext])
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -82,9 +95,9 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
     touchDelta.current = 0
   }
 
-  return (
+  return createPortal(
     <motion.div
-      className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -139,7 +152,15 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
                   <p className="text-text-primary/60 text-sm">Could not load photo</p>
                 </div>
               ) : (
-                <img src={`/photos/photo-${index + 1}.jpg`} alt="" className="w-full h-full object-contain" onError={() => setImgError(true)} />
+                <img
+                  key={index}
+                  src={`/photos/photo-${index + 1}.jpg`}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-contain"
+                  onError={() => setImgError(true)}
+                />
               )}
             </div>
           <p className="text-center mt-4 text-sm font-heading bg-gradient-to-r from-starlight to-sakura bg-clip-text text-transparent">
@@ -147,7 +168,8 @@ function Lightbox({ index, total, onClose, onPrev, onNext }: LightboxProps) {
           </p>
           </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body
   )
 }
 
@@ -177,6 +199,7 @@ export function PolaroidGrid() {
       <AnimatePresence>
         {lightboxIndex !== null && (
           <Lightbox
+            key={lightboxIndex}
             index={lightboxIndex}
             total={total}
             onClose={() => setLightboxIndex(null)}

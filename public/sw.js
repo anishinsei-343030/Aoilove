@@ -1,5 +1,6 @@
-const CACHE = "for-aoi-v7"
-const ROUTES = ["/", "/timeline", "/gallery", "/letter", "/wishes", "/manage", "/finale", "/manage/"]
+const CACHE = "for-aoi-v8"
+// trailingSlash: true in next.config.ts -> offline routes must use trailing slashes too.
+const ROUTES = ["/", "/timeline/", "/gallery/", "/letter/", "/wishes/", "/finale/", "/manage/"]
 const ORIGIN = self.location.origin
 
 const DIAG_URL = "https://qvrwpaftxwnyntoseldk.supabase.co/rest/v1/diagnostics"
@@ -27,64 +28,110 @@ self.addEventListener("install", (event) => {
   self.skipWaiting()
 })
 
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
+      )
+      .then(() => self.clients.claim())
+  )
+})
+
 self.addEventListener("fetch", (event) => {
   const request = event.request
   if (request.method !== "GET") return
   if (!request.url.startsWith(ORIGIN)) return
+
+  const url = new URL(request.url)
+  // Never intercept media streams (Range / 206 partial responses cannot be put in Cache API)
+  // and never cache sw.js itself.
+  if (request.headers.has("range") || url.pathname.startsWith("/music/") || url.pathname === "/sw.js") {
+    return
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(navigate(request))
     return
   }
 
-  event.respondWith(asset(request))
+  event.respondWith(asset(request, event))
 })
 
-async function findInAnyCache(request) {
-  const keys = await caches.keys()
-  for (const key of keys) {
-    const cache = await caches.open(key)
-    const hit = await cache.match(request)
-    if (hit) return hit
-  }
-  return undefined
+function fetchWithTimeout(request, ms) {
+  return new Promise((resolve, reject) => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      controller.abort()
+      reject(new Error("timeout"))
+    }, ms)
+    fetch(request, { signal: controller.signal })
+      .then((res) => {
+        clearTimeout(timer)
+        resolve(res)
+      })
+      .catch((err) => {
+        clearTimeout(timer)
+        reject(err)
+      })
+  })
+}
+
+function cacheable(response) {
+  return response && response.ok && response.status === 200 && response.type === "basic"
 }
 
 async function navigate(request) {
+  const cache = await caches.open(CACHE)
   try {
-    const fresh = await fetch(request)
-    if (fresh.ok) {
-      const cache = await caches.open(CACHE)
-      void cache.put(request, fresh.clone())
+    const fresh = await fetchWithTimeout(request, 4500)
+    if (cacheable(fresh)) {
+      cache.put(request, fresh.clone()).catch(function () {})
     }
     return fresh
   } catch {
-    const cached = await findInAnyCache(request)
-    if (cached) {
-      diag("nav-fail", "served-cached " + request.url)
-      return cached
+    const url = new URL(request.url)
+    const candidates = [request]
+    if (!url.pathname.endsWith("/")) {
+      candidates.push(new URL(url.pathname + "/", ORIGIN).href)
     }
-    const root = await findInAnyCache("/")
+    for (const key of candidates) {
+      const hit = await cache.match(key, { ignoreSearch: true })
+      if (hit) {
+        diag("nav-fail", "served-cached " + request.url)
+        return hit
+      }
+    }
+    const root = await cache.match("/", { ignoreSearch: true })
     if (root) {
       diag("nav-fail", "served-root " + request.url)
       return root
     }
-    diag("nav-fail", "nothing-cached " + request.url)
-    return fetch(request)
+    return new Response("Offline", { status: 503, statusText: "Offline" })
   }
 }
 
-async function asset(request) {
-  const cached = await findInAnyCache(request)
-  if (cached) return cached
-  try {
-    const fresh = await fetch(request)
-    if (fresh.ok) {
-      const cache = await caches.open(CACHE)
-      void cache.put(request, fresh.clone())
-    }
-    return fresh
-  } catch {
-    return Response.error()
+// Stale-while-revalidate: instant from cache, and refreshes the cache in the background
+// so replaced photos/logos never stay stale forever.
+async function asset(request, event) {
+  const cache = await caches.open(CACHE)
+  const cached = await cache.match(request)
+
+  const networkUpdate = fetch(request)
+    .then((fresh) => {
+      if (cacheable(fresh)) {
+        return cache.put(request, fresh.clone()).then(() => fresh)
+      }
+      return fresh
+    })
+    .catch(() => null)
+
+  if (cached) {
+    event.waitUntil(networkUpdate)
+    return cached
   }
+
+  const fresh = await networkUpdate
+  return fresh || Response.error()
 }

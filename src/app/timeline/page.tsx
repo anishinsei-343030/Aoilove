@@ -3,8 +3,6 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { StageNavigation } from '@/components/StageNavigation'
-import { AmbientAudio } from '@/components/AmbientAudio'
-import { ThemeToggle } from '@/components/ThemeToggle'
 import { FloatingFlowers } from '@/components/FloatingFlowers'
 import { FloatingButterflies } from '@/components/FloatingButterflies'
 import { FloatingFish } from '@/components/FloatingFish'
@@ -80,8 +78,6 @@ export default function Timeline() {
       <FloatingFish count={2} />
       <FloatingPets count={2} />
       <FloatingBalloons count={4} />
-      <AmbientAudio />
-      <ThemeToggle />
       <StageNavigation />
       <main className="relative z-[100] pb-24 md:pb-12">
         <div className="pt-24 pb-8 text-center px-6">

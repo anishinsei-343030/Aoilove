@@ -1,33 +1,33 @@
 'use client'
 
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useStore } from '@/store/useStore'
-
-const stages = [
-  { label: 'Home', href: '/' },
-  { label: 'Story', href: '/timeline' },
-  { label: 'Gallery', href: '/gallery' },
-  { label: 'Letter', href: '/letter' },
-  { label: 'Wishes', href: '/wishes' },
-  { label: 'Finale', href: '/finale' },
-]
+import { stages, normalizePath } from '@/lib/navigation'
+import { isStageGated } from '@/lib/stageGating'
 
 const PULL_THRESHOLD = 200
 const ARM_MIN = 24
 
 export function useAutoScrollNav() {
   const router = useRouter()
+  const pathname = usePathname()
   const currentStage = useStore((s) => s.currentStage)
   const setStage = useStore((s) => s.setStage)
   const letterRevealed = useStore((s) => s.letterRevealed)
-  const completedStages = useStore((s) => s.completedStages)
   const cooldownRef = useRef(false)
+  const cooldownTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [dir, setDir] = useState<'up' | 'down' | null>(null)
   const [progress, setProgress] = useState(0)
 
   const indicatorRef = useRef({ dir: null as typeof dir, progress: 0 })
   const resetTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  // Keep store stage in sync with the actual route (trailingSlash: true in next.config).
+  useEffect(() => {
+    const index = stages.findIndex((s) => s.href === normalizePath(pathname))
+    if (index >= 0) setStage(index)
+  }, [pathname, setStage])
 
   const updateIndicator = useCallback((d: typeof dir, p: number) => {
     indicatorRef.current = { dir: d, progress: p }
@@ -44,14 +44,18 @@ export function useAutoScrollNav() {
     cooldownRef.current = true
     setStage(targetStage)
     router.push(stages[targetStage].href)
-    setTimeout(() => { cooldownRef.current = false }, 2000)
+    if (cooldownTimeoutRef.current) clearTimeout(cooldownTimeoutRef.current)
+    cooldownTimeoutRef.current = setTimeout(() => {
+      cooldownTimeoutRef.current = undefined
+      cooldownRef.current = false
+    }, 2000)
   }, [router, setStage])
 
-  const isGated = useCallback((stageIndex: number, direction: 'up' | 'down'): boolean => {
-    if (stageIndex === 3 && direction === 'down' && !letterRevealed) return true
-    if (stageIndex === 4 && direction === 'down' && !completedStages.includes(4)) return true
-    return false
-  }, [letterRevealed, completedStages])
+  const isGated = useCallback(
+    (stageIndex: number, direction: 'up' | 'down'): boolean =>
+      isStageGated(stageIndex, direction, letterRevealed),
+    [letterRevealed]
+  )
 
   const resetIndicator = useCallback(() => {
     setProgress(0)
@@ -65,6 +69,7 @@ export function useAutoScrollNav() {
   useEffect(() => {
     return () => {
       if (resetTimeoutRef.current) clearTimeout(resetTimeoutRef.current)
+      if (cooldownTimeoutRef.current) clearTimeout(cooldownTimeoutRef.current)
     }
   }, [])
 

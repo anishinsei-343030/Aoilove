@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { CANVAS_HEIGHT, CANVAS_WIDTH, canvasBrushRadius, isRevealed, scalePointer } from '@/lib/scratchMath'
 
 interface ScratchCardProps {
   children: React.ReactNode
@@ -17,6 +18,12 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
   const isDrawing = useRef(false)
   const lastPosRef = useRef<{ x: number; y: number } | null>(null)
   const [size, setSize] = useState({ w: 400, h: 300 })
+  const revealedOnceRef = useRef(initialRevealed)
+
+  useEffect(() => {
+    if (!initialRevealed) return
+    revealedOnceRef.current = true
+  }, [initialRevealed])
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -51,16 +58,17 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
     setReady(true)
   }, [size, scratched])
 
-  const brushRadius = Math.max(16, Math.min(24, size.w * 0.06))
+  const brushRadius = canvasBrushRadius(size.w)
 
   const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = canvasRef.current?.getBoundingClientRect()
     if (!rect) return null
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top }
+    return scalePointer(e.clientX, e.clientY, rect)
   }
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     isDrawing.current = true
+    e.currentTarget.setPointerCapture(e.pointerId)
     const pos = getPos(e)
     if (!pos) return
     lastPosRef.current = pos
@@ -72,8 +80,9 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
     ctx.fill()
   }
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     isDrawing.current = false
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
     lastPosRef.current = null
     checkScratched()
   }
@@ -87,8 +96,9 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     const rect = canvas.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
+    const pos = scalePointer(e.clientX, e.clientY, rect)
+    if (!pos) return
+    const { x, y } = pos
     ctx.globalCompositeOperation = 'destination-out'
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
@@ -106,12 +116,8 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
-    let clear = 0
-    for (let i = 3; i < data.length; i += 4) {
-      if (data[i] === 0) clear++
-    }
-    const threshold = size.w < 380 ? 0.35 : 0.5
-    if (clear / (canvas.width * canvas.height) > threshold) {
+    if (isRevealed(data, size.w) && !revealedOnceRef.current) {
+      revealedOnceRef.current = true
       setScratched(true)
       onRevealed?.()
     }
@@ -124,14 +130,14 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
       </div>
       <canvas
         ref={canvasRef}
-        width={size.w}
-        height={size.h}
+        width={CANVAS_WIDTH}
+        height={CANVAS_HEIGHT}
         className="absolute inset-0 w-full h-full rounded-2xl cursor-crosshair touch-none"
         style={{ display: scratched ? 'none' : 'block' }}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerUp}
+        onPointerCancel={handlePointerUp}
       />
       {!scratched && !ready && (
         <div className="absolute inset-0 w-full h-full rounded-2xl bg-[#8b5cf6] flex items-center justify-center cursor-wait">
@@ -139,6 +145,20 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
             Scratch to reveal ✨
           </p>
         </div>
+      )}
+      {!scratched && (
+        <button
+          type="button"
+          onClick={() => {
+            if (revealedOnceRef.current) return
+            revealedOnceRef.current = true
+            setScratched(true)
+            onRevealed?.()
+          }}
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 px-4 py-2 rounded-full bg-[#8b5cf6] text-white text-sm border border-white/20"
+        >
+          Reveal without scratching
+        </button>
       )}
       {scratched && (
         <motion.div

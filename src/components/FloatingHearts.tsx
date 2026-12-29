@@ -1,22 +1,27 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 interface FloatingHeartsProps {
   count?: number
 }
 
 export function FloatingHearts({ count = 8 }: FloatingHeartsProps) {
-  const [items] = useState(() =>
-    Array.from({ length: count }, (_, i) => ({
-      key: i,
-      left: `${10 + Math.random() * 80}%`,
-      bottom: `${Math.random() * 20}%`,
-      fontSize: `${16 + Math.random() * 24}px`,
-      opacity: 0.2 + Math.random() * 0.3,
-      animation: `heartFloat ${12 + Math.random() * 12}s ease-in-out ${Math.random() * 10}s infinite`,
-    }))
-  )
+  const [items, setItems] = useState(() => [] as Array<{ key: number; left: string; bottom: string; fontSize: string; opacity: number; animation: string }>)
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setItems(Array.from({ length: count }, (_, i) => ({
+        key: i,
+        left: `${10 + Math.random() * 80}%`,
+        bottom: `${Math.random() * 20}%`,
+        fontSize: `${16 + Math.random() * 24}px`,
+        opacity: 0.2 + Math.random() * 0.3,
+        animation: `heartFloat ${12 + Math.random() * 12}s ease-in-out ${Math.random() * 10}s infinite`,
+      })))
+    }, 0)
+    return () => clearTimeout(timeout)
+  }, [count])
 
   return (
     <div className="fixed inset-0 pointer-events-none z-[120] overflow-hidden">

@@ -1,102 +1,84 @@
 'use client'
 
-import { useEffect, useRef, useCallback } from 'react'
-import { useStore } from '@/store/useStore'
+import { useEffect, useRef } from 'react'
+import { tracks, useStore } from '@/store/useStore'
 
-let _resumeAndPlay: (() => void) | null = null
-export function resumeAudio() { _resumeAndPlay?.() }
+let _resumeAudio: (() => void) | null = null
+
+/** Resume music only if music is enabled (respects an explicit pause). */
+export function resumeAudio() {
+  _resumeAudio?.()
+}
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
-  const ctxRef = useRef<AudioContext | null>(null)
-  const sourceRef = useRef<AudioBufferSourceNode | null>(null)
-  const gainRef = useRef<GainNode | null>(null)
-  const wasStoppedRef = useRef(false)
-  const loadGenRef = useRef(0)
-
+  const audioRef = useRef<HTMLAudioElement | null>(null)
   const audioEnabled = useStore((s) => s.audioEnabled)
   const currentTrack = useStore((s) => s.currentTrack)
-  const nextTrack = useStore((s) => s.nextTrack)
 
-  const loadAndPlay = useCallback(async (trackIndex: number) => {
-    const ctx = ctxRef.current
-    const gain = gainRef.current
-    if (!ctx || !gain) return
-
-    const gen = ++loadGenRef.current
-
-    wasStoppedRef.current = true
-    const old = sourceRef.current
-    sourceRef.current = null
-    if (old) { try { old.stop() } catch {} }
-
-    try {
-      const resp = await fetch(`/music/track-${trackIndex + 1}.mp3`)
-      if (gen !== loadGenRef.current) return
-      const buf = await resp.arrayBuffer()
-      if (gen !== loadGenRef.current) return
-      const audioBuf = await ctx.decodeAudioData(buf)
-      if (gen !== loadGenRef.current) return
-
-      const src = ctx.createBufferSource()
-      src.buffer = audioBuf
-      src.connect(gain)
-      src.onended = () => { if (!wasStoppedRef.current) nextTrack() }
-      src.start()
-      sourceRef.current = src
-      wasStoppedRef.current = false
-    } catch (e) { console.error('Audio: failed to load track', e) }
-  }, [nextTrack])
-
-  // Expose resume function — creates AudioContext on user gesture
+  // Create one streaming <audio> element for the whole app session.
+  // Streams MP3s over HTTP instead of downloading + decoding the entire file into RAM.
   useEffect(() => {
-    _resumeAndPlay = () => {
-      let ctx = ctxRef.current
-      if (!ctx) {
-        ctx = new AudioContext({ latencyHint: 'playback' })
-        const gain = ctx.createGain()
-        gain.gain.value = 0.5
-        gain.connect(ctx.destination)
-        ctxRef.current = ctx
-        gainRef.current = gain
-      }
-      if (ctx.state === 'suspended') ctx.resume()
+    useStore.getState().shuffleOnClient()
+    const audio = new Audio()
+    audio.preload = 'auto'
+    audio.volume = 0.5
+    audioRef.current = audio
+
+    const handleEnded = () => {
+      useStore.getState().nextTrack()
+    }
+    audio.addEventListener('ended', handleEnded)
+
+    const playCurrent = () => {
       const s = useStore.getState()
-      if (s.audioEnabled) loadAndPlay(s.currentTrack)
+      if (!s.audioEnabled) return
+      const trackSrc = tracks[s.currentTrack]?.src ?? tracks[0].src
+      if (audio.getAttribute('src') !== trackSrc) {
+        audio.src = trackSrc
+      }
+      void audio.play().catch(() => {
+        // Autoplay policy may block until a user gesture; the pointerdown listener below retries.
+      })
     }
-    return () => { _resumeAndPlay = null }
-  }, [loadAndPlay])
 
-  // Start audio on first user interaction anywhere
-  useEffect(() => {
-    const handler = () => resumeAudio()
-    document.addEventListener('pointerdown', handler, { once: true })
-    return () => document.removeEventListener('pointerdown', handler)
-  }, [])
+    _resumeAudio = playCurrent
 
-  // Cleanup AudioContext on unmount
-  useEffect(() => {
+    // Auto-start on first user interaction anywhere (except taps on the audio buttons themselves).
+    const onPointerDown = (e: PointerEvent) => {
+      if (!audio.paused) return
+      const target = e.target as Element | null
+      if (target && target.closest('[data-audio-control]')) return
+      playCurrent()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+
     return () => {
-      wasStoppedRef.current = true
-      if (sourceRef.current) { try { sourceRef.current.stop() } catch {} }
-      ctxRef.current?.close()
+      document.removeEventListener('pointerdown', onPointerDown)
+      audio.removeEventListener('ended', handleEnded)
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load()
+      audioRef.current = null
+      _resumeAudio = null
     }
   }, [])
 
-  // Play when track or audioEnabled changes
+  // React to play/pause toggle or track change. Pausing keeps playback position in the same song.
   useEffect(() => {
-    const ctx = ctxRef.current
-    if (!ctx || ctx.state === 'suspended' || !audioEnabled) return
-    loadAndPlay(currentTrack)
-  }, [currentTrack, audioEnabled, loadAndPlay])
-
-  // Stop when audio is disabled
-  useEffect(() => {
-    if (audioEnabled) return
-    wasStoppedRef.current = true
-    const old = sourceRef.current
-    sourceRef.current = null
-    if (old) { try { old.stop() } catch {} }
-  }, [audioEnabled])
+    const audio = audioRef.current
+    if (!audio) return
+    const trackSrc = tracks[useStore.getState().currentTrack]?.src ?? tracks[0].src
+    if (audio.getAttribute('src') !== trackSrc) {
+      audio.src = trackSrc
+    }
+    if (audioEnabled) {
+      void audio.play().catch(() => {
+        // Will be resumed by the next pointerdown gesture if autoplay is blocked.
+      })
+    } else {
+      audio.pause()
+    }
+  }, [currentTrack, audioEnabled])
 
   return <>{children}</>
 }

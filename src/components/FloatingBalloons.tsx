@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 
 interface FloatingBalloonsProps {
@@ -9,18 +9,23 @@ interface FloatingBalloonsProps {
 
 export function FloatingBalloons({ count = 4 }: FloatingBalloonsProps) {
   const reduced = useReducedMotion()
-  const [items] = useState(() =>
-    Array.from({ length: count }, (_, i) => {
-      const isLeft = i % 2 === 0
-      return {
-        isLeft,
-        side: `${5 + Math.random() * 15}%`,
-        top: `${20 + Math.random() * 50}%`,
-        fontSize: `${32 + Math.random() * 24}px`,
-        animation: `balloonSway ${3 + Math.random() * 2}s ease-in-out ${Math.random() * 2}s infinite`,
-      }
-    })
-  )
+  const [items, setItems] = useState(() => [] as Array<{ isLeft: boolean; side: string; top: string; fontSize: string; animation: string }>)
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setItems(Array.from({ length: count }, (_, i) => {
+        const isLeft = i % 2 === 0
+        return {
+          isLeft,
+          side: `${5 + Math.random() * 15}%`,
+          top: `${20 + Math.random() * 50}%`,
+          fontSize: `${32 + Math.random() * 24}px`,
+          animation: `balloonSway ${3 + Math.random() * 2}s ease-in-out ${Math.random() * 2}s infinite`,
+        }
+      }))
+    }, 0)
+    return () => clearTimeout(timeout)
+  }, [count])
 
   if (reduced) return null
 

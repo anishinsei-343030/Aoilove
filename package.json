@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:phone": "node node_modules/next/dist/bin/next build --webpack",
+    "typecheck:phone": "node node_modules/typescript/bin/tsc --noEmit",
+    "lint:phone": "node node_modules/eslint/bin/eslint.js",
     "start": "next start",
     "lint": "eslint"
   },

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { celebrate } from '@/lib/celebrate'
 import { useStore } from '@/store/useStore'
+import { wishStatusCopy, type WishStatus } from '@/lib/wishStatus'
 
 const MAX_LENGTH = 300
 
@@ -13,6 +14,7 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
   const [error, setError] = useState(false)
   const [offline, setOffline] = useState(false)
   const [sending, setSending] = useState(false)
+  const [wishStatus, setWishStatus] = useState<WishStatus | null>(null)
   const addWish = useStore((s) => s.addWish)
 
   const handleSend = async () => {
@@ -26,7 +28,9 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
     const saved = await addWish(trimmed)
     setSending(false)
     if (saved) {
+      setWishStatus(saved)
       setSent(true)
+      setOffline(saved === 'queued')
       onWishSent?.()
       celebrate({ particleCount: 80, spread: 70, origin: { y: 0.7 } })
     } else {
@@ -128,11 +132,22 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
             🌟
           </motion.div>
           <p className="text-starlight font-heading text-lg">
-            Your wish has been cast into the stars
+            {wishStatus ? wishStatusCopy(wishStatus) : 'Your wish has been cast into the stars'}
           </p>
           <p className="text-text-primary/30 text-sm mt-2">
             &ldquo;{wish.trim()}&rdquo;
           </p>
+          <button
+            type="button"
+            onClick={() => {
+              setWish('')
+              setSent(false)
+              setWishStatus(null)
+            }}
+            className="mt-5 px-5 py-2 rounded-xl border border-starlight/30 text-starlight text-sm hover:bg-starlight/10 transition-colors"
+          >
+            Write another wish
+          </button>
         </motion.div>
       )}
     </div>

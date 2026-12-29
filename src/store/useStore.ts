@@ -1,9 +1,12 @@
 'use client'
 
 import { create } from 'zustand'
-import { supabase } from '@/lib/supabase'
+import { getSupabase } from '@/lib/supabase'
 
 const WISHES_TABLE = 'wishes'
+const OUTBOX_KEY = 'aoi_wish_outbox_v1'
+const NICKNAME_KEY = 'aoi_nickname'
+const LETTER_KEY = 'aoi_letter_revealed'
 
 export interface Wish {
   id: string
@@ -11,8 +14,6 @@ export interface Wish {
   created_at: string
   synced?: boolean
 }
-
-export const pageRoutes = ['/', '/timeline', '/gallery', '/letter', '/wishes', '/finale']
 
 export const tracks = [
   { src: '/music/track-1.mp3', label: 'Track 1' },
@@ -34,11 +35,86 @@ function shuffleArray(len: number, avoid?: number): number[] {
   return arr
 }
 
+// ---------- Persistent offline wish outbox (localStorage) ----------
+
+function readOutbox(): Wish[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = localStorage.getItem(OUTBOX_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as unknown
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(
+      (item): item is Wish =>
+        !!item &&
+        typeof item === 'object' &&
+        typeof (item as Wish).id === 'string' &&
+        typeof (item as Wish).text === 'string' &&
+        typeof (item as Wish).created_at === 'string'
+    )
+  } catch {
+    return []
+  }
+}
+
+function writeOutbox(items: Wish[]): void {
+  if (typeof window === 'undefined') return
+  try {
+    const unsynced = items.filter((w) => w.synced === false)
+    if (unsynced.length === 0) localStorage.removeItem(OUTBOX_KEY)
+    else localStorage.setItem(OUTBOX_KEY, JSON.stringify(unsynced))
+  } catch {
+    // storage full or unavailable — never crash the app
+  }
+}
+
+function removeFromOutbox(id: string): void {
+  writeOutbox(readOutbox().filter((w) => w.id !== id))
+}
+
+function mergeById(lists: Wish[][]): Wish[] {
+  const map = new Map<string, Wish>()
+  for (const list of lists) {
+    for (const w of list) {
+      if (!map.has(w.id)) map.set(w.id, w)
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => a.created_at.localeCompare(b.created_at))
+}
+
+async function insertCloudWish(text: string, id?: string): Promise<Wish | null> {
+  try {
+    const supabase = await getSupabase()
+    const payload: { id?: string; text: string } = id ? { id, text } : { text }
+    const { data, error } = await supabase
+      .from(WISHES_TABLE)
+      .insert(payload)
+      .select('id, text, created_at')
+      .single()
+    if (error) {
+      // Unique constraint hit on client-generated UUID -> already saved on server (idempotent retry).
+      if (id && error.code === '23505') {
+        return { id, text, created_at: new Date().toISOString(), synced: true }
+      }
+      return null
+    }
+    return { id: data.id, text: data.text, created_at: data.created_at, synced: true }
+  } catch {
+    return null
+  }
+}
+
+const syncingIds = new Set<string>()
+let hydratePromise: Promise<void> | null = null
+let didClientShuffle = false
+
 interface Store {
   nickname: string
   setNickname: (name: string) => void
+  hydrateLocalPrefs: () => void
   audioEnabled: boolean
   toggleAudio: () => void
+  shuffleOnClient: () => void
   currentTrack: number
   nextTrack: () => void
   shuffleOrder: number[]
@@ -54,40 +130,47 @@ interface Store {
   completedStages: number[]
   completeStage: (stage: number) => void
   wishes: Wish[]
-  addWish: (text: string) => Promise<boolean>
+  addWish: (text: string) => Promise<'synced' | 'queued'>
   hydrateWishes: () => Promise<void>
 }
 
-const initialOrder = shuffleArray(tracks.length)
-
-async function insertCloudWish(text: string): Promise<Wish | null> {
-  if (!supabase) return null
-  try {
-    const { data, error } = await supabase
-      .from(WISHES_TABLE)
-      .insert({ text })
-      .select('id, text, created_at')
-      .single()
-    if (error) return null
-    return { id: data.id, text: data.text, created_at: data.created_at }
-  } catch {
-    return null
-  }
-}
+// Deterministic initial order so server-rendered HTML and first client render match.
+const initialOrder = Array.from({ length: tracks.length }, (_, i) => i)
 
 export const useStore = create<Store>((set) => ({
   nickname: '',
-  setNickname: (name) => set({ nickname: name }),
+  setNickname: (name) => {
+    set({ nickname: name })
+    try {
+      localStorage.setItem(NICKNAME_KEY, name)
+    } catch {}
+  },
+  hydrateLocalPrefs: () => {
+    if (typeof window === 'undefined') return
+    try {
+      const patch: { nickname?: string; letterRevealed?: boolean } = {}
+      const savedNick = localStorage.getItem(NICKNAME_KEY)
+      if (savedNick !== null) patch.nickname = savedNick
+      if (localStorage.getItem(LETTER_KEY) === '1') patch.letterRevealed = true
+      if (Object.keys(patch).length > 0) set(patch)
+    } catch {
+      // Storage unavailable — keep defaults.
+    }
+  },
+  // True play/pause toggle — does NOT reset the current track or shuffle position.
   audioEnabled: true,
   shuffleOrder: initialOrder,
   shufflePos: 0,
   currentTrack: initialOrder[0] ?? 0,
-  toggleAudio: () =>
+  toggleAudio: () => set((s) => ({ audioEnabled: !s.audioEnabled })),
+  shuffleOnClient: () => {
+    if (didClientShuffle || typeof window === 'undefined') return
+    didClientShuffle = true
     set((s) => {
-      const enabling = !s.audioEnabled
-      const order = enabling && s.shuffleOrder.length === 0 ? shuffleArray(tracks.length, s.currentTrack) : s.shuffleOrder
-      return { audioEnabled: enabling, shuffleOrder: order, shufflePos: enabling && order.length > 0 ? 0 : s.shufflePos, currentTrack: enabling && order.length > 0 ? order[0] : s.currentTrack }
-    }),
+      const order = shuffleArray(tracks.length, s.currentTrack)
+      return { shuffleOrder: order, shufflePos: 0, currentTrack: order[0] ?? 0 }
+    })
+  },
   nextTrack: () =>
     set((s) => {
       const nextPos = s.shufflePos + 1
@@ -105,7 +188,12 @@ export const useStore = create<Store>((set) => ({
   candleBlown: false,
   blowCandle: () => set({ candleBlown: true }),
   letterRevealed: false,
-  revealLetter: () => set({ letterRevealed: true }),
+  revealLetter: () => {
+    set({ letterRevealed: true })
+    try {
+      localStorage.setItem(LETTER_KEY, '1')
+    } catch {}
+  },
   completedStages: [],
   completeStage: (stage) =>
     set((s) => ({
@@ -115,53 +203,89 @@ export const useStore = create<Store>((set) => ({
     })),
   wishes: [],
   addWish: async (text) => {
+    const trimmed = text.trim().slice(0, 300)
     const local: Wish = {
       id: crypto.randomUUID(),
-      text,
+      text: trimmed,
       created_at: new Date().toISOString(),
       synced: false,
     }
-    set((s) => ({ wishes: [...s.wishes, local] }))
-    const cloud = await insertCloudWish(text)
-    if (!cloud) return false
+
+    // 1. Persist locally FIRST so the wish survives refresh/close even if the network drops mid-send.
+    set((s) => ({ wishes: mergeById([s.wishes, [local]]) }))
+    writeOutbox(mergeById([readOutbox(), [local]]))
+
+    // 2. Try cloud sync.
+    const cloud = await insertCloudWish(trimmed, local.id)
+    if (!cloud) return 'queued'
+
+    removeFromOutbox(local.id)
     set((s) => ({
-      wishes: [...s.wishes.filter((w) => w.id !== local.id), cloud],
+      wishes: mergeById([
+        s.wishes.filter((w) => w.id !== local.id),
+        [{ ...cloud, synced: true }],
+      ]),
     }))
-    return true
+    return 'synced'
   },
-  hydrateWishes: async () => {
-    if (!supabase) return
-    try {
-      const { data, error } = await supabase
-        .from(WISHES_TABLE)
-        .select('id, text, created_at')
-        .order('created_at', { ascending: true })
-      if (error) return
-      const cloud = (data ?? []) as Wish[]
-      const cloudIds = new Set(cloud.map((w) => w.id))
-      const state = useStore.getState()
-      const merged = [...cloud, ...state.wishes.filter((w) => !cloudIds.has(w.id))]
-      set({ wishes: merged })
-      for (const w of merged) {
-        if (w.synced !== false) continue
-        const current = useStore.getState().wishes.find((x) => x.id === w.id)
-        if (!current || current.synced !== false) continue
-        set((s) => ({
-          wishes: s.wishes.map((x) => (x.id === w.id ? { ...x, synced: true } : x)),
-        }))
-        const inserted = await insertCloudWish(w.text)
-        if (!inserted) {
-          set((s) => ({
-            wishes: s.wishes.map((x) => (x.id === w.id ? { ...x, synced: false } : x)),
-          }))
-          continue
-        }
-        set((s) => ({
-          wishes: [...s.wishes.filter((x) => x.id !== w.id), inserted],
-        }))
+  hydrateWishes: () => {
+    // Single-flight lock prevents concurrent hydrate/realtime/online events from duplicating inserts.
+    if (hydratePromise) return hydratePromise
+
+    hydratePromise = (async () => {
+      // Restore locally saved offline wishes into memory right away (client-only, no SSR mismatch).
+      const savedOutbox = readOutbox().map((w) => ({ ...w, synced: false }))
+      set((s) => {
+        const unsyncedInState = s.wishes.filter((w) => w.synced === false)
+        const mergedLocal = mergeById([s.wishes.filter((w) => w.synced !== false), savedOutbox, unsyncedInState])
+        return { wishes: mergedLocal }
+      })
+
+      let cloud: Wish[] = []
+      try {
+        const supabase = await getSupabase()
+        const { data, error } = await supabase
+          .from(WISHES_TABLE)
+          .select('id, text, created_at')
+          .order('created_at', { ascending: true })
+        if (error) return
+        cloud = (data ?? []).map((w) => ({ ...w, synced: true }))
+      } catch {
+        // Offline / unreachable — keep local wishes visible.
+        return
       }
-    } catch {
-      // keep local wishes when offline
-    }
+
+      const cloudIds = new Set(cloud.map((w) => w.id))
+      // Server already has these IDs — prune them from the persistent outbox so they never linger.
+      writeOutbox(readOutbox().filter((w) => !cloudIds.has(w.id)))
+      const stillLocal = mergeById([readOutbox(), useStore.getState().wishes.filter((w) => w.synced === false)])
+        .filter((w) => !cloudIds.has(w.id))
+        .map((w) => ({ ...w, synced: false }))
+
+      set({ wishes: mergeById([cloud, stillLocal]) })
+
+      // Upload queued offline wishes one by one; only remove from outbox AFTER confirmed insert.
+      for (const w of stillLocal) {
+        if (syncingIds.has(w.id)) continue
+        syncingIds.add(w.id)
+        try {
+          const inserted = await insertCloudWish(w.text, w.id)
+          if (!inserted) continue
+          removeFromOutbox(w.id)
+          set((s) => ({
+            wishes: mergeById([
+              s.wishes.filter((x) => x.id !== w.id),
+              [{ ...inserted, synced: true }],
+            ]),
+          }))
+        } finally {
+          syncingIds.delete(w.id)
+        }
+      }
+    })().finally(() => {
+      hydratePromise = null
+    })
+
+    return hydratePromise
   },
 }))

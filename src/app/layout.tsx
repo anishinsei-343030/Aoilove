@@ -4,10 +4,12 @@ import { ParticleBackground } from "@/components/ParticleBackground";
 import { PageTransition } from "@/components/PageTransition";
 import { AudioProvider } from "@/components/AudioProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { GlobalErrorReporter } from "@/components/GlobalErrorReporter";
 import { FloatingHearts } from "@/components/FloatingHearts";
 import { PwaRegister } from "@/components/PwaRegister";
 import { PaletteRoot } from "@/components/PaletteRoot";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AmbientAudio } from "@/components/AmbientAudio";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -33,6 +35,10 @@ export const metadata: Metadata = {
   title: "Aoi",
   description: "A gift from the heart, across the stars.",
   manifest: "/manifest.json",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function RootLayout({
@@ -48,13 +54,17 @@ export default function RootLayout({
       <body className="font-sans overflow-x-hidden">
         <AudioProvider>
           <PwaRegister />
+          <GlobalErrorReporter />
           <FloatingHearts count={10} />
           <ThemeToggle />
+          <AmbientAudio />
           <PaletteRoot>
-            <ErrorBoundary>
+            <ErrorBoundary label="background">
               <ParticleBackground />
             </ErrorBoundary>
-            <PageTransition>{children}</PageTransition>
+            <ErrorBoundary label="page" withFallback>
+              <PageTransition>{children}</PageTransition>
+            </ErrorBoundary>
           </PaletteRoot>
         </AudioProvider>
       </body>
