@@ -10,8 +10,6 @@ import { FloatingPets } from '@/components/FloatingPets'
 import { FloatingBalloons } from '@/components/FloatingBalloons'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { StageNavigation } from '@/components/StageNavigation'
-import { AmbientAudio } from '@/components/AmbientAudio'
-import { ThemeToggle } from '@/components/ThemeToggle'
 import { PolaroidGrid } from '@/components/PolaroidGrid'
 import { useStore } from '@/store/useStore'
 import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
@@ -49,8 +47,6 @@ export default function Gallery() {
       <FloatingFlowers count={2} />
       <FloatingPets count={2} />
       <FloatingBalloons count={4} />
-      <AmbientAudio />
-      <ThemeToggle />
       <StageNavigation />
       <main className="relative z-10">
         <div className="pt-24 pb-12 text-center px-6">

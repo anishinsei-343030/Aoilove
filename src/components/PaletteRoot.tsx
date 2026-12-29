@@ -9,6 +9,11 @@ export function PaletteRoot({ children }: { children: React.ReactNode }) {
   const palette = palettes[paletteIndex]
 
   useEffect(() => {
+    // Hydrate persisted local preferences on mount (never in useState on statically exported pages).
+    useStore.getState().hydrateLocalPrefs()
+  }, [])
+
+  useEffect(() => {
     const root = document.documentElement
     root.style.setProperty('--starlight', palette.accent)
     root.style.setProperty('--violet', palette.primary)

@@ -4,8 +4,6 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { FlowerAnimation } from '@/components/FlowerAnimation'
 import { StageNavigation } from '@/components/StageNavigation'
-import { AmbientAudio } from '@/components/AmbientAudio'
-import { ThemeToggle } from '@/components/ThemeToggle'
 import { CandleBlow } from '@/components/CandleBlow'
 import { FinaleCertificate } from '@/components/FinaleCertificate'
 import { SakuraPetals } from '@/components/SakuraPetals'
@@ -19,6 +17,7 @@ import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 import { ScrollIndicator } from '@/components/ScrollIndicator'
 import { certificateName, finalMessages, giftMessages } from '@/lib/messages'
 import { celebrate } from '@/lib/celebrate'
+import { FINALE_LINE_DELAY, FINALE_START_DELAY } from '@/lib/finaleSequence'
 
 export default function Finale() {
   const setStage = useStore((s) => s.setStage)
@@ -34,7 +33,7 @@ export default function Finale() {
 
   useEffect(() => {
     if (!candleBlown) return
-    const timer = setTimeout(() => setShowMessage(true), 1000)
+    const timer = setTimeout(() => setShowMessage(true), FINALE_START_DELAY)
     return () => clearTimeout(timer)
   }, [candleBlown])
 
@@ -43,7 +42,7 @@ export default function Finale() {
     if (messageIndex < finalMessages.length) {
       const timer = setTimeout(
         () => setMessageIndex((i) => i + 1),
-        messageIndex === 0 ? 2000 : 1500
+        FINALE_LINE_DELAY
       )
       return () => clearTimeout(timer)
     }
@@ -63,8 +62,6 @@ export default function Finale() {
       <FloatingPets count={3} />
       <FloatingBalloons count={4} />
       <SakuraPetals count={15} />
-      <AmbientAudio />
-      <ThemeToggle />
       <StageNavigation />
       <main className="relative z-10">
         <div className="pt-24 pb-8 text-center px-6">

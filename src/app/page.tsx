@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { TypeWriter } from '@/components/TypeWriter'
 import { SakuraPetals } from '@/components/SakuraPetals'
 import { LoveRing } from '@/components/LoveRing'
-import { AmbientAudio } from '@/components/AmbientAudio'
 import { StageNavigation } from '@/components/StageNavigation'
 import { resumeAudio } from '@/components/AudioProvider'
 import { openingLines } from '@/lib/messages'
@@ -14,6 +13,7 @@ import { openingLines } from '@/lib/messages'
 export default function Landing() {
   const [introDone, setIntroDone] = useState(false)
   const [navigating, setNavigating] = useState(false)
+  const [skipSignal, setSkipSignal] = useState(0)
   const router = useRouter()
 
   const goToTimeline = () => {
@@ -25,7 +25,6 @@ export default function Landing() {
   return (
     <>
       <SakuraPetals count={10} />
-      <AmbientAudio />
       <StageNavigation />
       <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 pb-24 md:pb-0">
         <AnimatePresence mode="wait">
@@ -36,11 +35,19 @@ export default function Landing() {
               transition={{ duration: 0.6 }}
               className="text-center"
             >
-                <TypeWriter
+              <TypeWriter
                 lines={openingLines}
                 onComplete={() => setIntroDone(true)}
+                skipSignal={skipSignal}
                 className="bg-gradient-to-r from-starlight via-cyan to-sakura bg-clip-text text-transparent"
               />
+              <button
+                type="button"
+                onClick={() => setSkipSignal((v) => v + 1)}
+                className="mt-6 text-text-primary/40 text-xs tracking-wider hover:text-starlight transition-colors"
+              >
+                Tap to skip
+              </button>
             </motion.div>
           ) : (
             <motion.div

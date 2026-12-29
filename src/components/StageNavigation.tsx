@@ -2,26 +2,12 @@
 
 import { useRouter, usePathname } from 'next/navigation'
 import { motion } from 'framer-motion'
-
-interface Stage {
-  label: string
-  href: string
-  icon: string
-}
-
-const stages: Stage[] = [
-  { label: 'Home', href: '/', icon: '/logos/Home.png' },
-  { label: 'Story', href: '/timeline', icon: '/logos/Story.png' },
-  { label: 'Gallery', href: '/gallery', icon: '/logos/Gallery.png' },
-  { label: 'Letter', href: '/letter', icon: '/logos/Letter1.png' },
-  { label: 'Wishes', href: '/wishes', icon: '/logos/Wishes.png' },
-  { label: 'Finale', href: '/finale', icon: '/logos/Finale.png' },
-]
+import { stages, normalizePath } from '@/lib/navigation'
 
 export function StageNavigation() {
   const router = useRouter()
   const pathname = usePathname()
-  const activeIndex = stages.findIndex((s) => s.href === pathname)
+  const activeIndex = stages.findIndex((s) => s.href === normalizePath(pathname))
 
   const navigate = (href: string) => {
     router.push(href)

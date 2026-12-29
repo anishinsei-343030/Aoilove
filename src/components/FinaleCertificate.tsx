@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '@/store/useStore'
+import { CERTIFICATE_PANDA_SOURCES, CANVAS_HEIGHT, CANVAS_WIDTH, CERTIFICATE_URL_REVOKE_DELAY, isImageDrawable, sanitizeDownloadName } from '@/lib/certificateLayout'
 
 interface FinaleCertificateProps {
   name: string
@@ -131,7 +132,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
   const candleBlown = useStore((s) => s.candleBlown)
 
   useEffect(() => {
-    const srcs = ['/pandas/cilukba.gif', '/pandas/pandaputih.gif', '/pandas/pusn.gif', '/pandas/mndkat.gif']
+    const srcs = CERTIFICATE_PANDA_SOURCES
     srcs.forEach((src) => {
       const img = new Image()
       img.src = src
@@ -154,12 +155,20 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     })
   }, [])
 
+  const downloadInProgressRef = useRef(false)
+
   const handleDownload = useCallback(async () => {
+    if (downloadInProgressRef.current) return
+    downloadInProgressRef.current = true
     const cvs = document.createElement('canvas')
-    cvs.width = 800
-    cvs.height = 600
+    cvs.width = CANVAS_WIDTH
+    cvs.height = CANVAS_HEIGHT
     const ctx = cvs.getContext('2d')
-    if (!ctx) return
+    if (!ctx) {
+      downloadInProgressRef.current = false
+      return
+    }
+    ctx.scale(2, 2)
     await document.fonts.ready
     const root = getComputedStyle(document.documentElement)
     const bgDeep = root.getPropertyValue('--deep-space').trim()
@@ -314,7 +323,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
 
     pandaPositions.forEach((p, i) => {
       const img = pandaImagesRef.current[i]
-      if (!img || !img.complete) return
+      if (!isImageDrawable(img) || !img.complete) return
       ctx.save()
       ctx.globalAlpha = 0.8
       ctx.translate(p.x + p.w / 2, p.y + p.w / 2)
@@ -329,7 +338,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ]
     flowerPositions.forEach((fp, i) => {
       const img = flowerImagesRef.current[i]
-      if (!img || !img.complete) return
+      if (!isImageDrawable(img) || !img.complete) return
       ctx.save()
       ctx.globalAlpha = 0.55
       ctx.translate(fp.x + fp.w / 2, fp.y + fp.w / 2)
@@ -344,7 +353,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     ]
     certPetPositions.forEach((pp, i) => {
       const img = petImagesRef.current[i]
-      if (!img || !img.complete) return
+      if (!isImageDrawable(img) || !img.complete) return
       ctx.save()
       ctx.globalAlpha = 0.7
       ctx.translate(pp.x + pp.w / 2, pp.y + pp.w / 2)
@@ -354,13 +363,19 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     })
 
     cvs.toBlob((blob) => {
-      if (!blob) return
+      if (!blob) {
+        downloadInProgressRef.current = false
+        return
+      }
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `certificate-${name.toLowerCase().replace(/\s+/g, '-')}.png`
+      a.download = `certificate-${sanitizeDownloadName(name)}.png`
+      document.body.appendChild(a)
       a.click()
-      URL.revokeObjectURL(url)
+      a.remove()
+      downloadInProgressRef.current = false
+      setTimeout(() => URL.revokeObjectURL(url), CERTIFICATE_URL_REVOKE_DELAY)
     })
   }, [name])
 
@@ -432,10 +447,10 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
             </p>
           )}
         </div>
-        <img src="/pandas/cilukba.gif" alt="" className="absolute top-6 left-6 w-20 opacity-95 -rotate-12 pointer-events-none z-0" />
-        <img src="/pandas/pandaputih.gif" alt="" className="absolute top-6 right-6 w-20 opacity-95 rotate-12 pointer-events-none z-0" />
-        <img src="/pandas/pusn.gif" alt="" className="absolute bottom-10 left-6 w-18 opacity-95 rotate-15 pointer-events-none z-0" />
-        <img src="/pandas/mndkat.gif" alt="" className="absolute bottom-10 right-6 w-18 opacity-95 -rotate-6 pointer-events-none z-0" />
+        <img src={CERTIFICATE_PANDA_SOURCES[0]} alt="" className="absolute top-6 left-6 w-20 opacity-95 -rotate-12 pointer-events-none z-0" />
+        <img src={CERTIFICATE_PANDA_SOURCES[1]} alt="" className="absolute top-6 right-6 w-20 opacity-95 rotate-12 pointer-events-none z-0" />
+        <img src={CERTIFICATE_PANDA_SOURCES[2]} alt="" className="absolute bottom-10 left-6 w-18 opacity-95 rotate-15 pointer-events-none z-0" />
+        <img src={CERTIFICATE_PANDA_SOURCES[3]} alt="" className="absolute bottom-10 right-6 w-18 opacity-95 -rotate-6 pointer-events-none z-0" />
         <img src="/Flowers/Flor_de_Margarita_Gerbera_png_aislado_sobre_fondo_transparente___PSD_generado_con_IA-removebg-preview.png" alt="" className="absolute top-[56%] left-2 sm:left-8 w-14 opacity-50 -rotate-12 pointer-events-none z-0" />
         <img src="/Flowers/Sunflower_PNG__Free_AI-Generated_PSD-removebg-preview.png" alt="" className="absolute top-[56%] right-2 sm:right-8 w-12 opacity-50 rotate-12 pointer-events-none z-0" />
         <img src="/Pets/CertificatePet2.png" alt="" className="absolute top-[50%] left-[22%] w-12 opacity-70 pointer-events-none z-0" />

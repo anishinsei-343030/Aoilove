@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const fishFiles = Array.from({ length: 7 }, (_, i) => `fish${i + 1}.png`)
 
@@ -10,16 +10,21 @@ interface FloatingFishProps {
 }
 
 export function FloatingFish({ count = 2, scale = 1 }: FloatingFishProps) {
-  const [items] = useState(() =>
-    Array.from({ length: count }, () => ({
-      file: fishFiles[Math.floor(Math.random() * fishFiles.length)],
-      x: Math.random() * 80 + 8,
-      y: Math.random() * 70 + 10,
-      size: (Math.random() * 30 + 40) * scale,
-      delay: Math.random() * 4,
-      duration: 6 + Math.random() * 4,
-    }))
-  )
+  const [items, setItems] = useState(() => [] as Array<{ file: string; x: number; y: number; size: number; delay: number; duration: number }>)
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setItems(Array.from({ length: count }, () => ({
+        file: fishFiles[Math.floor(Math.random() * fishFiles.length)],
+        x: Math.random() * 80 + 8,
+        y: Math.random() * 70 + 10,
+        size: (Math.random() * 30 + 40) * scale,
+        delay: Math.random() * 4,
+        duration: 6 + Math.random() * 4,
+      })))
+    }, 0)
+    return () => clearTimeout(timeout)
+  }, [count, scale])
 
   return (
     <>

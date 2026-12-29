@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '@/store/useStore'
 import { useMicDetection } from '@/hooks/useMicDetection'
@@ -8,25 +8,34 @@ import { celebrate } from '@/lib/celebrate'
 
 export function CandleBlow() {
   const { candleBlown, blowCandle } = useStore()
-  const { startListening, micDenied } = useMicDetection()
+  const { startListening, stopListening, micDenied } = useMicDetection()
   const [flameVisible, setFlameVisible] = useState(true)
+  const [micRequested, setMicRequested] = useState(false)
+  const blowTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const handleBlow = useCallback(() => {
     if (candleBlown) return
     setFlameVisible(false)
-    setTimeout(() => blowCandle(), 300)
-  }, [candleBlown, blowCandle])
+    stopListening()
+    if (blowTimeoutRef.current !== null) clearTimeout(blowTimeoutRef.current)
+    blowTimeoutRef.current = setTimeout(() => {
+      blowTimeoutRef.current = null
+      blowCandle()
+    }, 300)
+  }, [candleBlown, blowCandle, stopListening])
 
   useEffect(() => {
-    if (candleBlown) return
-    startListening(handleBlow)
-  }, [candleBlown, startListening, handleBlow])
+    return () => {
+      if (blowTimeoutRef.current !== null) clearTimeout(blowTimeoutRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     if (candleBlown) {
+      stopListening()
       celebrate({ particleCount: 150, spread: 100, origin: { y: 0.6 } })
     }
-  }, [candleBlown])
+  }, [candleBlown, stopListening])
 
   return (
     <div className="flex flex-col items-center gap-8 py-12" role="region" aria-label="Candle">
@@ -38,7 +47,7 @@ export function CandleBlow() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.5 }}
             className="relative cursor-pointer bg-transparent border-none p-0 outline-none"
-            onClick={micDenied ? handleBlow : undefined}
+            onClick={handleBlow}
             aria-label="Blow out the candle"
           >
             <div className="w-24 h-48 relative pointer-events-none">
@@ -79,10 +88,24 @@ export function CandleBlow() {
           transition={{ delay: 1 }}
           className="text-text-primary/50 text-sm tracking-wider"
         >
-          {micDenied
-            ? 'Tap the candle to blow it out ✨'
-            : 'Blow out the candle to reveal your wish ✨'}
+          {micRequested && !micDenied
+            ? 'Blow into the microphone, or tap the candle ✨'
+            : 'Tap the candle to blow it out ✨'}
         </motion.p>
+      ) : null}
+
+      {!candleBlown ? (
+        <button
+          type="button"
+          data-audio-control
+          className="cursor-pointer rounded-full border border-starlight/30 bg-glass px-5 py-2 text-sm text-text-primary/80 hover:border-starlight/60 transition-colors"
+          onClick={() => {
+            setMicRequested(true)
+            startListening(handleBlow)
+          }}
+        >
+          {micDenied ? 'Try microphone again' : 'Use microphone to blow'}
+        </button>
       ) : (
         <motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const flowerFiles = [
   'download-removebg-preview.png',
@@ -17,16 +17,21 @@ interface FloatingFlowersProps {
 }
 
 export function FloatingFlowers({ count = 3 }: FloatingFlowersProps) {
-  const [items] = useState(() =>
-    Array.from({ length: count }, () => ({
-      file: flowerFiles[Math.floor(Math.random() * flowerFiles.length)],
-      x: Math.random() * 80 + 8,
-      y: Math.random() * 70 + 10,
-      size: Math.random() * 40 + 60,
-      delay: Math.random() * 3,
-      duration: 4 + Math.random() * 2,
-    }))
-  )
+  const [items, setItems] = useState(() => [] as Array<{ file: string; x: number; y: number; size: number; delay: number; duration: number }>)
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setItems(Array.from({ length: count }, () => ({
+        file: flowerFiles[Math.floor(Math.random() * flowerFiles.length)],
+        x: Math.random() * 80 + 8,
+        y: Math.random() * 70 + 10,
+        size: Math.random() * 40 + 60,
+        delay: Math.random() * 3,
+        duration: 4 + Math.random() * 2,
+      })))
+    }, 0)
+    return () => clearTimeout(timeout)
+  }, [count])
 
   return (
     <>
