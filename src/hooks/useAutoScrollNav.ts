@@ -15,6 +15,7 @@ export function useAutoScrollNav() {
   const currentStage = useStore((s) => s.currentStage)
   const setStage = useStore((s) => s.setStage)
   const letterRevealed = useStore((s) => s.letterRevealed)
+  const completedStages = useStore((s) => s.completedStages)
   const cooldownRef = useRef(false)
   const cooldownTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [dir, setDir] = useState<'up' | 'down' | null>(null)
@@ -53,8 +54,8 @@ export function useAutoScrollNav() {
 
   const isGated = useCallback(
     (stageIndex: number, direction: 'up' | 'down'): boolean =>
-      isStageGated(stageIndex, direction, letterRevealed),
-    [letterRevealed]
+      isStageGated(stageIndex, direction, letterRevealed, completedStages.includes(4)),
+    [letterRevealed, completedStages]
   )
 
   const resetIndicator = useCallback(() => {

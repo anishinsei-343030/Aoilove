@@ -286,6 +286,12 @@ export default function Manage() {
           >
             {busy ? 'Checking…' : 'Unlock the room'}
           </button>
+          <Link
+            href="/wishes"
+            className="mt-5 block text-center text-sm text-text-primary/40 hover:text-starlight transition-colors"
+          >
+            ← Back to Wishes
+          </Link>
         </motion.div>
       ) : (
         <div className="max-w-2xl mx-auto px-6 pb-16">
