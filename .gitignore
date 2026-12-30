@@ -22,7 +22,6 @@
 
 # capacitor
 /android
-/assets/logo.png
 
 # misc
 .DS_Store

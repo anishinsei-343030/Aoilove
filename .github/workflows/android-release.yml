@@ -32,14 +32,34 @@ jobs:
       - name: Install web dependencies
         run: npm ci
 
+      - name: Generate web icons from logo
+        run: |
+          node -e "
+          const sharp = require('@capacitor/assets/node_modules/sharp');
+          Promise.all([[192, 'public/icons/icon-192.png'], [512, 'public/icons/icon-512.png']]
+            .map(([size, dest]) => sharp('assets/logo.png').resize(size, size).png().toFile(dest)))
+            .catch((e) => { console.error(e); process.exit(1); });
+          "
+
       - name: Build web app
         run: npm run build:phone
 
       - name: Add Android platform
         run: test -d android || npx cap add android
 
+      - name: Set version from tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          sed -i "s|^export const APP_VERSION = .*|export const APP_VERSION = '$VERSION'|" src/lib/appUpdate.ts
+          sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
+          sed -i -E "s/versionName \".*\"/versionName \"$VERSION\"/" android/app/build.gradle
+
       - name: Sync Android assets
         run: npx cap sync android
+
+      - name: Generate Android icons from logo
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#fff5f7' --iconBackgroundColorDark '#1a1020' --splashBackgroundColor '#fff5f7' --splashBackgroundColorDark '#1a1020'
 
       - name: Build APK
         run: cd android && ./gradlew assembleDebug

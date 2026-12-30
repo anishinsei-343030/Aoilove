@@ -37,6 +37,12 @@ export function clearPass(): void {
 /** Throws on network/RLS/server errors so callers can tell "empty jar" from "cannot reach server". */
 export async function fetchWishes(): Promise<Wish[]> {
   const supabase = await getSupabase()
+  const withUser = await supabase
+    .from(WISHES_TABLE)
+    .select('id, text, created_at, user_id, user_name')
+    .order('created_at', { ascending: false })
+  if (!withUser.error) return (withUser.data ?? []) as Wish[]
+  // Fallback before identity columns are migrated.
   const { data, error } = await supabase
     .from(WISHES_TABLE)
     .select('id, text, created_at')

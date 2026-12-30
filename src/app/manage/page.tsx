@@ -381,7 +381,7 @@ export default function Manage() {
                               {wish.text}
                             </p>
                             <p className="text-text-primary/25 text-xs mt-1">
-                              {formatTimestamp(wish.created_at)}
+                              {formatTimestamp(wish.created_at)}{wish.user_name ? ` · ${wish.user_name}` : ' · anonymous/local'}
                             </p>
                           </div>
                           <button

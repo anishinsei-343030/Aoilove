@@ -9,7 +9,7 @@ export function getSupabase(): Promise<SupabaseClient> {
   if (!clientPromise) {
     clientPromise = import('@supabase/supabase-js').then(({ createClient }) =>
       createClient(supabaseUrl, supabasePublishableKey, {
-        auth: { persistSession: false, autoRefreshToken: false },
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
       })
     )
     // Do not cache a rejected promise forever (e.g. offline chunk load) — allow a later retry.

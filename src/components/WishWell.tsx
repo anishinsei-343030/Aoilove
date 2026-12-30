@@ -1,10 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { celebrate } from '@/lib/celebrate'
+import { getUser, signInWithGoogle, signOut, userLabel } from '@/lib/auth'
 import { useStore } from '@/store/useStore'
 import { wishStatusCopy, type WishStatus } from '@/lib/wishStatus'
+import type { User } from '@supabase/supabase-js'
 
 const MAX_LENGTH = 300
 
@@ -15,7 +17,15 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
   const [offline, setOffline] = useState(false)
   const [sending, setSending] = useState(false)
   const [wishStatus, setWishStatus] = useState<WishStatus | null>(null)
+  const [user, setUser] = useState<User | null>(null)
+  const [authBusy, setAuthBusy] = useState(false)
   const addWish = useStore((s) => s.addWish)
+
+  useEffect(() => {
+    let mounted = true
+    void getUser().then((u) => { if (mounted) setUser(u) })
+    return () => { mounted = false }
+  }, [])
 
   const handleSend = async () => {
     const trimmed = wish.trim()
@@ -30,12 +40,26 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
     if (saved) {
       setWishStatus(saved)
       setSent(true)
-      setOffline(saved === 'queued')
+      setOffline(false)
       onWishSent?.()
       celebrate({ particleCount: 80, spread: 70, origin: { y: 0.7 } })
     } else {
       setOffline(true)
     }
+  }
+
+  const handleGoogle = async () => {
+    setAuthBusy(true)
+    const err = await signInWithGoogle()
+    setAuthBusy(false)
+    if (err) setOffline(true)
+  }
+
+  const handleSignOut = async () => {
+    setAuthBusy(true)
+    await signOut()
+    setUser(null)
+    setAuthBusy(false)
   }
 
   return (
@@ -50,9 +74,26 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
           <p className="bg-gradient-to-r from-starlight to-cyan bg-clip-text text-transparent font-heading text-lg mb-2">
             Cast your own wish into the universe 🌃
           </p>
-          <p className="text-text-primary/30 text-sm mb-6">
+          <p className="text-text-primary/30 text-sm mb-3">
             Write your wish
           </p>
+          <div className="mb-5 flex flex-col items-center gap-2">
+            {user ? (
+              <>
+                <p className="text-text-primary/45 text-xs">Signed in as {userLabel(user)} — your wish can be shared everywhere.</p>
+                <button type="button" onClick={handleSignOut} disabled={authBusy} className="text-xs text-text-primary/35 underline underline-offset-2 hover:text-text-primary/60 transition-colors">
+                  {authBusy ? 'Signing out…' : 'Sign out'}
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-text-primary/40 text-xs">Sign in with Google to share your wish on every device. Without sign-in, it stays on this device.</p>
+                <button type="button" onClick={handleGoogle} disabled={authBusy} className="px-4 py-2 rounded-lg border border-glass-border text-text-primary/70 text-xs hover:border-starlight/40 hover:text-starlight transition-colors">
+                  {authBusy ? 'Opening Google…' : 'Sign in with Google'}
+                </button>
+              </>
+            )}
+          </div>
           <div className="relative w-full max-w-md mx-auto">
             <textarea
               value={wish}
@@ -94,7 +135,7 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
               animate={{ opacity: 1, y: 0 }}
               className="text-amber-400/70 text-sm mt-2"
             >
-              No connection to the stars right now — wish kept safe on this device. It will appear everywhere once you&rsquo;re back online ✨
+              Couldn&rsquo;t reach the stars right now. Signed-in wishes retry when you&rsquo;re back online; local wishes stay on this device. ✨
             </motion.p>
           )}
           <motion.button

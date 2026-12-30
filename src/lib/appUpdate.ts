@@ -1,3 +1,4 @@
+export const APP_VERSION = '1.1.3'
 export const GITHUB_RELEASES_URL = 'https://github.com/anishinsei-343030/Aoilove/releases/latest'
 export const GITHUB_LATEST_API_URL = 'https://api.github.com/repos/anishinsei-343030/Aoilove/releases/latest'
 

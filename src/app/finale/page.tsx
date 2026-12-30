@@ -18,7 +18,7 @@ import { ScrollIndicator } from '@/components/ScrollIndicator'
 import { certificateName, finalMessages, giftMessages } from '@/lib/messages'
 import { celebrate } from '@/lib/celebrate'
 import { FINALE_LINE_DELAY, FINALE_START_DELAY } from '@/lib/finaleSequence'
-import { GITHUB_LATEST_API_URL, GITHUB_RELEASES_URL, isVersionNewer } from '@/lib/appUpdate'
+import { APP_VERSION, GITHUB_LATEST_API_URL, GITHUB_RELEASES_URL, isVersionNewer } from '@/lib/appUpdate'
 
 export default function Finale() {
   const setStage = useStore((s) => s.setStage)
@@ -59,8 +59,7 @@ export default function Finale() {
       if (!response.ok) throw new Error('release unavailable')
       const release = await response.json() as { tag_name?: string; html_url?: string }
       const latest = release.tag_name ?? ''
-      const apkVersion = '1.1.2'
-      if (latest && isVersionNewer(latest, apkVersion)) {
+      if (latest && isVersionNewer(latest, APP_VERSION)) {
         setUpdateState('available')
         window.open(release.html_url || GITHUB_RELEASES_URL, '_blank', 'noopener,noreferrer')
       } else {

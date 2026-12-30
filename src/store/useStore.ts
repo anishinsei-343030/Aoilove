@@ -13,6 +13,8 @@ export interface Wish {
   text: string
   created_at: string
   synced?: boolean
+  user_id?: string | null
+  user_name?: string | null
 }
 
 export const tracks = [
@@ -85,15 +87,42 @@ function mergeById(lists: Wish[][]): Wish[] {
 async function insertCloudWish(text: string, id?: string): Promise<Wish | null> {
   try {
     const supabase = await getSupabase()
-    const payload: { id?: string; text: string } = id ? { id, text } : { text }
-    const { data, error } = await supabase
+    let userId: string | undefined
+    let userName: string | undefined
+    try {
+      const { data } = await supabase.auth.getSession()
+      const u = data.session?.user
+      if (u) {
+        userId = u.id
+        const meta = (u.user_metadata ?? {}) as Record<string, unknown>
+        userName =
+          (typeof meta.full_name === 'string' && meta.full_name) ||
+          (typeof meta.name === 'string' && meta.name) ||
+          u.email ||
+          undefined
+      }
+    } catch {}
+    const payload: { id?: string; text: string; user_id?: string; user_name?: string } = id ? { id, text } : { text }
+    if (userId) payload.user_id = userId
+    if (userName) payload.user_name = userName.slice(0, 120)
+    let { data, error } = await supabase
       .from(WISHES_TABLE)
       .insert(payload)
       .select('id, text, created_at')
       .single()
-    if (error) {
+    // Fallback before identity columns/policies are migrated.
+    if (error && (payload.user_id || payload.user_name)) {
+      const retry = await supabase
+        .from(WISHES_TABLE)
+        .insert(id ? { id, text } : { text })
+        .select('id, text, created_at')
+        .single()
+      data = retry.data
+      error = retry.error
+    }
+    if (error || !data) {
       // Unique constraint hit on client-generated UUID -> already saved on server (idempotent retry).
-      if (id && error.code === '23505') {
+      if (id && error?.code === '23505') {
         return { id, text, created_at: new Date().toISOString(), synced: true }
       }
       return null
@@ -130,7 +159,7 @@ interface Store {
   completedStages: number[]
   completeStage: (stage: number) => void
   wishes: Wish[]
-  addWish: (text: string) => Promise<'synced' | 'queued'>
+  addWish: (text: string) => Promise<'synced' | 'queued' | 'local'>
   hydrateWishes: () => Promise<void>
 }
 
@@ -211,11 +240,30 @@ export const useStore = create<Store>((set) => ({
       synced: false,
     }
 
-    // 1. Persist locally FIRST so the wish survives refresh/close even if the network drops mid-send.
+    // 1. Persist locally FIRST so the wish survives refresh/close.
     set((s) => ({ wishes: mergeById([s.wishes, [local]]) }))
-    writeOutbox(mergeById([readOutbox(), [local]]))
 
-    // 2. Try cloud sync.
+    // 2. Cloud publish only for signed-in users (so shared wishes are identified).
+    let signedIn = false
+    let hasAuth = false
+    try {
+      const supabase = await getSupabase()
+      if (supabase.auth && typeof supabase.auth.getSession === 'function') {
+        hasAuth = true
+        const { data } = await supabase.auth.getSession()
+        signedIn = !!data.session?.user
+      } else {
+        // Legacy/test client without auth: keep previous cloud-sync behavior.
+        signedIn = true
+      }
+    } catch {
+      // If session check fails but auth API exists, don't leak anonymous wishes to cloud.
+      signedIn = !hasAuth
+    }
+    if (!signedIn) return 'local'
+
+    // 3. Queue and sync for signed-in users.
+    writeOutbox(mergeById([readOutbox(), [local]]))
     const cloud = await insertCloudWish(trimmed, local.id)
     if (!cloud) return 'queued'
 
@@ -244,12 +292,20 @@ export const useStore = create<Store>((set) => ({
       let cloud: Wish[] = []
       try {
         const supabase = await getSupabase()
-        const { data, error } = await supabase
+        const withUser = await supabase
           .from(WISHES_TABLE)
-          .select('id, text, created_at')
+          .select('id, text, created_at, user_id, user_name')
           .order('created_at', { ascending: true })
-        if (error) return
-        cloud = (data ?? []).map((w) => ({ ...w, synced: true }))
+        if (!withUser.error) {
+          cloud = (withUser.data ?? []).map((w) => ({ ...w, synced: true }))
+        } else {
+          const { data, error } = await supabase
+            .from(WISHES_TABLE)
+            .select('id, text, created_at')
+            .order('created_at', { ascending: true })
+          if (error) return
+          cloud = (data ?? []).map((w) => ({ ...w, synced: true }))
+        }
       } catch {
         // Offline / unreachable — keep local wishes visible.
         return
@@ -263,6 +319,19 @@ export const useStore = create<Store>((set) => ({
         .map((w) => ({ ...w, synced: false }))
 
       set({ wishes: mergeById([cloud, stillLocal]) })
+
+      // Only upload queued wishes when signed in (cloud wishes must be identified).
+      let canSyncCloud = true
+      try {
+        const supabase = await getSupabase()
+        if (supabase.auth && typeof supabase.auth.getSession === 'function') {
+          const { data } = await supabase.auth.getSession()
+          canSyncCloud = !!data.session?.user
+        } // no auth API => legacy/test client keeps previous behavior
+      } catch {
+        canSyncCloud = false
+      }
+      if (!canSyncCloud) return
 
       // Upload queued offline wishes one by one; only remove from outbox AFTER confirmed insert.
       for (const w of stillLocal) {
