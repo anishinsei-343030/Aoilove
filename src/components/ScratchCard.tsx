@@ -146,20 +146,6 @@ export function ScratchCard({ children, className = '', onRevealed, initialRevea
           </p>
         </div>
       )}
-      {!scratched && (
-        <button
-          type="button"
-          onClick={() => {
-            if (revealedOnceRef.current) return
-            revealedOnceRef.current = true
-            setScratched(true)
-            onRevealed?.()
-          }}
-          className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 px-4 py-2 rounded-full bg-[#8b5cf6] text-white text-sm border border-white/20"
-        >
-          Reveal without scratching
-        </button>
-      )}
       {scratched && (
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}

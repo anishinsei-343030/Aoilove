@@ -18,6 +18,7 @@ import { ScrollIndicator } from '@/components/ScrollIndicator'
 import { certificateName, finalMessages, giftMessages } from '@/lib/messages'
 import { celebrate } from '@/lib/celebrate'
 import { FINALE_LINE_DELAY, FINALE_START_DELAY } from '@/lib/finaleSequence'
+import { GITHUB_LATEST_API_URL, GITHUB_RELEASES_URL, isVersionNewer } from '@/lib/appUpdate'
 
 export default function Finale() {
   const setStage = useStore((s) => s.setStage)
@@ -48,6 +49,27 @@ export default function Finale() {
     }
     celebrate({ particleCount: 200, spread: 120, origin: { y: 0.5 } })
   }, [showMessage, messageIndex])
+
+  const [updateState, setUpdateState] = useState<'idle' | 'checking' | 'current' | 'available' | 'error'>('idle')
+
+  const checkForUpdate = async () => {
+    setUpdateState('checking')
+    try {
+      const response = await fetch(GITHUB_LATEST_API_URL, { headers: { Accept: 'application/vnd.github+json' } })
+      if (!response.ok) throw new Error('release unavailable')
+      const release = await response.json() as { tag_name?: string; html_url?: string }
+      const latest = release.tag_name ?? ''
+      const apkVersion = '1.0.0'
+      if (latest && isVersionNewer(latest, apkVersion)) {
+        setUpdateState('available')
+        window.open(release.html_url || GITHUB_RELEASES_URL, '_blank', 'noopener,noreferrer')
+      } else {
+        setUpdateState('current')
+      }
+    } catch {
+      setUpdateState('error')
+    }
+  }
 
   const [randomGiftMessage] = useState(() =>
     giftMessages[Math.floor(Math.random() * giftMessages.length)]
@@ -137,6 +159,23 @@ export default function Finale() {
               </motion.div>
             )}
           </AnimatePresence>
+
+          {messageIndex >= finalMessages.length && (
+            <div className="mt-6 text-center" aria-live="polite">
+              <button
+                type="button"
+                onClick={() => void checkForUpdate()}
+                disabled={updateState === 'checking'}
+                className="min-h-11 px-2 text-xs tracking-wider text-text-primary/35 hover:text-starlight transition-colors disabled:cursor-wait"
+              >
+                {updateState === 'idle' && 'A new chapter awaits…'}
+                {updateState === 'checking' && 'Turning the page…'}
+                {updateState === 'current' && 'This chapter is complete — you’re up to date.'}
+                {updateState === 'available' && 'A new chapter is waiting.'}
+                {updateState === 'error' && 'We couldn’t check just yet — try again.'}
+              </button>
+            </div>
+          )}
         </div>
       </main>
       <ScrollIndicator dir={dir} progress={progress} />
