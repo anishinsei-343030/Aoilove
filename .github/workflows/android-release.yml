@@ -34,6 +34,7 @@ jobs:
 
       - name: Generate web icons from logo
         run: |
+          cp public/Icon/appicon2.png assets/logo.png
           node -e "
           const sharp = require('@capacitor/assets/node_modules/sharp');
           Promise.all([[192, 'public/icons/icon-192.png'], [512, 'public/icons/icon-512.png']]
@@ -51,7 +52,6 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          sed -i "s|^export const APP_VERSION = .*|export const APP_VERSION = '$VERSION'|" src/lib/appUpdate.ts
           sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
           sed -i -E "s/versionName \".*\"/versionName \"$VERSION\"/" android/app/build.gradle
 

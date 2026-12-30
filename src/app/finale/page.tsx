@@ -1,6 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Capacitor } from '@capacitor/core'
+import { App } from '@capacitor/app'
+import { Browser } from '@capacitor/browser'
 import { motion, AnimatePresence } from 'framer-motion'
 import { FlowerAnimation } from '@/components/FlowerAnimation'
 import { StageNavigation } from '@/components/StageNavigation'
@@ -18,7 +21,7 @@ import { ScrollIndicator } from '@/components/ScrollIndicator'
 import { certificateName, finalMessages, giftMessages } from '@/lib/messages'
 import { celebrate } from '@/lib/celebrate'
 import { FINALE_LINE_DELAY, FINALE_START_DELAY } from '@/lib/finaleSequence'
-import { APP_VERSION, GITHUB_LATEST_API_URL, GITHUB_RELEASES_URL, isVersionNewer } from '@/lib/appUpdate'
+import { GITHUB_LATEST_API_URL, GITHUB_RELEASES_URL, isVersionNewer } from '@/lib/appUpdate'
 
 export default function Finale() {
   const setStage = useStore((s) => s.setStage)
@@ -53,15 +56,24 @@ export default function Finale() {
   const [updateState, setUpdateState] = useState<'idle' | 'checking' | 'current' | 'available' | 'error'>('idle')
 
   const checkForUpdate = async () => {
+    if (!Capacitor.isNativePlatform()) {
+      setUpdateState('available')
+      window.open(GITHUB_RELEASES_URL, '_blank', 'noopener,noreferrer')
+      return
+    }
+
     setUpdateState('checking')
     try {
-      const response = await fetch(GITHUB_LATEST_API_URL, { headers: { Accept: 'application/vnd.github+json' } })
+      const [response, appInfo] = await Promise.all([
+        fetch(GITHUB_LATEST_API_URL, { headers: { Accept: 'application/vnd.github+json' } }),
+        App.getInfo(),
+      ])
       if (!response.ok) throw new Error('release unavailable')
       const release = await response.json() as { tag_name?: string; html_url?: string }
       const latest = release.tag_name ?? ''
-      if (latest && isVersionNewer(latest, APP_VERSION)) {
+      if (latest && isVersionNewer(latest, appInfo.version)) {
         setUpdateState('available')
-        window.open(release.html_url || GITHUB_RELEASES_URL, '_blank', 'noopener,noreferrer')
+        await Browser.open({ url: release.html_url || GITHUB_RELEASES_URL })
       } else {
         setUpdateState('current')
       }

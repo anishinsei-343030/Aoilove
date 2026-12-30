@@ -10,7 +10,6 @@ import { PwaRegister } from "@/components/PwaRegister";
 import { PaletteRoot } from "@/components/PaletteRoot";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AmbientAudio } from "@/components/AmbientAudio";
-import { UpdatePrompt } from "@/components/UpdatePrompt";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -59,7 +58,6 @@ export default function RootLayout({
           <FloatingHearts count={10} />
           <ThemeToggle />
           <AmbientAudio />
-          <UpdatePrompt />
           <PaletteRoot>
             <ErrorBoundary label="background">
               <ParticleBackground />
