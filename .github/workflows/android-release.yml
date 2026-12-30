@@ -60,27 +60,7 @@ jobs:
 
       - name: Add Google OAuth deep link
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('android/app/src/main/AndroidManifest.xml')
-          s = p.read_text()
-          if 'android:scheme="com.foraoi.app"' not in s:
-              needle = '''            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-'''
-              replacement = needle + '''
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="com.foraoi.app" android:host="auth" android:path="/callback" />
-            </intent-filter>
-'''
-              s = s.replace(needle, replacement)
-              p.write_text(s)
-          PY
+          python3 -c "from pathlib import Path; p=Path('android/app/src/main/AndroidManifest.xml'); s=p.read_text(); needle='            <intent-filter>\\n                <action android:name=\"android.intent.action.MAIN\" />\\n                <category android:name=\"android.intent.category.LAUNCHER\" />\\n            </intent-filter>\\n'; replacement=needle+'\\n            <intent-filter>\\n                <action android:name=\"android.intent.action.VIEW\" />\\n                <category android:name=\"android.intent.category.DEFAULT\" />\\n                <category android:name=\"android.intent.category.BROWSABLE\" />\\n                <data android:scheme=\"com.foraoi.app\" android:host=\"auth\" android:path=\"/callback\" />\\n            </intent-filter>\\n'; p.write_text(s.replace(needle,replacement) if 'android:scheme=\"com.foraoi.app\"' not in s else s)"
 
       - name: Generate Android icons from logo
         run: npx capacitor-assets generate --android --iconBackgroundColor '#fff5f7' --iconBackgroundColorDark '#1a1020' --splashBackgroundColor '#fff5f7' --splashBackgroundColorDark '#1a1020'

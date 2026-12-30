@@ -11,19 +11,26 @@ function isNativeApp(): boolean {
   return typeof window !== 'undefined' && (/Capacitor/.test(navigator.userAgent) || window.location.protocol === 'https:' && window.location.hostname === 'localhost')
 }
 
+async function setSessionFromUrl(url: string): Promise<boolean> {
+  const hashIndex = url.indexOf('#')
+  if (hashIndex < 0) return false
+  const params = new URLSearchParams(url.slice(hashIndex + 1))
+  const accessToken = params.get('access_token')
+  const refreshToken = params.get('refresh_token')
+  if (!accessToken || !refreshToken) return false
+  const supabase = await getSupabase()
+  const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
+  return !error
+}
+
 export async function installAuthDeepLink(): Promise<() => void> {
   if (!isNativeApp()) return () => {}
-  const supabase = await getSupabase()
+  await setSessionFromUrl(window.location.href)
   const handle = await App.addListener('appUrlOpen', async (event) => {
-    if (!event.url.startsWith(ANDROID_CALLBACK)) return
     await Browser.close().catch(() => {})
-    const hashIndex = event.url.indexOf('#')
-    if (hashIndex < 0) return
-    const params = new URLSearchParams(event.url.slice(hashIndex + 1))
-    const accessToken = params.get('access_token')
-    const refreshToken = params.get('refresh_token')
-    if (!accessToken || !refreshToken) return
-    await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
+    if (event.url.startsWith(ANDROID_CALLBACK) || event.url.startsWith('https://localhost')) {
+      await setSessionFromUrl(event.url)
+    }
   })
   return () => handle.remove()
 }
