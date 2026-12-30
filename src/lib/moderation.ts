@@ -34,6 +34,7 @@ export function clearPass(): void {
 }
 
 export type DeleteResult = 'deleted' | 'wrong-pass' | 'failed'
+export type ReplyResult = 'sent' | 'wrong-pass' | 'failed'
 
 export type VerifyResult = 'valid' | 'invalid' | 'unavailable'
 
@@ -66,51 +67,12 @@ export function mapOwnerError(code?: string, message?: string): 'wrong-pass' | '
   return 'unavailable'
 }
 
-// ---------- Letter replies (private to the owner) ----------
-
-export interface LetterReply {
-  id: string
-  text: string
-  created_at: string
-  archived_at?: string | null
-}
-
 export interface WishReply {
   id: string
   wish_id: string
   text: string
   created_at: string
   archived_at?: string | null
-}
-
-export async function fetchLetterRepliesOwner(pass: string): Promise<OwnerFetchResult<LetterReply>> {
-  try {
-    const supabase = await getOwnerSupabase()
-    const { data, error } = await supabase.rpc('get_letter_replies_owner', {
-      p_pass: pass.trim(),
-    })
-    if (error) {
-      const status = mapOwnerError(error.code, error.message)
-      return { status }
-    }
-    return { status: 'ok', items: (data ?? []) as LetterReply[] }
-  } catch {
-    return { status: 'unavailable' }
-  }
-}
-
-export async function deleteLetterReplyOwner(id: string, pass: string): Promise<DeleteResult> {
-  try {
-    const supabase = await getOwnerSupabase()
-    const { data, error } = await supabase.rpc('archive_letter_reply_owner', {
-      p_id: id,
-      p_pass: pass.trim(),
-    })
-    if (error) return 'failed'
-    return data === true ? 'deleted' : 'wrong-pass'
-  } catch {
-    return 'failed'
-  }
 }
 
 export async function fetchWishesOwner(pass: string): Promise<OwnerFetchResult<Wish>> {
@@ -176,7 +138,7 @@ export async function fetchWishRepliesOwner(pass: string): Promise<OwnerFetchRes
   } catch { return { status: 'unavailable' } }
 }
 
-export async function sendWishReplyOwner(wishId: string, text: string, pass: string): Promise<string | null> {
+export async function sendWishReplyOwner(wishId: string, text: string, pass: string): Promise<ReplyResult> {
   try {
     const supabase = await getOwnerSupabase()
     const { data, error } = await supabase.rpc('send_wish_reply_owner', {
@@ -184,8 +146,9 @@ export async function sendWishReplyOwner(wishId: string, text: string, pass: str
       p_text: text.trim(),
       p_pass: pass.trim(),
     })
-    return error ? null : (typeof data === 'string' ? data : null)
-  } catch { return null }
+    if (error) return mapOwnerError(error.code, error.message) === 'wrong-pass' ? 'wrong-pass' : 'failed'
+    return typeof data === 'string' ? 'sent' : 'failed'
+  } catch { return 'failed' }
 }
 
 export async function archiveWishReplyOwner(id: string, pass: string): Promise<DeleteResult> {
@@ -210,24 +173,6 @@ export async function purgeWishReplyOwner(id: string, pass: string): Promise<Del
   try {
     const supabase = await getOwnerSupabase()
     const { data, error } = await supabase.rpc('purge_wish_reply_owner', { p_id: id, p_pass: pass.trim() })
-    if (error) return 'failed'
-    return data === true ? 'deleted' : 'wrong-pass'
-  } catch { return 'failed' }
-}
-
-export async function restoreLetterReplyOwner(id: string, pass: string): Promise<DeleteResult> {
-  try {
-    const supabase = await getOwnerSupabase()
-    const { data, error } = await supabase.rpc('restore_letter_reply_owner', { p_id: id, p_pass: pass.trim() })
-    if (error) return 'failed'
-    return data === true ? 'deleted' : 'wrong-pass'
-  } catch { return 'failed' }
-}
-
-export async function purgeLetterReplyOwner(id: string, pass: string): Promise<DeleteResult> {
-  try {
-    const supabase = await getOwnerSupabase()
-    const { data, error } = await supabase.rpc('purge_letter_reply_owner', { p_id: id, p_pass: pass.trim() })
     if (error) return 'failed'
     return data === true ? 'deleted' : 'wrong-pass'
   } catch { return 'failed' }

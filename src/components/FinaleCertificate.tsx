@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '@/store/useStore'
-import { CERTIFICATE_PANDA_SOURCES, CANVAS_HEIGHT, CANVAS_WIDTH, CERTIFICATE_URL_REVOKE_DELAY, isImageDrawable, sanitizeDownloadName } from '@/lib/certificateLayout'
+import { CERTIFICATE_PANDA_SOURCES, CANVAS_HEIGHT, CANVAS_WIDTH, isImageDrawable, sanitizeDownloadName } from '@/lib/certificateLayout'
 
 interface FinaleCertificateProps {
   name: string
@@ -362,21 +362,17 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
       ctx.restore()
     })
 
-    cvs.toBlob((blob) => {
-      if (!blob) {
-        downloadInProgressRef.current = false
-        return
-      }
-      const url = URL.createObjectURL(blob)
+    try {
+      // Android WebView ignores <a download> for blob: URLs; a data: URL works in both browser and APK.
       const a = document.createElement('a')
-      a.href = url
+      a.href = cvs.toDataURL('image/png')
       a.download = `certificate-${sanitizeDownloadName(name)}.png`
       document.body.appendChild(a)
       a.click()
       a.remove()
+    } finally {
       downloadInProgressRef.current = false
-      setTimeout(() => URL.revokeObjectURL(url), CERTIFICATE_URL_REVOKE_DELAY)
-    })
+    }
   }, [name])
 
   return (

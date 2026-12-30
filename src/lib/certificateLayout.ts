@@ -1,6 +1,5 @@
 export const CANVAS_WIDTH = 1600
 export const CANVAS_HEIGHT = 1200
-export const CERTIFICATE_URL_REVOKE_DELAY = 1500
 
 export const CERTIFICATE_PANDA_SOURCES = [
   '/pandas/cilukba.gif',
