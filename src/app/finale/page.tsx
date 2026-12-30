@@ -59,7 +59,7 @@ export default function Finale() {
       if (!response.ok) throw new Error('release unavailable')
       const release = await response.json() as { tag_name?: string; html_url?: string }
       const latest = release.tag_name ?? ''
-      const apkVersion = '1.1.0'
+      const apkVersion = '1.1.1'
       if (latest && isVersionNewer(latest, apkVersion)) {
         setUpdateState('available')
         window.open(release.html_url || GITHUB_RELEASES_URL, '_blank', 'noopener,noreferrer')

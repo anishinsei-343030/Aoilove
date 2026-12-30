@@ -35,6 +35,9 @@ jobs:
       - name: Build web app
         run: npm run build:phone
 
+      - name: Add Android platform
+        run: test -d android || npx cap add android
+
       - name: Sync Android assets
         run: npx cap sync android
 
