@@ -57,4 +57,17 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          name: For Aoi ${{ github.ref_name }}
+          body: |
+            For my Aoi - with all my heart. 💜
+
+            The For Aoi app: letters, memories, gallery, wishes and finale - everything from for-aoi.vercel.app, now as a real Android app.
+
+            **Install:**
+            1. Download **for-aoi.apk** on this phone.
+            2. Tap the file to open it.
+            3. If Android asks, allow "install from unknown sources" for this file (normal for any app not on the Play Store).
+            4. Open For Aoi - you'll see the app icon on her home screen.
+
+            **Also online:** https://for-aoi.vercel.app
           files: for-aoi.apk
