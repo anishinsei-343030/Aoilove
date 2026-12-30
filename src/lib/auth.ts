@@ -1,7 +1,32 @@
 'use client'
 
 import type { Session, User } from '@supabase/supabase-js'
+import { App } from '@capacitor/app'
+import { Browser } from '@capacitor/browser'
 import { getSupabase } from '@/lib/supabase'
+
+const ANDROID_CALLBACK = 'com.foraoi.app://auth/callback'
+
+function isNativeApp(): boolean {
+  return typeof window !== 'undefined' && (/Capacitor/.test(navigator.userAgent) || window.location.protocol === 'https:' && window.location.hostname === 'localhost')
+}
+
+export async function installAuthDeepLink(): Promise<() => void> {
+  if (!isNativeApp()) return () => {}
+  const supabase = await getSupabase()
+  const handle = await App.addListener('appUrlOpen', async (event) => {
+    if (!event.url.startsWith(ANDROID_CALLBACK)) return
+    await Browser.close().catch(() => {})
+    const hashIndex = event.url.indexOf('#')
+    if (hashIndex < 0) return
+    const params = new URLSearchParams(event.url.slice(hashIndex + 1))
+    const accessToken = params.get('access_token')
+    const refreshToken = params.get('refresh_token')
+    if (!accessToken || !refreshToken) return
+    await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
+  })
+  return () => handle.remove()
+}
 
 export async function getSession(): Promise<Session | null> {
   try {
@@ -21,12 +46,19 @@ export async function getUser(): Promise<User | null> {
 export async function signInWithGoogle(): Promise<string | null> {
   try {
     const supabase = await getSupabase()
-    const redirectTo = typeof window !== 'undefined' ? window.location.origin + window.location.pathname : undefined
-    const { error } = await supabase.auth.signInWithOAuth({
+    const redirectTo = isNativeApp()
+      ? ANDROID_CALLBACK
+      : typeof window !== 'undefined'
+        ? window.location.origin + window.location.pathname
+        : undefined
+    const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: redirectTo ? { redirectTo } : undefined,
+      options: { redirectTo, skipBrowserRedirect: isNativeApp() },
     })
     if (error) return error.message
+    if (isNativeApp() && data?.url) {
+      await Browser.open({ url: data.url })
+    }
     return null
   } catch {
     return 'Could not start Google sign-in.'

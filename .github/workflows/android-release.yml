@@ -56,7 +56,31 @@ jobs:
           sed -i -E "s/versionName \".*\"/versionName \"$VERSION\"/" android/app/build.gradle
 
       - name: Sync Android assets
-        run: npx cap sync android
+        run: node node_modules/@capacitor/cli/bin/capacitor sync android
+
+      - name: Add Google OAuth deep link
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          if 'android:scheme="com.foraoi.app"' not in s:
+              needle = '''            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+'''
+              replacement = needle + '''
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.foraoi.app" android:host="auth" android:path="/callback" />
+            </intent-filter>
+'''
+              s = s.replace(needle, replacement)
+              p.write_text(s)
+          PY
 
       - name: Generate Android icons from logo
         run: npx capacitor-assets generate --android --iconBackgroundColor '#fff5f7' --iconBackgroundColorDark '#1a1020' --splashBackgroundColor '#fff5f7' --splashBackgroundColorDark '#1a1020'
