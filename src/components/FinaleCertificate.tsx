@@ -1,8 +1,9 @@
 'use client'
 
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '@/store/useStore'
+import { downloadCertificate } from '@/lib/certificateDownload'
 import { CERTIFICATE_PANDA_SOURCES, CANVAS_HEIGHT, CANVAS_WIDTH, isImageDrawable, sanitizeDownloadName } from '@/lib/certificateLayout'
 
 interface FinaleCertificateProps {
@@ -130,6 +131,7 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
   const flowerImagesRef = useRef<HTMLImageElement[]>([])
   const petImagesRef = useRef<HTMLImageElement[]>([])
   const candleBlown = useStore((s) => s.candleBlown)
+  const [downloadError, setDownloadError] = useState(false)
 
   useEffect(() => {
     const srcs = CERTIFICATE_PANDA_SOURCES
@@ -160,216 +162,210 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
   const handleDownload = useCallback(async () => {
     if (downloadInProgressRef.current) return
     downloadInProgressRef.current = true
-    const cvs = document.createElement('canvas')
-    cvs.width = CANVAS_WIDTH
-    cvs.height = CANVAS_HEIGHT
-    const ctx = cvs.getContext('2d')
-    if (!ctx) {
-      downloadInProgressRef.current = false
-      return
-    }
-    ctx.scale(2, 2)
-    await document.fonts.ready
-    const root = getComputedStyle(document.documentElement)
-    const bgDeep = root.getPropertyValue('--deep-space').trim()
-    const bgTwilight = root.getPropertyValue('--twilight').trim()
-    const textColor = root.getPropertyValue('--text-primary').trim()
-    const sakura = root.getPropertyValue('--sakura').trim()
-    const starlight = root.getPropertyValue('--starlight').trim()
-    const cyan = root.getPropertyValue('--cyan').trim()
-
-    const grad = ctx.createRadialGradient(400, 300, 0, 400, 300, 500)
-    grad.addColorStop(0, bgTwilight)
-    grad.addColorStop(1, bgDeep)
-    ctx.fillStyle = grad
-    ctx.fillRect(0, 0, 800, 600)
-
-    ctx.fillStyle = 'rgba(212, 163, 71, 0.15)'
-    ;[[60,80],[740,60],[120,520],[680,540],[40,300],[760,300],[400,45],[400,565],[200,80],[600,80],[150,490],[650,490],[320,65],[480,65],[70,160],[730,160],[70,440],[730,440],[200,560],[600,560]].forEach(([x,y]) => {
-      ctx.beginPath()
-      ctx.arc(x, y, 2, 0, Math.PI * 2)
-      ctx.fill()
-    })
-
-    ctx.save()
-    ctx.shadowColor = 'rgba(212, 163, 71, 0.3)'
-    ctx.shadowBlur = 100
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.06)'
-    ctx.lineWidth = 1
-    roundRect(ctx, 20, 20, 760, 560, 24)
-    ctx.restore()
-
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.2)'
-    ctx.lineWidth = 1
-    roundRect(ctx, 28, 28, 744, 544, 20)
-
-    ctx.save()
-    ctx.setLineDash([4, 6])
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.35)'
-    ctx.lineWidth = 1
-    roundRect(ctx, 30, 30, 740, 540, 19)
-    ctx.restore()
-
-    const goldGrad = ctx.createLinearGradient(32, 0, 768, 0)
-    goldGrad.addColorStop(0, '#b8860b')
-    goldGrad.addColorStop(0.3, '#d4a373')
-    goldGrad.addColorStop(0.5, '#f0d68a')
-    goldGrad.addColorStop(0.7, '#d4a373')
-    goldGrad.addColorStop(1, '#b8860b')
-    ctx.strokeStyle = goldGrad
-    ctx.lineWidth = 3
-    roundRect(ctx, 32, 32, 736, 536, 18)
-
-    drawFiligreeCorner(ctx, 65, 65, 1, 1, 0.8)
-    drawFiligreeCorner(ctx, 735, 65, -1, 1, 0.8)
-    drawFiligreeCorner(ctx, 65, 535, 1, -1, 0.8)
-    drawFiligreeCorner(ctx, 735, 535, -1, -1, 0.8)
-    drawStar(ctx, 400, 52, 6, 3, 0.35)
-    drawStar(ctx, 400, 548, 6, 3, 0.35)
-
-    ctx.save()
-    ctx.shadowColor = hexToRgba(sakura, 0.6)
-    ctx.shadowBlur = 50
-    ctx.font = '90px sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('\uD83D\uDC95', 400, 130)
-    ctx.shadowColor = 'transparent'
-    ctx.fillText('\uD83D\uDC95', 400, 130)
-    ctx.restore()
-
-    floralPetals.forEach((p) => {
-      drawPetal(ctx, p.x, p.y, p.s, p.r, p.c, 0.25)
-    })
-
-    ctx.save()
-    ctx.shadowColor = 'rgba(212, 163, 71, 0.4)'
-    ctx.shadowBlur = 20
-    ctx.fillStyle = '#d4a373'
-    ctx.font = '40px "Great Vibes", "Playfair Display", serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('Certificate of Best Girlfriend Ever', 400, 190)
-    ctx.restore()
-
-    drawStar(ctx, 235, 190, 5, 2.5, 0.25)
-    drawStar(ctx, 565, 190, 5, 2.5, 0.25)
-
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.25)'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.moveTo(270, 230)
-    ctx.lineTo(370, 230)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(430, 230)
-    ctx.lineTo(530, 230)
-    ctx.stroke()
-    drawDiamond(ctx, 400, 230, 5)
-
-    ctx.fillStyle = hexToRgba(textColor, 0.5)
-    ctx.font = '16px "Inter", sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('Officially awarded to', 400, 285)
-
-    ctx.save()
-    const nameGrad = ctx.createLinearGradient(200, 0, 600, 0)
-    nameGrad.addColorStop(0, sakura)
-    nameGrad.addColorStop(0.5, starlight)
-    nameGrad.addColorStop(1, cyan)
-    ctx.shadowColor = hexToRgba(starlight, 0.3)
-    ctx.shadowBlur = 14
-    ctx.fillStyle = nameGrad
-    ctx.font = '62px "Great Vibes", "Playfair Display", serif'
-    ctx.fillText(name.charAt(0).toUpperCase() + name.slice(1).toLowerCase(), 400, 370)
-    ctx.restore()
-
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.15)'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.moveTo(160, 370)
-    ctx.lineTo(250, 370)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(550, 370)
-    ctx.lineTo(640, 370)
-    ctx.stroke()
-    drawStar(ctx, 260, 370, 4, 2, 0.2)
-    drawStar(ctx, 540, 370, 4, 2, 0.2)
-
-    ctx.fillStyle = hexToRgba(textColor, 0.4)
-    ctx.font = '20px "Inter", sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('For being the sweetest, most caring, and most', 400, 425)
-    ctx.fillText('wonderful', 400, 450)
-
-    ctx.save()
-    ctx.shadowColor = 'rgba(212, 163, 71, 0.25)'
-    ctx.shadowBlur = 10
-    ctx.fillStyle = '#d4a373'
-    ctx.font = '42px "Great Vibes", "Playfair Display", serif'
-    ctx.fillText('My one and only \uD83D\uDC95', 400, 515)
-    ctx.restore()
-
-    ctx.strokeStyle = 'rgba(212, 163, 71, 0.2)'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.moveTo(275, 545)
-    ctx.lineTo(525, 545)
-    ctx.stroke()
-    drawDiamond(ctx, 400, 545, 5)
-
-    pandaPositions.forEach((p, i) => {
-      const img = pandaImagesRef.current[i]
-      if (!isImageDrawable(img) || !img.complete) return
-      ctx.save()
-      ctx.globalAlpha = 0.8
-      ctx.translate(p.x + p.w / 2, p.y + p.w / 2)
-      ctx.rotate(p.rot)
-      ctx.drawImage(img, -p.w / 2, -p.w / 2, p.w, p.w)
-      ctx.restore()
-    })
-
-    const flowerPositions = [
-      { x: 240, y: 360, w: 65, rot: -0.2 },
-      { x: 520, y: 360, w: 65, rot: 0.15 },
-    ]
-    flowerPositions.forEach((fp, i) => {
-      const img = flowerImagesRef.current[i]
-      if (!isImageDrawable(img) || !img.complete) return
-      ctx.save()
-      ctx.globalAlpha = 0.55
-      ctx.translate(fp.x + fp.w / 2, fp.y + fp.w / 2)
-      ctx.rotate(fp.rot)
-      ctx.drawImage(img, -fp.w / 2, -fp.w / 2, fp.w, fp.w)
-      ctx.restore()
-    })
-
-    const certPetPositions = [
-      { x: 310, y: 360, w: 55, rot: -0.1 },
-      { x: 475, y: 360, w: 55, rot: 0.1 },
-    ]
-    certPetPositions.forEach((pp, i) => {
-      const img = petImagesRef.current[i]
-      if (!isImageDrawable(img) || !img.complete) return
-      ctx.save()
-      ctx.globalAlpha = 0.7
-      ctx.translate(pp.x + pp.w / 2, pp.y + pp.w / 2)
-      ctx.rotate(pp.rot)
-      ctx.drawImage(img, -pp.w / 2, -pp.w / 2, pp.w, pp.w)
-      ctx.restore()
-    })
-
+    setDownloadError(false)
     try {
-      // Android WebView ignores <a download> for blob: URLs; a data: URL works in both browser and APK.
-      const a = document.createElement('a')
-      a.href = cvs.toDataURL('image/png')
-      a.download = `certificate-${sanitizeDownloadName(name)}.png`
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
+      const cvs = document.createElement('canvas')
+      cvs.width = CANVAS_WIDTH
+      cvs.height = CANVAS_HEIGHT
+      const ctx = cvs.getContext('2d')
+      if (!ctx) throw new Error('Certificate canvas is unavailable')
+      ctx.scale(2, 2)
+      await document.fonts.ready
+      const root = getComputedStyle(document.documentElement)
+      const bgDeep = root.getPropertyValue('--deep-space').trim()
+      const bgTwilight = root.getPropertyValue('--twilight').trim()
+      const textColor = root.getPropertyValue('--text-primary').trim()
+      const sakura = root.getPropertyValue('--sakura').trim()
+      const starlight = root.getPropertyValue('--starlight').trim()
+      const cyan = root.getPropertyValue('--cyan').trim()
+
+      const grad = ctx.createRadialGradient(400, 300, 0, 400, 300, 500)
+      grad.addColorStop(0, bgTwilight)
+      grad.addColorStop(1, bgDeep)
+      ctx.fillStyle = grad
+      ctx.fillRect(0, 0, 800, 600)
+
+      ctx.fillStyle = 'rgba(212, 163, 71, 0.15)'
+      ;[[60,80],[740,60],[120,520],[680,540],[40,300],[760,300],[400,45],[400,565],[200,80],[600,80],[150,490],[650,490],[320,65],[480,65],[70,160],[730,160],[70,440],[730,440],[200,560],[600,560]].forEach(([x,y]) => {
+        ctx.beginPath()
+        ctx.arc(x, y, 2, 0, Math.PI * 2)
+        ctx.fill()
+      })
+
+      ctx.save()
+      ctx.shadowColor = 'rgba(212, 163, 71, 0.3)'
+      ctx.shadowBlur = 100
+      ctx.strokeStyle = 'rgba(212, 163, 71, 0.06)'
+      ctx.lineWidth = 1
+      roundRect(ctx, 20, 20, 760, 560, 24)
+      ctx.restore()
+
+      ctx.strokeStyle = 'rgba(212, 163, 71, 0.2)'
+      ctx.lineWidth = 1
+      roundRect(ctx, 28, 28, 744, 544, 20)
+
+      ctx.save()
+      ctx.setLineDash([4, 6])
+      ctx.strokeStyle = 'rgba(212, 163, 71, 0.35)'
+      ctx.lineWidth = 1
+      roundRect(ctx, 30, 30, 740, 540, 19)
+      ctx.restore()
+
+      const goldGrad = ctx.createLinearGradient(32, 0, 768, 0)
+      goldGrad.addColorStop(0, '#b8860b')
+      goldGrad.addColorStop(0.3, '#d4a373')
+      goldGrad.addColorStop(0.5, '#f0d68a')
+      goldGrad.addColorStop(0.7, '#d4a373')
+      goldGrad.addColorStop(1, '#b8860b')
+      ctx.strokeStyle = goldGrad
+      ctx.lineWidth = 3
+      roundRect(ctx, 32, 32, 736, 536, 18)
+
+      drawFiligreeCorner(ctx, 65, 65, 1, 1, 0.8)
+      drawFiligreeCorner(ctx, 735, 65, -1, 1, 0.8)
+      drawFiligreeCorner(ctx, 65, 535, 1, -1, 0.8)
+      drawFiligreeCorner(ctx, 735, 535, -1, -1, 0.8)
+      drawStar(ctx, 400, 52, 6, 3, 0.35)
+      drawStar(ctx, 400, 548, 6, 3, 0.35)
+
+      ctx.save()
+      ctx.shadowColor = hexToRgba(sakura, 0.6)
+      ctx.shadowBlur = 50
+      ctx.font = '90px sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText('\uD83D\uDC95', 400, 130)
+      ctx.shadowColor = 'transparent'
+      ctx.fillText('\uD83D\uDC95', 400, 130)
+      ctx.restore()
+
+      floralPetals.forEach((p) => {
+        drawPetal(ctx, p.x, p.y, p.s, p.r, p.c, 0.25)
+      })
+
+      ctx.save()
+      ctx.shadowColor = 'rgba(212, 163, 71, 0.4)'
+      ctx.shadowBlur = 20
+      ctx.fillStyle = '#d4a373'
+      ctx.font = '40px "Great Vibes", "Playfair Display", serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText('Certificate of Best Girlfriend Ever', 400, 190)
+      ctx.restore()
+
+      drawStar(ctx, 235, 190, 5, 2.5, 0.25)
+      drawStar(ctx, 565, 190, 5, 2.5, 0.25)
+
+      ctx.strokeStyle = 'rgba(212, 163, 71, 0.25)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(270, 230)
+      ctx.lineTo(370, 230)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(430, 230)
+      ctx.lineTo(530, 230)
+      ctx.stroke()
+      drawDiamond(ctx, 400, 230, 5)
+
+      ctx.fillStyle = hexToRgba(textColor, 0.5)
+      ctx.font = '16px "Inter", sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText('Officially awarded to', 400, 285)
+
+      ctx.save()
+      const nameGrad = ctx.createLinearGradient(200, 0, 600, 0)
+      nameGrad.addColorStop(0, sakura)
+      nameGrad.addColorStop(0.5, starlight)
+      nameGrad.addColorStop(1, cyan)
+      ctx.shadowColor = hexToRgba(starlight, 0.3)
+      ctx.shadowBlur = 14
+      ctx.fillStyle = nameGrad
+      ctx.font = '62px "Great Vibes", "Playfair Display", serif'
+      ctx.fillText(name.charAt(0).toUpperCase() + name.slice(1).toLowerCase(), 400, 370)
+      ctx.restore()
+
+      ctx.strokeStyle = 'rgba(212, 163, 71, 0.15)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(160, 370)
+      ctx.lineTo(250, 370)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(550, 370)
+      ctx.lineTo(640, 370)
+      ctx.stroke()
+      drawStar(ctx, 260, 370, 4, 2, 0.2)
+      drawStar(ctx, 540, 370, 4, 2, 0.2)
+
+      ctx.fillStyle = hexToRgba(textColor, 0.4)
+      ctx.font = '20px "Inter", sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText('For being the sweetest, most caring, and most', 400, 425)
+      ctx.fillText('wonderful', 400, 450)
+
+      ctx.save()
+      ctx.shadowColor = 'rgba(212, 163, 71, 0.25)'
+      ctx.shadowBlur = 10
+      ctx.fillStyle = '#d4a373'
+      ctx.font = '42px "Great Vibes", "Playfair Display", serif'
+      ctx.fillText('My one and only \uD83D\uDC95', 400, 515)
+      ctx.restore()
+
+      ctx.strokeStyle = 'rgba(212, 163, 71, 0.2)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(275, 545)
+      ctx.lineTo(525, 545)
+      ctx.stroke()
+      drawDiamond(ctx, 400, 545, 5)
+
+      pandaPositions.forEach((p, i) => {
+        const img = pandaImagesRef.current[i]
+        if (!isImageDrawable(img) || !img.complete) return
+        ctx.save()
+        ctx.globalAlpha = 0.8
+        ctx.translate(p.x + p.w / 2, p.y + p.w / 2)
+        ctx.rotate(p.rot)
+        ctx.drawImage(img, -p.w / 2, -p.w / 2, p.w, p.w)
+        ctx.restore()
+      })
+
+      const flowerPositions = [
+        { x: 240, y: 360, w: 65, rot: -0.2 },
+        { x: 520, y: 360, w: 65, rot: 0.15 },
+      ]
+      flowerPositions.forEach((fp, i) => {
+        const img = flowerImagesRef.current[i]
+        if (!isImageDrawable(img) || !img.complete) return
+        ctx.save()
+        ctx.globalAlpha = 0.55
+        ctx.translate(fp.x + fp.w / 2, fp.y + fp.w / 2)
+        ctx.rotate(fp.rot)
+        ctx.drawImage(img, -fp.w / 2, -fp.w / 2, fp.w, fp.w)
+        ctx.restore()
+      })
+
+      const certPetPositions = [
+        { x: 310, y: 360, w: 55, rot: -0.1 },
+        { x: 475, y: 360, w: 55, rot: 0.1 },
+      ]
+      certPetPositions.forEach((pp, i) => {
+        const img = petImagesRef.current[i]
+        if (!isImageDrawable(img) || !img.complete) return
+        ctx.save()
+        ctx.globalAlpha = 0.7
+        ctx.translate(pp.x + pp.w / 2, pp.y + pp.w / 2)
+        ctx.rotate(pp.rot)
+        ctx.drawImage(img, -pp.w / 2, -pp.w / 2, pp.w, pp.w)
+        ctx.restore()
+      })
+
+      await downloadCertificate(cvs.toDataURL('image/png'), `certificate-${sanitizeDownloadName(name)}.png`)
+    } catch {
+      setDownloadError(true)
     } finally {
       downloadInProgressRef.current = false
     }
@@ -461,12 +457,19 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
         <div className="absolute bottom-14 right-12 w-4 h-4 rounded-full bg-pink-300/20 pointer-events-none -rotate-15 z-0" />
       </motion.div>
       {candleBlown && (
-        <button
-          onClick={handleDownload}
-          className="px-6 py-2 rounded-full border border-starlight/40 text-starlight text-sm tracking-wider hover:bg-starlight/10 hover:border-starlight transition-colors"
-        >
-          Download Certificate ↓
-        </button>
+        <>
+          <button
+            onClick={handleDownload}
+            className="px-6 py-2 rounded-full border border-starlight/40 text-starlight text-sm tracking-wider hover:bg-starlight/10 hover:border-starlight transition-colors"
+          >
+            Download Certificate ↓
+          </button>
+          {downloadError && (
+            <p className="text-rose-300 text-xs" role="status">
+              Could not save the certificate. Please try again.
+            </p>
+          )}
+        </>
       )}
     </>
   )

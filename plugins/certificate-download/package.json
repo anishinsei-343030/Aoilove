@@ -1,0 +1,11 @@
+{
+  "name": "@foraoi/certificate-download",
+  "version": "1.0.0",
+  "description": "Android certificate saving and microphone permission for For Aoi",
+  "type": "module",
+  "capacitor": {
+    "android": {
+      "src": "android"
+    }
+  }
+}

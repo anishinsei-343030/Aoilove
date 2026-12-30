@@ -1,0 +1,18 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace = "com.foraoi.certificatedownload"
+    compileSdk = rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    implementation "androidx.activity:activity:$rootProject.ext.androidxActivityVersion"
+    testImplementation "junit:junit:$rootProject.ext.junitVersion"
+}
