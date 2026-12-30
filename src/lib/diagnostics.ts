@@ -1,4 +1,4 @@
-import { getSupabase } from '@/lib/supabase'
+import { getOwnerSupabase } from '@/lib/supabase'
 
 let lastReport = 0
 
@@ -7,7 +7,7 @@ export async function reportDiagnostic(kind: string, note: string): Promise<void
   if (now - lastReport < 10000) return
   lastReport = now
   try {
-    const supabase = await getSupabase()
+    const supabase = await getOwnerSupabase()
     await supabase.from('diagnostics').insert({
       kind: kind.slice(0, 64),
       note: note.slice(0, 1000),

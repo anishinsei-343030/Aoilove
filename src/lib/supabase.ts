@@ -19,3 +19,21 @@ export function getSupabase(): Promise<SupabaseClient> {
   }
   return clientPromise
 }
+
+// Owner RPCs are granted to anon only (see supabase/full_owner_setup.sql).
+// A session-free client keeps them callable even when a Google account is signed in.
+let ownerClientPromise: Promise<SupabaseClient> | null = null
+
+export function getOwnerSupabase(): Promise<SupabaseClient> {
+  if (!ownerClientPromise) {
+    ownerClientPromise = import('@supabase/supabase-js').then(({ createClient }) =>
+      createClient(supabaseUrl, supabasePublishableKey, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      })
+    )
+    ownerClientPromise.catch(() => {
+      ownerClientPromise = null
+    })
+  }
+  return ownerClientPromise
+}

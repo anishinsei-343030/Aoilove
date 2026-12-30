@@ -231,8 +231,9 @@ export const useStore = create<Store>((set) => ({
       synced: false,
     }
 
-    // 1. Persist locally FIRST so the wish survives refresh/close.
+    // 1. Persist locally FIRST so the wish survives refresh/close and syncs after sign-in.
     set((s) => ({ wishes: mergeById([s.wishes, [local]]) }))
+    writeOutbox(mergeById([readOutbox(), [local]]))
 
     // 2. Cloud publish only for signed-in users (so shared wishes are identified).
     let signedIn = false
@@ -253,8 +254,7 @@ export const useStore = create<Store>((set) => ({
     }
     if (!signedIn) return 'local'
 
-    // 3. Queue and sync for signed-in users.
-    writeOutbox(mergeById([readOutbox(), [local]]))
+    // 3. Sync for signed-in users.
     const cloud = await insertCloudWish(trimmed, local.id)
     if (!cloud) return 'queued'
 

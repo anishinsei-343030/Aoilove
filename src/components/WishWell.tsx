@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { celebrate } from '@/lib/celebrate'
-import { getUser, installAuthDeepLink, signInWithGoogle, signOut, userLabel } from '@/lib/auth'
+import { getUser, installAuthDeepLink, signInWithGoogle, signOut, subscribeAuthChanges, userLabel } from '@/lib/auth'
 import { useStore } from '@/store/useStore'
 import { wishStatusCopy, type WishStatus } from '@/lib/wishStatus'
 import type { User } from '@supabase/supabase-js'
@@ -24,12 +24,17 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
   useEffect(() => {
     let mounted = true
     let removeDeepLink: (() => void) | undefined
-    void getUser().then((u) => { if (mounted) setUser(u) })
+    let unsubscribeAuth: (() => void) | undefined
+    void subscribeAuthChanges((u) => { if (mounted) setUser(u) }).then((unsub) => {
+      unsubscribeAuth = unsub
+    })
     void installAuthDeepLink().then((remove) => {
       removeDeepLink = remove
+      void getUser().then((u) => { if (mounted) setUser(u) })
     })
     return () => {
       mounted = false
+      unsubscribeAuth?.()
       removeDeepLink?.()
     }
   }, [])

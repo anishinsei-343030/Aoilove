@@ -156,7 +156,7 @@ export default function Manage() {
     setReplies(null)
     setRepliesStatus(result.status)
     if (result.status === 'wrong-pass') {
-      setError(ownerStatusNotice('wrong-pass'))
+      lockRoom(ownerStatusNotice('wrong-pass'))
     }
   }, [lockRoom])
 
@@ -259,6 +259,7 @@ export default function Manage() {
 
   const statusText = (status: OwnerStatus | 'loading') =>
     status === 'loading' ? 'Loading…' : ownerStatusNotice(status)
+  const activeWishes = wishes?.filter((wish) => !wish.archived_at) ?? null
 
   return (
     <main className="relative z-10 min-h-screen">
@@ -312,7 +313,7 @@ export default function Manage() {
         <div className="max-w-2xl mx-auto px-6 pb-16">
           <div className="flex items-center justify-between mb-4">
             <p className="text-text-primary/50 text-sm">
-              {wishes === null ? '…' : `${wishes.length} wish${wishes.length === 1 ? '' : 'es'} in the jar`}
+              {activeWishes === null ? '…' : `${activeWishes.length} wish${activeWishes.length === 1 ? '' : 'es'} in the jar`}
             </p>
             <div className="flex items-center gap-2 text-sm">
               <Link href="/" className="text-starlight hover:text-starlight/70 transition-colors">
@@ -374,11 +375,11 @@ export default function Manage() {
               {wishesError && (
                 <p className="text-sakura-dark text-sm mb-3">{wishesError}</p>
               )}
-              {wishes === null && !wishesError && (
+              {activeWishes === null && !wishesError && (
                 <p className="text-text-primary/40 text-sm mb-3">Loading…</p>
               )}
-              {wishes !== null &&
-                (wishes.length === 0 && !wishesError ? (
+              {activeWishes !== null &&
+                (activeWishes.length === 0 && !wishesError ? (
                   <div className="p-8 text-center rounded-2xl bg-gradient-to-b from-text-primary/[0.04] to-transparent border border-text-primary/[0.06]">
                     <p className="text-3xl mb-2">🫙</p>
                     <p className="text-text-primary/50 text-sm">
@@ -387,7 +388,7 @@ export default function Manage() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {wishes.map((wish) => (
+                    {activeWishes.map((wish) => (
                       <div
                         key={wish.id}
                         className="p-4 rounded-xl bg-gradient-to-br from-starlight/[0.08] to-rose-400/[0.06] border border-starlight/15"

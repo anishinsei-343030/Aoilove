@@ -50,17 +50,29 @@ export async function getUser(): Promise<User | null> {
   return session?.user ?? null
 }
 
+export async function subscribeAuthChanges(onChange: (user: User | null) => void): Promise<() => void> {
+  const supabase = await getSupabase()
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    onChange(session?.user ?? null)
+  })
+  return () => data.subscription.unsubscribe()
+}
+
 export async function signInWithGoogle(): Promise<string | null> {
   try {
     const supabase = await getSupabase()
     const redirectTo = isNativeApp()
       ? ANDROID_CALLBACK
       : typeof window !== 'undefined'
-        ? window.location.origin + window.location.pathname
+        ? window.location.origin + '/auth/callback/'
         : undefined
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo, skipBrowserRedirect: isNativeApp() },
+      options: {
+        redirectTo,
+        queryParams: { prompt: 'select_account' },
+        skipBrowserRedirect: isNativeApp(),
+      },
     })
     if (error) return error.message
     if (isNativeApp() && data?.url) {

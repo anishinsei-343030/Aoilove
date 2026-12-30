@@ -18,7 +18,8 @@ import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 import { ScrollIndicator } from '@/components/ScrollIndicator'
 import { wishesList } from '@/lib/messages'
 import { fetchWishRepliesPublic, subscribeWishReplies, subscribeWishes, type WishReply } from '@/lib/moderation'
-import { getUser } from '@/lib/auth'
+import { subscribeAuthChanges } from '@/lib/auth'
+import type { User } from '@supabase/supabase-js'
 
 export default function Wishes() {
   const setStage = useStore((s) => s.setStage)
@@ -28,44 +29,46 @@ export default function Wishes() {
   const hydrateWishes = useStore((s) => s.hydrateWishes)
   const router = useRouter()
   const titleTaps = useRef<number[]>([])
-  const [signedIn, setSignedIn] = useState(false)
   const [wishReplies, setWishReplies] = useState<WishReply[]>([])
 
   useEffect(() => { setStage(4) }, [setStage])
   useEffect(() => {
     let active = true
-    void getUser().then((user) => {
+    let unsubWishes = () => {}
+    let unsubReplies = () => {}
+    let unsubscribeAuth: (() => void) | undefined
+
+    const applyUser = (user: User | null) => {
+      unsubWishes()
+      unsubReplies()
+      unsubWishes = () => {}
+      unsubReplies = () => {}
       if (!active) return
-      setSignedIn(!!user)
+      void hydrateWishes()
       if (user) {
-        void hydrateWishes()
         void fetchWishRepliesPublic().then((rows) => { if (active) setWishReplies(rows) })
+        unsubWishes = subscribeWishes(() => void hydrateWishes())
+        unsubReplies = subscribeWishReplies(() => {
+          void fetchWishRepliesPublic().then((rows) => { if (active) setWishReplies(rows) })
+        })
       } else {
-        useStore.setState({ wishes: [] })
+        setWishReplies([])
       }
+    }
+
+    void subscribeAuthChanges(applyUser).then((unsub) => {
+      unsubscribeAuth = unsub
     })
 
     const onVisible = () => {
-      if (document.visibilityState === 'visible') void getUser().then((user) => {
-        if (user) void hydrateWishes()
-        else useStore.setState({ wishes: [] })
-      })
+      if (document.visibilityState === 'visible') void hydrateWishes()
     }
     document.addEventListener('visibilitychange', onVisible)
-
-    let unsubWishes = () => {}
-    let unsubReplies = () => {}
-    void getUser().then((user) => {
-      if (!user) return
-      unsubWishes = subscribeWishes(() => void hydrateWishes())
-      unsubReplies = subscribeWishReplies(() => {
-        void fetchWishRepliesPublic().then((rows) => { if (active) setWishReplies(rows) })
-      })
-    })
 
     return () => {
       active = false
       document.removeEventListener('visibilitychange', onVisible)
+      unsubscribeAuth?.()
       unsubWishes()
       unsubReplies()
     }
@@ -124,7 +127,7 @@ export default function Wishes() {
           </div>
         </div>
 
-        {signedIn && wishes.length > 0 && (
+        {wishes.length > 0 && (
           <div className="max-w-xl mx-auto px-6 pb-10">
             <h2 className="text-xl font-heading text-center text-text-primary/70 mb-6">
               Your Wishes ✨

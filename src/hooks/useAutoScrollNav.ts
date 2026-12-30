@@ -105,14 +105,12 @@ export function useAutoScrollNav() {
 
       if (atBottom && delta > 0 && currentStage < stages.length - 1) {
         if (isGated(currentStage, 'down')) return
-        e.preventDefault()
         const p = Math.min(1, delta / PULL_THRESHOLD)
         updateIndicator('down', p)
         return
       }
 
       if (atTop && delta < 0 && currentStage > 0) {
-        e.preventDefault()
         const p = Math.min(1, -delta / PULL_THRESHOLD)
         updateIndicator('up', p)
         return
@@ -134,27 +132,14 @@ export function useAutoScrollNav() {
       }
     }
 
-    const onWheel = (e: WheelEvent) => {
-      const scrollTop = window.scrollY
-      const docHeight = document.documentElement.scrollHeight
-      const winHeight = window.innerHeight
-      const atBottom = scrollTop + winHeight >= docHeight - 1
-      const atTop = scrollTop <= 0
-      if ((atBottom && e.deltaY > 0) || (atTop && e.deltaY < 0)) {
-        e.preventDefault()
-      }
-    }
-
     window.addEventListener('touchstart', onTouchStart, { passive: true })
-    window.addEventListener('touchmove', onTouchMove, { passive: false })
+    window.addEventListener('touchmove', onTouchMove, { passive: true })
     window.addEventListener('touchend', onTouchEnd, { passive: true })
-    window.addEventListener('wheel', onWheel, { passive: false })
 
     return () => {
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('touchend', onTouchEnd)
-      window.removeEventListener('wheel', onWheel)
     }
   }, [currentStage, navigate, isGated, resetIndicator, updateIndicator])
 
