@@ -36,7 +36,7 @@ jobs:
         run: |
           cp public/Icon/appicon2.png assets/logo.png
           node -e "
-          const sharp = require('@capacitor/assets/node_modules/sharp');
+          const sharp = require('sharp');
           Promise.all([[192, 'public/icons/icon-192.png'], [512, 'public/icons/icon-512.png']]
             .map(([size, dest]) => sharp('assets/logo.png').resize(size, size).png().toFile(dest)))
             .catch((e) => { console.error(e); process.exit(1); });
