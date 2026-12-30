@@ -4,6 +4,7 @@ import { reportDiagnostic } from '@/lib/diagnostics'
 import type { Wish } from '@/store/useStore'
 
 const WISHES_TABLE = 'wishes'
+const WISH_REPLIES_TABLE = 'wish_replies'
 const REPLIES_TABLE = 'letter_replies'
 const PASS_KEY = 'aoi_manage_pass'
 
@@ -104,6 +105,15 @@ export interface LetterReply {
   id: string
   text: string
   created_at: string
+  archived_at?: string | null
+}
+
+export interface WishReply {
+  id: string
+  wish_id: string
+  text: string
+  created_at: string
+  archived_at?: string | null
 }
 
 export async function sendLetterReply(text: string): Promise<'sent' | 'unavailable'> {
@@ -141,7 +151,7 @@ export async function fetchLetterRepliesOwner(pass: string): Promise<OwnerFetchR
 export async function deleteLetterReplyOwner(id: string, pass: string): Promise<DeleteResult> {
   try {
     const supabase = await getSupabase()
-    const { data, error } = await supabase.rpc('delete_letter_reply_owner', {
+    const { data, error } = await supabase.rpc('archive_letter_reply_owner', {
       p_id: id,
       p_pass: pass.trim(),
     })
@@ -150,6 +160,126 @@ export async function deleteLetterReplyOwner(id: string, pass: string): Promise<
   } catch {
     return 'failed'
   }
+}
+
+export async function fetchWishesOwner(pass: string): Promise<OwnerFetchResult<Wish>> {
+  try {
+    const supabase = await getSupabase()
+    const { data, error } = await supabase.rpc('get_wishes_owner', { p_pass: pass.trim() })
+    if (error) return { status: mapOwnerError(error.code) }
+    return { status: 'ok', items: (data ?? []) as Wish[] }
+  } catch {
+    return { status: 'unavailable' }
+  }
+}
+
+export async function archiveWishOwner(id: string, pass: string): Promise<DeleteResult> {
+  try {
+    const supabase = await getSupabase()
+    const { data, error } = await supabase.rpc('archive_wish_owner', { p_id: id, p_pass: pass.trim() })
+    if (error) return 'failed'
+    return data === true ? 'deleted' : 'wrong-pass'
+  } catch { return 'failed' }
+}
+
+export async function restoreWishOwner(id: string, pass: string): Promise<DeleteResult> {
+  try {
+    const supabase = await getSupabase()
+    const { data, error } = await supabase.rpc('restore_wish_owner', { p_id: id, p_pass: pass.trim() })
+    if (error) return 'failed'
+    return data === true ? 'deleted' : 'wrong-pass'
+  } catch { return 'failed' }
+}
+
+export async function purgeWishOwner(id: string, pass: string): Promise<DeleteResult> {
+  try {
+    const supabase = await getSupabase()
+    const { data, error } = await supabase.rpc('purge_wish_owner', { p_id: id, p_pass: pass.trim() })
+    if (error) return 'failed'
+    return data === true ? 'deleted' : 'wrong-pass'
+  } catch { return 'failed' }
+}
+
+export async function fetchWishRepliesPublic(): Promise<WishReply[]> {
+  try {
+    const supabase = await getSupabase()
+    const { data, error } = await supabase
+      .from(WISH_REPLIES_TABLE)
+      .select('id, wish_id, text, created_at')
+      .order('created_at', { ascending: true })
+    if (error) return []
+    return (data ?? []) as WishReply[]
+  } catch { return [] }
+}
+
+export function subscribeWishReplies(onChange: WishListener): () => void {
+  return subscribeRealtimeTable(WISH_REPLIES_TABLE, onChange)
+}
+
+export async function fetchWishRepliesOwner(pass: string): Promise<OwnerFetchResult<WishReply>> {
+  try {
+    const supabase = await getSupabase()
+    const { data, error } = await supabase.rpc('get_wish_replies_owner', { p_pass: pass.trim() })
+    if (error) return { status: mapOwnerError(error.code) }
+    return { status: 'ok', items: (data ?? []) as WishReply[] }
+  } catch { return { status: 'unavailable' } }
+}
+
+export async function sendWishReplyOwner(wishId: string, text: string, pass: string): Promise<string | null> {
+  try {
+    const supabase = await getSupabase()
+    const { data, error } = await supabase.rpc('send_wish_reply_owner', {
+      p_wish_id: wishId,
+      p_text: text.trim(),
+      p_pass: pass.trim(),
+    })
+    return error ? null : (typeof data === 'string' ? data : null)
+  } catch { return null }
+}
+
+export async function archiveWishReplyOwner(id: string, pass: string): Promise<DeleteResult> {
+  try {
+    const supabase = await getSupabase()
+    const { data, error } = await supabase.rpc('archive_wish_reply_owner', { p_id: id, p_pass: pass.trim() })
+    if (error) return 'failed'
+    return data === true ? 'deleted' : 'wrong-pass'
+  } catch { return 'failed' }
+}
+
+export async function restoreWishReplyOwner(id: string, pass: string): Promise<DeleteResult> {
+  try {
+    const supabase = await getSupabase()
+    const { data, error } = await supabase.rpc('restore_wish_reply_owner', { p_id: id, p_pass: pass.trim() })
+    if (error) return 'failed'
+    return data === true ? 'deleted' : 'wrong-pass'
+  } catch { return 'failed' }
+}
+
+export async function purgeWishReplyOwner(id: string, pass: string): Promise<DeleteResult> {
+  try {
+    const supabase = await getSupabase()
+    const { data, error } = await supabase.rpc('purge_wish_reply_owner', { p_id: id, p_pass: pass.trim() })
+    if (error) return 'failed'
+    return data === true ? 'deleted' : 'wrong-pass'
+  } catch { return 'failed' }
+}
+
+export async function restoreLetterReplyOwner(id: string, pass: string): Promise<DeleteResult> {
+  try {
+    const supabase = await getSupabase()
+    const { data, error } = await supabase.rpc('restore_letter_reply_owner', { p_id: id, p_pass: pass.trim() })
+    if (error) return 'failed'
+    return data === true ? 'deleted' : 'wrong-pass'
+  } catch { return 'failed' }
+}
+
+export async function purgeLetterReplyOwner(id: string, pass: string): Promise<DeleteResult> {
+  try {
+    const supabase = await getSupabase()
+    const { data, error } = await supabase.rpc('purge_letter_reply_owner', { p_id: id, p_pass: pass.trim() })
+    if (error) return 'failed'
+    return data === true ? 'deleted' : 'wrong-pass'
+  } catch { return 'failed' }
 }
 
 // ---------- Diagnostics viewer (owner-only RPC; run supabase/diagnostics.sql) ----------
@@ -222,5 +352,17 @@ export function subscribeWishes(onChange: WishListener): () => void {
   void ensureWishesChannel()
   return () => {
     wishesListeners.delete(onChange)
+  }
+}
+
+function subscribeRealtimeTable(table: string, onChange: WishListener): () => void {
+  let channel: RealtimeChannel | null = null
+  void getSupabase().then((sb) => {
+    channel = sb.channel(`live-${table}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table }, () => onChange())
+    channel.subscribe()
+  }).catch(() => {})
+  return () => {
+    if (channel) void getSupabase().then((sb) => sb.removeChannel(channel!)).catch(() => {})
   }
 }

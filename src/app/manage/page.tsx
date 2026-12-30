@@ -6,23 +6,33 @@ import Link from 'next/link'
 import {
   clearPass,
   deleteLetterReplyOwner,
-  deleteWish,
   fetchDiagnosticsOwner,
   fetchLetterRepliesOwner,
-  fetchWishes,
+  fetchWishRepliesOwner,
+  fetchWishesOwner,
   getStoredPass,
+  sendWishReplyOwner,
+  archiveWishOwner,
+  restoreWishOwner,
+  purgeWishOwner,
+  archiveWishReplyOwner,
+  restoreWishReplyOwner,
+  purgeWishReplyOwner,
+  restoreLetterReplyOwner,
+  purgeLetterReplyOwner,
   storePass,
   subscribeWishes,
   verifyOwnerPassphrase,
   type DeleteResult,
   type DiagnosticRow,
   type LetterReply,
+  type WishReply,
 } from '@/lib/moderation'
 import type { Wish } from '@/store/useStore'
 import { reportDiagnostic } from '@/lib/diagnostics'
 import { formatTimestamp, ownerStatusNotice, unlockFailureNotice, type OwnerStatus } from '@/lib/manageUi'
 
-type Tab = 'wishes' | 'replies' | 'diagnostics'
+type Tab = 'wishes' | 'replies' | 'archive' | 'diagnostics'
 
 export default function Manage() {
   // Start locked and empty on both server and client; verify any stored pass on mount.
@@ -35,6 +45,8 @@ export default function Manage() {
   const [refreshingTab, setRefreshingTab] = useState<Tab | null>(null)
 
   const [wishes, setWishes] = useState<Wish[] | null>(null)
+  const [wishReplies, setWishReplies] = useState<WishReply[]>([])
+  const [wishReplyText, setWishReplyText] = useState<Record<string, string>>({})
   const [wishesError, setWishesError] = useState<string | null>(null)
   const [replies, setReplies] = useState<LetterReply[] | null>(null)
   const [repliesStatus, setRepliesStatus] = useState<OwnerStatus | 'loading'>('loading')
@@ -94,18 +106,19 @@ export default function Manage() {
 
   const loadWishes = useCallback(
     async (isActive: () => boolean = () => true) => {
-      try {
-        const rows = await fetchWishes()
-        if (!isActive()) return
-        setWishes(rows)
+      const result = await fetchWishesOwner(passRef.current)
+      if (!isActive()) return
+      if (result.status === 'ok') {
+        setWishes(result.items)
         setWishesError(null)
-      } catch {
-        if (!isActive()) return
-        setWishesError('Could not load wishes right now — the jar may still have wishes in it.')
-        void reportDiagnostic('wishes-fetch-fail', 'manage')
+        return
       }
+      setWishes(null)
+      setWishesError(ownerStatusNotice(result.status))
+      if (result.status === 'wrong-pass') lockRoom(ownerStatusNotice('wrong-pass'))
+      void reportDiagnostic('wishes-fetch-fail', 'manage')
     },
-    []
+    [lockRoom]
   )
 
   useEffect(() => {
@@ -143,9 +156,14 @@ export default function Manage() {
     setReplies(null)
     setRepliesStatus(result.status)
     if (result.status === 'wrong-pass') {
-      lockRoom(ownerStatusNotice('wrong-pass'))
+      setError(ownerStatusNotice('wrong-pass'))
     }
   }, [lockRoom])
+
+  const loadWishReplies = useCallback(async () => {
+    const result = await fetchWishRepliesOwner(passRef.current)
+    if (result.status === 'ok') setWishReplies(result.items)
+  }, [])
 
   const loadDiagnostics = useCallback(async () => {
     setDiagnosticsStatus('loading')
@@ -165,10 +183,16 @@ export default function Manage() {
   useEffect(() => {
     if (!unlocked) return
     void Promise.resolve().then(() => {
+      if (tab === 'wishes') void loadWishReplies()
       if (tab === 'replies') void loadReplies()
       if (tab === 'diagnostics') void loadDiagnostics()
+      if (tab === 'archive') {
+        void loadWishes()
+        void loadWishReplies()
+        void loadReplies()
+      }
     })
-  }, [unlocked, tab, loadReplies, loadDiagnostics])
+  }, [unlocked, tab, loadReplies, loadDiagnostics, loadWishes, loadWishReplies])
 
   const handleUnlock = async () => {
     const trimmed = pass.trim()
@@ -192,40 +216,29 @@ export default function Manage() {
     setNotice(null)
   }
 
-  const handleDeleteWish = async (wish: Wish) => {
-    if (!window.confirm(`Delete this wish forever?\n\n"${wish.text}"`)) return
+  const handleArchiveWish = async (wish: Wish) => {
+    if (!window.confirm(`Archive this wish?\n\n"${wish.text}"\n\nYou can restore it later from Archive.`)) return
     setDeletingId(wish.id)
-    setError(null)
-    setNotice(null)
-    const result: DeleteResult = await deleteWish(wish.id, passRef.current)
+    setError(null); setNotice(null)
+    const result: DeleteResult = await archiveWishOwner(wish.id, passRef.current)
     setDeletingId(null)
     if (result === 'deleted') {
-      setWishes((rows) => (rows ?? []).filter((x) => x.id !== wish.id))
-      setNotice('Wish removed.')
-    } else if (result === 'wrong-pass') {
-      lockRoom('Passphrase not accepted — check capitals and spaces, then retry.')
-    } else {
-      setError('Connection lost — the wish is still in the jar. Try again.')
-      void reportDiagnostic('rpc-delete-fail', 'delete wish')
-    }
+      await loadWishes(); await loadWishReplies()
+      setNotice('Wish moved to Archive.')
+    } else if (result === 'wrong-pass') lockRoom('Passphrase not accepted — check capitals and spaces, then retry.')
+    else setError('Could not archive the wish. Try again.')
   }
 
-  const handleDeleteReply = async (reply: LetterReply) => {
-    if (!window.confirm(`Delete this reply forever?\n\n"${reply.text}"`)) return
+  const handleArchiveLetterReply = async (reply: LetterReply) => {
+    if (!window.confirm(`Archive this reply?\n\n"${reply.text}"\n\nYou can restore it later from Archive.`)) return
     setDeletingReplyId(reply.id)
-    setError(null)
-    setNotice(null)
+    setError(null); setNotice(null)
     const result: DeleteResult = await deleteLetterReplyOwner(reply.id, passRef.current)
     setDeletingReplyId(null)
     if (result === 'deleted') {
-      setReplies((rows) => (rows ?? []).filter((x) => x.id !== reply.id))
-      setNotice('Reply removed.')
-    } else if (result === 'wrong-pass') {
-      lockRoom('Passphrase not accepted — check capitals and spaces, then retry.')
-    } else {
-      setError('Connection lost — the reply is still there. Try again.')
-      void reportDiagnostic('rpc-delete-fail', 'delete letter reply')
-    }
+      await loadReplies(); setNotice('Reply moved to Archive.')
+    } else if (result === 'wrong-pass') lockRoom('Passphrase not accepted — check capitals and spaces, then retry.')
+    else setError('Could not archive the reply. Try again.')
   }
 
   const handleRefresh = () => {
@@ -234,9 +247,11 @@ export default function Manage() {
     setRefreshingTab(tab)
     const done = () => setRefreshingTab((current) => (current === tab ? null : current))
     if (tab === 'wishes') {
-      void loadWishes().finally(done)
+      void Promise.all([loadWishes(), loadWishReplies()]).finally(done)
     } else if (tab === 'replies') {
       void loadReplies().finally(done)
+    } else if (tab === 'archive') {
+      void Promise.all([loadWishes(), loadWishReplies(), loadReplies()]).finally(done)
     } else {
       void loadDiagnostics().finally(done)
     }
@@ -312,11 +327,12 @@ export default function Manage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 mb-4 border-b border-text-primary/10">
-            <div className="flex gap-1">
+          <div className="mb-2 border-b border-text-primary/10">
+            <div className="flex gap-1 overflow-x-auto">
               {([
                 ['wishes', 'Wishes'],
                 ['replies', 'Letter replies'],
+                ['archive', 'Archive'],
                 ['diagnostics', 'Diagnostics'],
               ] as const).map(([key, label]) => (
                 <button
@@ -338,11 +354,13 @@ export default function Manage() {
                 </button>
               ))}
             </div>
+          </div>
+          <div className="mb-4 flex justify-end">
             <button
               type="button"
               onClick={handleRefresh}
               disabled={refreshingTab === tab}
-              className="text-xs text-text-primary/50 hover:text-starlight transition-colors disabled:opacity-40 mb-1"
+              className="text-xs text-text-primary/50 hover:text-starlight transition-colors disabled:opacity-40"
             >
               {refreshingTab === tab ? 'Refreshing…' : 'Refresh'}
             </button>
@@ -386,12 +404,48 @@ export default function Manage() {
                           </div>
                           <button
                             type="button"
-                            onClick={() => void handleDeleteWish(wish)}
+                            onClick={() => void handleArchiveWish(wish)}
                             disabled={deletingId === wish.id}
                             className="shrink-0 px-3 py-1.5 rounded-lg text-xs border border-sakura-dark/50 text-sakura hover:bg-sakura/10 transition-all disabled:opacity-50"
                           >
-                            {deletingId === wish.id ? '…' : 'Delete'}
+                            {deletingId === wish.id ? '…' : 'Archive'}
                           </button>
+                        </div>
+                        <div className="mt-3 space-y-2">
+                          {wishReplies.filter((reply) => reply.wish_id === wish.id && !reply.archived_at).map((reply) => (
+                            <div key={reply.id} className="ml-8 rounded-lg border border-starlight/15 bg-starlight/[0.04] px-3 py-2">
+                              <p className="text-xs text-text-primary/75">↳ {reply.text}</p>
+                              <div className="mt-1 flex justify-end">
+                                <button type="button" onClick={async () => {
+                                  const result = await archiveWishReplyOwner(reply.id, passRef.current)
+                                  if (result === 'deleted') { await loadWishReplies(); setNotice('Reply moved to Archive.') }
+                                  else if (result === 'wrong-pass') lockRoom('Passphrase not accepted.')
+                                  else setError('Could not archive the reply.')
+                                }} className="text-[11px] text-sakura/70 hover:text-sakura">Archive reply</button>
+                              </div>
+                            </div>
+                          ))}
+                          <div className="ml-8 flex gap-2">
+                            <input
+                              value={wishReplyText[wish.id] ?? ''}
+                              onChange={(e) => setWishReplyText((current) => ({ ...current, [wish.id]: e.target.value.slice(0, 1000) }))}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') e.currentTarget.blur()
+                              }}
+                              placeholder="Reply to this wish…"
+                              className="min-w-0 flex-1 rounded-lg border border-glass-border bg-glass px-3 py-2 text-xs text-text-primary outline-none focus:border-starlight"
+                            />
+                            <button type="button" onClick={async () => {
+                              const text = (wishReplyText[wish.id] ?? '').trim()
+                              if (!text) return
+                              const id = await sendWishReplyOwner(wish.id, text, passRef.current)
+                              if (id) {
+                                setWishReplyText((current) => ({ ...current, [wish.id]: '' }))
+                                await loadWishReplies()
+                                setNotice('Reply added.')
+                              } else setError('Could not add the reply.')
+                            }} className="rounded-lg border border-starlight/30 px-3 py-2 text-xs text-starlight">Reply</button>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -428,11 +482,11 @@ export default function Manage() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => void handleDeleteReply(reply)}
+                          onClick={() => void handleArchiveLetterReply(reply)}
                           disabled={deletingReplyId === reply.id}
                           className="shrink-0 px-3 py-1.5 rounded-lg text-xs border border-sakura-dark/50 text-sakura hover:bg-sakura/10 transition-all disabled:opacity-50"
                         >
-                          {deletingReplyId === reply.id ? '…' : 'Delete'}
+                          {deletingReplyId === reply.id ? '…' : 'Archive'}
                         </button>
                       </div>
                     </div>
@@ -440,6 +494,83 @@ export default function Manage() {
                 </div>
               )}
             </>
+          )}
+
+          {tab === 'archive' && (
+            <div className="space-y-6">
+              <section>
+                <h2 className="mb-3 text-sm font-heading text-text-primary/70">Archived wishes</h2>
+                {(wishes ?? []).filter((wish) => wish.archived_at).length === 0 ? (
+                  <p className="text-sm text-text-primary/40">No archived wishes.</p>
+                ) : (wishes ?? []).filter((wish) => wish.archived_at).map((wish) => (
+                  <div key={wish.id} className="mb-2 rounded-xl border border-glass-border bg-glass p-4">
+                    <p className="text-sm text-text-primary/80">{wish.text}</p>
+                    <p className="mt-1 text-xs text-text-primary/25">{formatTimestamp(wish.created_at)}{wish.user_name ? ` · ${wish.user_name}` : ''}</p>
+                    <div className="mt-3 flex justify-end gap-2">
+                      <button type="button" onClick={async () => {
+                        const result = await restoreWishOwner(wish.id, passRef.current)
+                        if (result === 'deleted') { await loadWishes(); await loadWishReplies(); setNotice('Wish restored.') }
+                        else setError('Could not restore the wish.')
+                      }} className="rounded-lg border border-starlight/30 px-3 py-1.5 text-xs text-starlight">Restore</button>
+                      <button type="button" onClick={async () => {
+                        if (!window.confirm(`Permanently delete this wish?\n\n"${wish.text}"`)) return
+                        const result = await purgeWishOwner(wish.id, passRef.current)
+                        if (result === 'deleted') { await loadWishes(); await loadWishReplies(); setNotice('Wish permanently deleted.') }
+                        else setError('Could not permanently delete the wish.')
+                      }} className="rounded-lg border border-sakura-dark/50 px-3 py-1.5 text-xs text-sakura">Delete forever</button>
+                    </div>
+                  </div>
+                ))}
+              </section>
+
+              <section>
+                <h2 className="mb-3 text-sm font-heading text-text-primary/70">Archived wish replies</h2>
+                {wishReplies.filter((reply) => reply.archived_at).length === 0 ? (
+                  <p className="text-sm text-text-primary/40">No archived wish replies.</p>
+                ) : wishReplies.filter((reply) => reply.archived_at).map((reply) => (
+                  <div key={reply.id} className="mb-2 rounded-xl border border-glass-border bg-glass p-4">
+                    <p className="text-sm text-text-primary/80">{reply.text}</p>
+                    <div className="mt-3 flex justify-end gap-2">
+                      <button type="button" onClick={async () => {
+                        const result = await restoreWishReplyOwner(reply.id, passRef.current)
+                        if (result === 'deleted') { await loadWishReplies(); setNotice('Reply restored.') }
+                        else setError('Could not restore the reply. Its wish may still be archived.')
+                      }} className="rounded-lg border border-starlight/30 px-3 py-1.5 text-xs text-starlight">Restore</button>
+                      <button type="button" onClick={async () => {
+                        if (!window.confirm(`Permanently delete this reply?\n\n"${reply.text}"`)) return
+                        const result = await purgeWishReplyOwner(reply.id, passRef.current)
+                        if (result === 'deleted') { await loadWishReplies(); setNotice('Reply permanently deleted.') }
+                        else setError('Could not permanently delete the reply.')
+                      }} className="rounded-lg border border-sakura-dark/50 px-3 py-1.5 text-xs text-sakura">Delete forever</button>
+                    </div>
+                  </div>
+                ))}
+              </section>
+
+              <section>
+                <h2 className="mb-3 text-sm font-heading text-text-primary/70">Archived letter replies</h2>
+                {(replies ?? []).filter((reply) => reply.archived_at).length === 0 ? (
+                  <p className="text-sm text-text-primary/40">No archived letter replies.</p>
+                ) : (replies ?? []).filter((reply) => reply.archived_at).map((reply) => (
+                  <div key={reply.id} className="mb-2 rounded-xl border border-glass-border bg-glass p-4">
+                    <p className="text-sm text-text-primary/80">{reply.text}</p>
+                    <div className="mt-3 flex justify-end gap-2">
+                      <button type="button" onClick={async () => {
+                        const result = await restoreLetterReplyOwner(reply.id, passRef.current)
+                        if (result === 'deleted') { await loadReplies(); setNotice('Reply restored.') }
+                        else setError('Could not restore the reply.')
+                      }} className="rounded-lg border border-starlight/30 px-3 py-1.5 text-xs text-starlight">Restore</button>
+                      <button type="button" onClick={async () => {
+                        if (!window.confirm(`Permanently delete this reply?\n\n"${reply.text}"`)) return
+                        const result = await purgeLetterReplyOwner(reply.id, passRef.current)
+                        if (result === 'deleted') { await loadReplies(); setNotice('Reply permanently deleted.') }
+                        else setError('Could not permanently delete the reply.')
+                      }} className="rounded-lg border border-sakura-dark/50 px-3 py-1.5 text-xs text-sakura">Delete forever</button>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            </div>
           )}
 
           {tab === 'diagnostics' && (

@@ -87,7 +87,7 @@ export function WishWell({ onWishSent }: { onWishSent?: () => void }) {
               </>
             ) : (
               <>
-                <p className="text-text-primary/40 text-xs">Sign in with Google to share your wish on every device. Without sign-in, it stays on this device.</p>
+                <p className="text-text-primary/40 text-xs">Sign in with Google to see shared wishes and sync yours everywhere. Without sign-in, wishes stay only on this device.</p>
                 <button type="button" onClick={handleGoogle} disabled={authBusy} className="px-4 py-2 rounded-lg border border-glass-border text-text-primary/70 text-xs hover:border-starlight/40 hover:text-starlight transition-colors">
                   {authBusy ? 'Opening Google…' : 'Sign in with Google'}
                 </button>

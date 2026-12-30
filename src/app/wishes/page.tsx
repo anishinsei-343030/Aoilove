@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { StageNavigation } from '@/components/StageNavigation'
@@ -17,7 +17,8 @@ import { useStore } from '@/store/useStore'
 import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 import { ScrollIndicator } from '@/components/ScrollIndicator'
 import { wishesList } from '@/lib/messages'
-import { subscribeWishes } from '@/lib/moderation'
+import { fetchWishRepliesPublic, subscribeWishReplies, subscribeWishes, type WishReply } from '@/lib/moderation'
+import { getUser } from '@/lib/auth'
 
 export default function Wishes() {
   const setStage = useStore((s) => s.setStage)
@@ -27,18 +28,46 @@ export default function Wishes() {
   const hydrateWishes = useStore((s) => s.hydrateWishes)
   const router = useRouter()
   const titleTaps = useRef<number[]>([])
+  const [signedIn, setSignedIn] = useState(false)
+  const [wishReplies, setWishReplies] = useState<WishReply[]>([])
 
   useEffect(() => { setStage(4) }, [setStage])
   useEffect(() => {
-    hydrateWishes()
+    let active = true
+    void getUser().then((user) => {
+      if (!active) return
+      setSignedIn(!!user)
+      if (user) {
+        void hydrateWishes()
+        void fetchWishRepliesPublic().then((rows) => { if (active) setWishReplies(rows) })
+      } else {
+        useStore.setState({ wishes: [] })
+      }
+    })
+
     const onVisible = () => {
-      if (document.visibilityState === 'visible') void hydrateWishes()
+      if (document.visibilityState === 'visible') void getUser().then((user) => {
+        if (user) void hydrateWishes()
+        else useStore.setState({ wishes: [] })
+      })
     }
     document.addEventListener('visibilitychange', onVisible)
-    const unsub = subscribeWishes(() => void hydrateWishes())
+
+    let unsubWishes = () => {}
+    let unsubReplies = () => {}
+    void getUser().then((user) => {
+      if (!user) return
+      unsubWishes = subscribeWishes(() => void hydrateWishes())
+      unsubReplies = subscribeWishReplies(() => {
+        void fetchWishRepliesPublic().then((rows) => { if (active) setWishReplies(rows) })
+      })
+    })
+
     return () => {
+      active = false
       document.removeEventListener('visibilitychange', onVisible)
-      unsub()
+      unsubWishes()
+      unsubReplies()
     }
   }, [hydrateWishes])
 
@@ -95,7 +124,7 @@ export default function Wishes() {
           </div>
         </div>
 
-        {wishes.length > 0 && (
+        {signedIn && wishes.length > 0 && (
           <div className="max-w-xl mx-auto px-6 pb-10">
             <h2 className="text-xl font-heading text-center text-text-primary/70 mb-6">
               Your Wishes ✨
@@ -113,6 +142,15 @@ export default function Wishes() {
                     <span className="text-xl mt-0.5">💭</span>
                     <p className="text-text-primary/80 text-sm leading-relaxed">{wish.text}</p>
                   </div>
+                  {wishReplies.filter((reply) => reply.wish_id === wish.id && !reply.archived_at).length > 0 && (
+                    <div className="mt-3 space-y-2">
+                      {wishReplies.filter((reply) => reply.wish_id === wish.id && !reply.archived_at).map((reply) => (
+                        <p key={reply.id} className="ml-8 rounded-lg border border-starlight/15 bg-starlight/[0.04] px-3 py-2 text-xs text-text-primary/70">
+                          ↳ {reply.text}
+                        </p>
+                      ))}
+                    </div>
+                  )}
                 </motion.div>
               ))}
             </div>
