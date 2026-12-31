@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '@/store/useStore'
 import { downloadCertificate } from '@/lib/certificateDownload'
-import { CERTIFICATE_PANDA_SOURCES, CANVAS_HEIGHT, CANVAS_WIDTH, isImageDrawable, sanitizeDownloadName } from '@/lib/certificateLayout'
+import { CERTIFICATE_PANDA_SOURCES, CANVAS_HEIGHT, CANVAS_WIDTH, hasVisibleCertificatePixels, isImageDrawable, sanitizeDownloadName } from '@/lib/certificateLayout'
 
 interface FinaleCertificateProps {
   name: string
@@ -164,6 +164,14 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
     downloadInProgressRef.current = true
     setDownloadError(false)
     try {
+      const allImages = [...pandaImagesRef.current, ...flowerImagesRef.current, ...petImagesRef.current]
+      await Promise.all(allImages.map((img) => {
+        if (img.complete) return Promise.resolve()
+        return new Promise<void>((resolve) => {
+          img.addEventListener('load', () => resolve(), { once: true })
+          img.addEventListener('error', () => resolve(), { once: true })
+        })
+      }))
       const cvs = document.createElement('canvas')
       cvs.width = CANVAS_WIDTH
       cvs.height = CANVAS_HEIGHT
@@ -363,7 +371,16 @@ export function FinaleCertificate({ name }: FinaleCertificateProps) {
         ctx.restore()
       })
 
-      await downloadCertificate(cvs.toDataURL('image/png'), `certificate-${sanitizeDownloadName(name)}.png`)
+      const pixels = new Uint8ClampedArray(12)
+      ;[[8, 8], [CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2], [CANVAS_WIDTH - 9, CANVAS_HEIGHT - 9]].forEach(([x, y], index) => {
+        pixels.set(ctx.getImageData(x, y, 1, 1).data, index * 4)
+      })
+      if (!hasVisibleCertificatePixels(pixels)) throw new Error('Certificate canvas rendered blank')
+      const imageData = cvs.toDataURL('image/png')
+      if (!imageData.startsWith('data:image/png;base64,') || imageData.length < 1000) {
+        throw new Error('Certificate PNG could not be generated')
+      }
+      await downloadCertificate(imageData, `certificate-${sanitizeDownloadName(name)}.png`)
     } catch {
       setDownloadError(true)
     } finally {

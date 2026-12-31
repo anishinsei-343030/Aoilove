@@ -7,6 +7,7 @@
     "build": "node node_modules/next/dist/bin/next build --webpack",
     "build:phone": "npm run build",
     "typecheck:phone": "node node_modules/typescript/bin/tsc --noEmit",
+    "test:regressions": "node node_modules/typescript/bin/tsc --target ES2020 --module commonjs --lib ES2020,DOM --types node --esModuleInterop --outDir \"$TMPDIR/foraoi-tests\" src/lib/micSession.ts src/lib/certificateLayout.ts tests/micSession.test.ts tests/certificateLayout.test.ts && node --test \"$TMPDIR/foraoi-tests/tests/micSession.test.js\" \"$TMPDIR/foraoi-tests/tests/certificateLayout.test.js\"",
     "lint:phone": "node node_modules/eslint/bin/eslint.js src",
     "start": "next start",
     "lint": "eslint src"

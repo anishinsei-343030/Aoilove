@@ -22,6 +22,13 @@ export function isImageDrawable(image: { naturalWidth?: number; naturalHeight?: 
   return !!image && (image.naturalWidth ?? 0) > 0 && (image.naturalHeight ?? 0) > 0
 }
 
+export function hasVisibleCertificatePixels(pixels: Uint8ClampedArray): boolean {
+  for (let i = 0; i + 3 < pixels.length; i += 4) {
+    if (pixels[i + 3] > 0 && pixels[i] + pixels[i + 1] + pixels[i + 2] > 24) return true
+  }
+  return false
+}
+
 export function getSafeCertificatePositions() {
   return {
     pandas: [

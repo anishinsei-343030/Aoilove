@@ -18,6 +18,7 @@ export interface MicSourceLike {
 export interface MicAudioContextLike {
   createAnalyser(): MicAnalyserLike
   createMediaStreamSource(stream: MicStreamLike): MicSourceLike
+  resume?(): Promise<void> | void
   close?(): Promise<void> | void
 }
 
@@ -116,7 +117,7 @@ export function createMicSession(env: MicEnv = {}): MicSession {
 
       void Promise.resolve()
         .then(() => mediaDevices.getUserMedia({ audio: true }))
-        .then((granted) => {
+        .then(async (granted) => {
           // Stopped, replaced, or disposed while permission prompt was open:
           // release the late stream and never start audio processing.
           if (disposed || id !== sessionId) {
@@ -144,6 +145,12 @@ export function createMicSession(env: MicEnv = {}): MicSession {
           let newSource: MicSourceLike
           try {
             newCtx = new AC()
+            ctx = newCtx
+            await newCtx.resume?.()
+            if (disposed || id !== sessionId) {
+              void Promise.resolve(newCtx.close?.()).catch(() => {})
+              return
+            }
             analyser = newCtx.createAnalyser()
             newSource = newCtx.createMediaStreamSource(granted)
             newSource.connect(analyser)
