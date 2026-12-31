@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useStore } from '@/store/useStore'
-import { stages, normalizePath } from '@/lib/navigation'
-import { isStageGated } from '@/lib/stageGating'
+import { getNextSwipeStage, stages, normalizePath } from '@/lib/navigation'
 
 const PULL_THRESHOLD = 200
 const ARM_MIN = 24
@@ -14,8 +13,6 @@ export function useAutoScrollNav() {
   const pathname = usePathname()
   const currentStage = useStore((s) => s.currentStage)
   const setStage = useStore((s) => s.setStage)
-  const letterRevealed = useStore((s) => s.letterRevealed)
-  const completedStages = useStore((s) => s.completedStages)
   const cooldownRef = useRef(false)
   const cooldownTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [dir, setDir] = useState<'up' | 'down' | null>(null)
@@ -51,12 +48,6 @@ export function useAutoScrollNav() {
       cooldownRef.current = false
     }, 2000)
   }, [router, setStage])
-
-  const isGated = useCallback(
-    (stageIndex: number, direction: 'up' | 'down'): boolean =>
-      isStageGated(stageIndex, direction, letterRevealed, completedStages.includes(4)),
-    [letterRevealed, completedStages]
-  )
 
   const resetIndicator = useCallback(() => {
     setProgress(0)
@@ -103,8 +94,7 @@ export function useAutoScrollNav() {
         return
       }
 
-      if (atBottom && delta > 0 && currentStage < stages.length - 1) {
-        if (isGated(currentStage, 'down')) return
+      if (atBottom && delta > 0 && getNextSwipeStage(currentStage, stages.length) !== null) {
         const p = Math.min(1, delta / PULL_THRESHOLD)
         updateIndicator('down', p)
         return
@@ -141,7 +131,7 @@ export function useAutoScrollNav() {
       window.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('touchend', onTouchEnd)
     }
-  }, [currentStage, navigate, isGated, resetIndicator, updateIndicator])
+  }, [currentStage, navigate, resetIndicator, updateIndicator])
 
   return { dir, progress }
 }

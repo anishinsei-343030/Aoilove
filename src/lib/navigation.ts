@@ -13,6 +13,11 @@ export const stages: StageInfo[] = [
   { label: 'Finale', href: '/finale', icon: '/logos/Finale.png' },
 ]
 
+export function getNextSwipeStage(stageIndex: number, stageCount: number): number | null {
+  const nextStage = stageIndex + 1
+  return stageIndex >= 0 && nextStage < stageCount ? nextStage : null
+}
+
 /** Normalize trailing slashes so '/timeline' and '/timeline/' match (next.config uses trailingSlash: true). */
 export function normalizePath(path: string | null | undefined): string {
   if (!path) return ''
