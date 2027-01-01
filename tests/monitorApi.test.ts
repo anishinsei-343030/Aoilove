@@ -1,11 +1,16 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 import {
+  DEFAULT_MONITOR_INTERVAL,
   mapsLinkFor,
   normalizeDeviceLabel,
   normalizeIntervalMinutes,
   validateLocationFix,
 } from '../src/lib/monitorApi'
+
+test('default monitor interval is 15 minutes', () => {
+  assert.equal(DEFAULT_MONITOR_INTERVAL, 15)
+})
 
 test('normalizeIntervalMinutes accepts only 15, 30 and 60', () => {
   assert.equal(normalizeIntervalMinutes(15), 15)

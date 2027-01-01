@@ -33,7 +33,7 @@ public class LocationAlarmReceiver extends BroadcastReceiver {
     private static final String KEY_ACTIVE = "monitor_active";
     private static final String KEY_INTERVAL = "monitor_interval";
     private static final String KEY_LAST_CMD = "monitor_last_cmd";
-    private static final int DEFAULT_INTERVAL_MINUTES = 60;
+    private static final int DEFAULT_INTERVAL_MINUTES = 15;
     private static final int REQUEST_CODE = 1001;
 
     // Same public project config as src/lib/config.ts (native alarm has no JS bundle).

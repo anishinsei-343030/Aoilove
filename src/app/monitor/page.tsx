@@ -39,6 +39,7 @@ export default function Monitor() {
   const [selectedLabel, setSelectedLabel] = useState('')
   const [interval, setInterval] = useState<MonitorInterval>(DEFAULT_MONITOR_INTERVAL)
   const [busy, setBusy] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
@@ -139,6 +140,13 @@ export default function Monitor() {
     setError(monitorUnlockNotice(result))
   }
 
+  const handleRefresh = () => {
+    setError(null)
+    setNotice(null)
+    setRefreshing(true)
+    void loadLocations().finally(() => setRefreshing(false))
+  }
+
   const applyCommand = async (action: 'start' | 'stop') => {
     if (!selectedLabel) return
     setBusy(true)
@@ -208,10 +216,11 @@ export default function Monitor() {
                 <h2 className="text-sm font-heading text-text-primary/70">Phones</h2>
                 <button
                   type="button"
-                  onClick={() => void loadLocations()}
-                  className="text-xs text-starlight/70 hover:text-starlight"
+                  onClick={handleRefresh}
+                  disabled={refreshing}
+                  className="text-xs text-starlight/70 hover:text-starlight disabled:opacity-40"
                 >
-                  Refresh
+                  {refreshing ? 'Refreshing…' : 'Refresh'}
                 </button>
               </div>
               {locationsStatus === 'loading' && (
@@ -221,7 +230,7 @@ export default function Monitor() {
                 <p className="text-sm text-sakura-dark">{ownerStatusNotice(locationsStatus)}</p>
               )}
               {locationsStatus === 'ok' && labels.length === 0 && (
-                <p className="text-sm text-text-primary/40">No locations yet. On the tracked phone, set Location to “Allow all the time” in Settings; the hourly alarm starts on its own.</p>
+                <p className="text-sm text-text-primary/40">No locations yet. On the tracked phone, set Location to “Allow all the time” in Settings; the 15-minute background alarm starts on its own.</p>
               )}
               {labels.length > 0 && (
                 <div className="flex flex-wrap gap-2">
