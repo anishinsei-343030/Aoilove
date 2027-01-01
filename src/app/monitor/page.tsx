@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
   DEFAULT_MONITOR_INTERVAL,
@@ -16,8 +17,16 @@ import {
   fetchMonitorLocationsOwner,
   sendMonitorCommand,
   verifyMonitorPassphrase,
+  type MonitorVerifyResult,
 } from '@/lib/monitorClient'
 import { formatTimestamp, ownerStatusNotice, unlockFailureNotice, type OwnerStatus } from '@/lib/manageUi'
+
+function monitorUnlockNotice(result: MonitorVerifyResult): string | null {
+  if (result === 'needs-sql') {
+    return 'Monitor SQL is not installed yet — run supabase/monitor_locations.sql in the Supabase SQL Editor.'
+  }
+  return unlockFailureNotice(result)
+}
 
 export default function Monitor() {
   const [pass, setPass] = useState('')
@@ -84,7 +93,7 @@ export default function Monitor() {
           passRef.current = ''
           setPass('')
         }
-        setError(unlockFailureNotice(result))
+        setError(monitorUnlockNotice(result))
       })
     })
     return () => {
@@ -127,7 +136,7 @@ export default function Monitor() {
       setUnlocked(true)
       return
     }
-    setError(unlockFailureNotice(result))
+    setError(monitorUnlockNotice(result))
   }
 
   const applyCommand = async (action: 'start' | 'stop') => {
@@ -154,6 +163,11 @@ export default function Monitor() {
   return (
     <main className="min-h-screen px-6 pt-24 pb-24">
       <div className="max-w-2xl mx-auto">
+        <div className="mb-4 text-right">
+          <Link href="/letter" className="text-sm text-starlight hover:text-starlight/70 transition-colors">
+            Back to the letter
+          </Link>
+        </div>
         <div className="text-center mb-10">
           <h1 className="text-3xl sm:text-4xl bg-gradient-to-r from-starlight to-cyan bg-clip-text text-transparent py-2">
             Location monitor

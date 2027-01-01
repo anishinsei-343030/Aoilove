@@ -1,14 +1,19 @@
-import { mapOwnerError, type OwnerFetchResult, type VerifyResult } from '@/lib/moderation'
+import { mapOwnerError, type OwnerFetchResult } from '@/lib/moderation'
 import { getOwnerSupabase } from '@/lib/supabase'
 import type { MonitorInterval, MonitorLocation } from '@/lib/monitorApi'
 
-export async function verifyMonitorPassphrase(pass: string): Promise<VerifyResult> {
+export type MonitorVerifyResult = 'valid' | 'invalid' | 'needs-sql' | 'unavailable'
+
+export async function verifyMonitorPassphrase(pass: string): Promise<MonitorVerifyResult> {
   try {
     const supabase = await getOwnerSupabase()
     const { data, error } = await supabase.rpc('verify_monitor_passphrase', {
       p_pass: pass.trim(),
     })
-    if (error) return 'unavailable'
+    if (error) {
+      const reason = mapOwnerError(error.code, error.message)
+      return reason === 'wrong-pass' ? 'invalid' : reason
+    }
     if (data === true) return 'valid'
     if (data === false) return 'invalid'
     return 'unavailable'
