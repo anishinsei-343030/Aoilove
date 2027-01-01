@@ -17,6 +17,7 @@ import { useStore } from '@/store/useStore'
 import { useAutoScrollNav } from '@/hooks/useAutoScrollNav'
 import { ScrollIndicator } from '@/components/ScrollIndicator'
 import { wishesList } from '@/lib/messages'
+import { formatTimestamp } from '@/lib/manageUi'
 import { fetchWishRepliesPublic, subscribeWishReplies, subscribeWishes, type WishReply } from '@/lib/moderation'
 import { subscribeAuthChanges } from '@/lib/auth'
 import type { User } from '@supabase/supabase-js'
@@ -145,6 +146,9 @@ export default function Wishes() {
                     <span className="text-xl mt-0.5">💭</span>
                     <p className="text-text-primary/80 text-sm leading-relaxed">{wish.text}</p>
                   </div>
+                  <p className="mt-2 ml-8 text-[11px] text-text-primary/35">
+                    {(wish.user_name && wish.user_name.trim()) || 'Someone'} · {formatTimestamp(wish.created_at)}
+                  </p>
                   {wishReplies.filter((reply) => reply.wish_id === wish.id && !reply.archived_at).length > 0 && (
                     <div className="mt-3 space-y-2">
                       {wishReplies.filter((reply) => reply.wish_id === wish.id && !reply.archived_at).map((reply) => (

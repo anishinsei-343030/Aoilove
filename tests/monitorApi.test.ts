@@ -8,11 +8,12 @@ import {
   validateLocationFix,
 } from '../src/lib/monitorApi'
 
-test('default monitor interval is 15 minutes', () => {
-  assert.equal(DEFAULT_MONITOR_INTERVAL, 15)
+test('default monitor interval is 5 minutes', () => {
+  assert.equal(DEFAULT_MONITOR_INTERVAL, 5)
 })
 
-test('normalizeIntervalMinutes accepts only 15, 30 and 60', () => {
+test('normalizeIntervalMinutes accepts only 5, 15, 30 and 60', () => {
+  assert.equal(normalizeIntervalMinutes(5), 5)
   assert.equal(normalizeIntervalMinutes(15), 15)
   assert.equal(normalizeIntervalMinutes(30), 30)
   assert.equal(normalizeIntervalMinutes(60), 60)

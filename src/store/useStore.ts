@@ -109,7 +109,7 @@ async function insertCloudWish(text: string, id?: string): Promise<Wish | null> 
     const { data, error } = await supabase
       .from(WISHES_TABLE)
       .insert(payload)
-      .select('id, text, created_at')
+      .select('id, text, created_at, user_name')
       .single()
     if (error || !data) {
       // Unique constraint hit on client-generated UUID -> already saved on server (idempotent retry).
@@ -296,13 +296,17 @@ export const useStore = create<Store>((set) => ({
         if (!supabase) throw new Error('Supabase unavailable')
         const { data, error } = await supabase
           .from(WISHES_TABLE)
-          .select('id, text, created_at')
+          .select('id, text, created_at, user_name')
           .order('created_at', { ascending: true })
         if (error) {
           set({ wishes: stillLocal })
           return
         }
-        cloud = (data ?? []).map((w) => ({ ...w, synced: true }))
+        cloud = (data ?? []).map((w) => ({
+          ...(w as { id: string; text: string; created_at: string; user_name?: string | null }),
+          user_name: (w as { user_name?: string | null }).user_name ?? null,
+          synced: true,
+        }))
       } catch {
         set({ wishes: stillLocal })
         return

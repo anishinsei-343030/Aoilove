@@ -171,19 +171,38 @@ export default function Monitor() {
   return (
     <main className="min-h-screen px-6 pt-24 pb-24">
       <div className="max-w-2xl mx-auto">
-        <div className="mb-4 text-right">
-          <Link href="/letter" className="text-sm text-starlight hover:text-starlight/70 transition-colors">
-            Back to the letter
-          </Link>
-        </div>
-        <div className="text-center mb-10">
-          <h1 className="text-3xl sm:text-4xl bg-gradient-to-r from-starlight to-cyan bg-clip-text text-transparent py-2">
-            Location monitor
-          </h1>
-          <p className="text-text-primary/40 text-sm mt-2">
-            {unlocked ? 'Phones, intervals and last known locations' : 'Enter the monitor passphrase'}
-          </p>
-        </div>
+        {!unlocked ? (
+          <div className="text-center mb-10">
+            <h1 className="text-3xl sm:text-4xl bg-gradient-to-r from-starlight to-cyan bg-clip-text text-transparent py-2">
+              Location monitor
+            </h1>
+            <p className="text-text-primary/40 text-sm mt-2">
+              Enter the monitor passphrase
+            </p>
+          </div>
+        ) : (
+          <div className="mb-8 flex items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl sm:text-4xl bg-gradient-to-r from-starlight to-cyan bg-clip-text text-transparent py-2">
+                Location monitor
+              </h1>
+              <p className="text-text-primary/40 text-sm mt-2">
+                Phones, intervals and last known locations
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-sm shrink-0">
+              <Link href="/letter" className="text-starlight hover:text-starlight/70 transition-colors">
+                Back to the letter
+              </Link>
+              <button
+                onClick={() => lockRoom()}
+                className="text-text-primary/40 hover:text-text-primary/70 transition-colors"
+              >
+                Lock
+              </button>
+            </div>
+          </div>
+        )}
 
         {!authChecked ? (
           <p className="text-center text-text-primary/40 text-sm">Checking…</p>
@@ -205,6 +224,12 @@ export default function Monitor() {
               {busy ? 'Unlocking…' : 'Unlock'}
             </button>
             {error && <p className="text-sakura-dark text-sm">{error}</p>}
+            <Link
+              href="/letter"
+              className="mt-1 block text-center text-sm text-text-primary/40 hover:text-starlight transition-colors"
+            >
+              ← Back to Letter
+            </Link>
           </form>
         ) : (
           <div className="space-y-6">
@@ -230,7 +255,7 @@ export default function Monitor() {
                 <p className="text-sm text-sakura-dark">{ownerStatusNotice(locationsStatus)}</p>
               )}
               {locationsStatus === 'ok' && labels.length === 0 && (
-                <p className="text-sm text-text-primary/40">No locations yet. On the tracked phone, set Location to “Allow all the time” in Settings; the 15-minute background alarm starts on its own.</p>
+                <p className="text-sm text-text-primary/40">No locations yet. On the tracked phone, set Location to “Allow all the time” in Settings; the background alarm starts on its own (default 5 min).</p>
               )}
               {labels.length > 0 && (
                 <div className="flex flex-wrap gap-2">

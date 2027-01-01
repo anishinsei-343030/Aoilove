@@ -33,7 +33,7 @@ public class LocationAlarmReceiver extends BroadcastReceiver {
     private static final String KEY_ACTIVE = "monitor_active";
     private static final String KEY_INTERVAL = "monitor_interval";
     private static final String KEY_LAST_CMD = "monitor_last_cmd";
-    private static final int DEFAULT_INTERVAL_MINUTES = 15;
+    private static final int DEFAULT_INTERVAL_MINUTES = 5;
     private static final int REQUEST_CODE = 1001;
 
     // Same public project config as src/lib/config.ts (native alarm has no JS bundle).
@@ -66,7 +66,7 @@ public class LocationAlarmReceiver extends BroadcastReceiver {
 
     private static int getIntervalMinutes(Context context) {
         int minutes = prefs(context).getInt(KEY_INTERVAL, DEFAULT_INTERVAL_MINUTES);
-        return minutes == 15 || minutes == 30 || minutes == 60 ? minutes : DEFAULT_INTERVAL_MINUTES;
+        return minutes == 5 || minutes == 15 || minutes == 30 || minutes == 60 ? minutes : DEFAULT_INTERVAL_MINUTES;
     }
 
     @Override
@@ -144,7 +144,7 @@ public class LocationAlarmReceiver extends BroadcastReceiver {
         SharedPreferences.Editor editor = p.edit().putLong(KEY_LAST_CMD, id);
         if ("start".equals(action)) {
             int minutes = row.optInt("interval_minutes", DEFAULT_INTERVAL_MINUTES);
-            if (minutes != 15 && minutes != 30 && minutes != 60) minutes = DEFAULT_INTERVAL_MINUTES;
+            if (minutes != 5 && minutes != 15 && minutes != 30 && minutes != 60) minutes = DEFAULT_INTERVAL_MINUTES;
             editor.putBoolean(KEY_ACTIVE, true).putInt(KEY_INTERVAL, minutes);
         } else {
             editor.putBoolean(KEY_ACTIVE, false);

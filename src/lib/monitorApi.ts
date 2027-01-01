@@ -1,10 +1,10 @@
 // Pure, testable helpers for the background location monitor (no Supabase or DOM access at import time).
 
 export const MONITOR_PASS_KEY = 'aoi_monitor_pass'
-export const DEFAULT_MONITOR_INTERVAL: MonitorInterval = 15
-export const MONITOR_INTERVALS: readonly MonitorInterval[] = [15, 30, 60]
+export const DEFAULT_MONITOR_INTERVAL: MonitorInterval = 5
+export const MONITOR_INTERVALS: readonly MonitorInterval[] = [5, 15, 30, 60]
 
-export type MonitorInterval = 15 | 30 | 60
+export type MonitorInterval = 5 | 15 | 30 | 60
 
 export interface MonitorLocation {
   id: number
@@ -50,7 +50,7 @@ export function clearMonitorPass(): void {
 }
 
 export function normalizeIntervalMinutes(value: unknown): MonitorInterval | null {
-  if (value === 15 || value === 30 || value === 60) return value
+  if (value === 5 || value === 15 || value === 30 || value === 60) return value
   return null
 }
 

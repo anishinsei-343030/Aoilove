@@ -279,8 +279,8 @@ export default function Manage() {
               {activeWishes === null ? '…' : `${activeWishes.length} wish${activeWishes.length === 1 ? '' : 'es'} in the jar`}
             </p>
             <div className="flex items-center gap-2 text-sm">
-              <Link href="/" className="text-starlight hover:text-starlight/70 transition-colors">
-                Back to the site
+              <Link href="/wishes" className="text-starlight hover:text-starlight/70 transition-colors">
+                ← Back to wishes
               </Link>
               <button
                 onClick={() => lockRoom()}

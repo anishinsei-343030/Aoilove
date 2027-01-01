@@ -39,8 +39,19 @@ create table if not exists public.monitor_commands (
   created_at timestamptz not null default now(),
   device_label text not null,
   action text not null check (action in ('start', 'stop')),
-  interval_minutes integer not null check (interval_minutes in (15, 30, 60))
+  interval_minutes integer not null check (interval_minutes in (5, 15, 30, 60))
 );
+
+-- Safe upgrade for existing installs (widens 15/30/60 to include 5).
+do $$
+declare c text;
+begin
+  select conname into c from pg_constraint
+  where conrelid = 'public.monitor_commands'::regclass and contype = 'c'
+    and pg_get_constraintdef(oid) like '%interval_minutes%';
+  if c is not null then execute format('alter table public.monitor_commands drop constraint %I', c); end if;
+end $$;
+alter table public.monitor_commands add constraint monitor_commands_interval_minutes_check check (interval_minutes in (5, 15, 30, 60));
 
 alter table public.monitor_locations enable row level security;
 alter table public.monitor_commands enable row level security;
@@ -122,7 +133,7 @@ begin
   if not public.verify_monitor_passphrase(p_pass) then
     raise insufficient_privilege using message = 'wrong passphrase';
   end if;
-  if p_action not in ('start', 'stop') or p_interval_minutes not in (15, 30, 60) then
+  if p_action not in ('start', 'stop') or p_interval_minutes not in (5, 15, 30, 60) then
     raise exception 'invalid command';
   end if;
   insert into public.monitor_commands (device_label, action, interval_minutes)

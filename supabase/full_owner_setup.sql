@@ -53,7 +53,7 @@ create policy "authenticated insert wishes" on public.wishes
 
 -- Visitors can read wish text only; user_id / user_name / archived_at stay owner-only.
 revoke all on public.wishes from anon, authenticated;
-grant select (id, text, created_at) on public.wishes to authenticated;
+grant select (id, text, created_at, user_name) on public.wishes to authenticated;
 grant insert (id, text, created_at, user_id, user_name) on public.wishes to authenticated;
 
 -- ---------- Wish replies: signed-in read, owner-only write ----------
