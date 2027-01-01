@@ -1,0 +1,60 @@
+import { mapOwnerError, type OwnerFetchResult, type VerifyResult } from '@/lib/moderation'
+import { getOwnerSupabase } from '@/lib/supabase'
+import type { MonitorInterval, MonitorLocation } from '@/lib/monitorApi'
+
+export async function verifyMonitorPassphrase(pass: string): Promise<VerifyResult> {
+  try {
+    const supabase = await getOwnerSupabase()
+    const { data, error } = await supabase.rpc('verify_monitor_passphrase', {
+      p_pass: pass.trim(),
+    })
+    if (error) return 'unavailable'
+    if (data === true) return 'valid'
+    if (data === false) return 'invalid'
+    return 'unavailable'
+  } catch {
+    return 'unavailable'
+  }
+}
+
+export async function fetchMonitorLocationsOwner(
+  pass: string,
+  deviceLabel?: string,
+  limit = 50
+): Promise<OwnerFetchResult<MonitorLocation>> {
+  try {
+    const supabase = await getOwnerSupabase()
+    const { data, error } = await supabase.rpc('get_monitor_locations_owner', {
+      p_pass: pass.trim(),
+      p_device_label: deviceLabel || null,
+      p_limit: limit,
+    })
+    if (error) {
+      return { status: mapOwnerError(error.code, error.message) }
+    }
+    return { status: 'ok', items: Array.isArray(data) ? (data as MonitorLocation[]) : [] }
+  } catch {
+    return { status: 'unavailable' }
+  }
+}
+
+export async function sendMonitorCommand(
+  pass: string,
+  deviceLabel: string,
+  action: 'start' | 'stop',
+  intervalMinutes: MonitorInterval
+): Promise<'ok' | 'wrong-pass' | 'needs-sql' | 'unavailable'> {
+  try {
+    const supabase = await getOwnerSupabase()
+    const { error } = await supabase.rpc('set_monitor_command', {
+      p_pass: pass.trim(),
+      p_device_label: deviceLabel,
+      p_action: action,
+      p_interval_minutes: intervalMinutes,
+    })
+    if (error) return mapOwnerError(error.code, error.message)
+    return 'ok'
+  } catch {
+    return 'unavailable'
+  }
+}
