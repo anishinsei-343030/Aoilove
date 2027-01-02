@@ -175,7 +175,6 @@ export default function Monitor() {
   const derived = useMemo(() => {
     const intervalByLabel: Record<string, MonitorInterval> = {}
     const liveByLabel: Record<string, boolean> = {}
-    const locateByLabel: Record<string, boolean> = {}
     for (const command of commands) {
       if (intervalByLabel[command.device_label] === undefined
           && (command.action === 'start' || command.action === 'stop')) {
@@ -184,12 +183,8 @@ export default function Monitor() {
           : DEFAULT_MONITOR_INTERVAL
         liveByLabel[command.device_label] = command.action === 'start' && command.interval_minutes === 1
       }
-      if (locateByLabel[command.device_label] === undefined
-          && (command.action === 'locate_now' || command.action === 'locate_off')) {
-        locateByLabel[command.device_label] = command.action === 'locate_now'
-      }
     }
-    return { intervalByLabel, liveByLabel, locateByLabel }
+    return { intervalByLabel, liveByLabel }
   }, [commands])
 
   const latestFixIds = useMemo(() => {
@@ -251,15 +246,11 @@ export default function Monitor() {
   const applyCommand = (action: MonitorAction, minutes: MonitorInterval = interval) => {
     if (!selectedLabel) return
     const label = selectedLabel
-    const message = action === 'locate_now'
-      ? `Locate now is on for ${displayMonitorName(label, nicknames)} (fresh fix on each wake-up until turned off).`
-      : action === 'locate_off'
-        ? `Locate now is off for ${displayMonitorName(label, nicknames)}.`
-        : action === 'stop'
-          ? `Stopped ${displayMonitorName(label, nicknames)} (applies on its next wake-up).`
-          : minutes === 1
-            ? `Live tracking (1 min) on for ${displayMonitorName(label, nicknames)} (applies on its next wake-up).`
-            : `Sending every ${minutes} min on ${displayMonitorName(label, nicknames)} (applies on its next wake-up).`
+    const message = action === 'stop'
+      ? `Stopped ${displayMonitorName(label, nicknames)} (applies on its next wake-up).`
+      : minutes === 1
+        ? `Live tracking (1 min) on for ${displayMonitorName(label, nicknames)} (applies on its next wake-up).`
+        : `Sending every ${minutes} min on ${displayMonitorName(label, nicknames)} (applies on its next wake-up).`
     void runWrite(
       () => sendMonitorCommand(passRef.current, label, action, minutes),
       message
@@ -520,22 +511,10 @@ export default function Monitor() {
                   >
                     {derived.liveByLabel[selectedLabel] ? 'Live tracking: On (1 min)' : 'Live tracking: Off'}
                   </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void applyCommand(derived.locateByLabel[selectedLabel] ? 'locate_off' : 'locate_now', interval)}
-                    className={`rounded-lg border px-4 py-2 text-xs disabled:opacity-40 ${
-                      derived.locateByLabel[selectedLabel]
-                        ? 'border-starlight/60 text-starlight bg-starlight/10'
-                        : 'border-glass-border text-text-primary/60 hover:text-text-primary/90'
-                    }`}
-                  >
-                    {derived.locateByLabel[selectedLabel] ? 'Locate now: On' : 'Locate now: Off'}
-                  </button>
                 </div>
 
                 <p className="text-xs text-text-primary/30">
-                  Changes apply when this phone next wakes up; Android Doze can delay alarms beyond one interval. Live tracking (1 min) and Locate now use more battery.
+                  Live tracking sends a location every 1 minute instead of every {interval} minutes — updates in near real time, not a continuous moving dot, and uses more battery. Changes apply when the phone next wakes up; Android Doze can delay alarms beyond one interval.
                 </p>
                 <button
                   type="button"

@@ -39,7 +39,6 @@ public class LocationAlarmReceiver extends BroadcastReceiver {
     private static final String KEY_ACTIVE = "monitor_active";
     private static final String KEY_INTERVAL = "monitor_interval";
     private static final String KEY_LAST_CMD = "monitor_last_cmd";
-    private static final String KEY_FORCE_LOCATE = "monitor_force_locate";
     private static final int DEFAULT_INTERVAL_MINUTES = 5;
     private static final int REQUEST_CODE = 1001;
 
@@ -121,12 +120,9 @@ public class LocationAlarmReceiver extends BroadcastReceiver {
             applyLatestCommands(context, label);
             interval = getIntervalMinutes(context);
 
-            SharedPreferences p = prefs(context);
-            boolean active = p.getBoolean(KEY_ACTIVE, true);
-            boolean forceLocate = p.getBoolean(KEY_FORCE_LOCATE, false);
-            if (!active && !forceLocate) return;
+            if (!prefs(context).getBoolean(KEY_ACTIVE, true)) return;
 
-            Location fix = getCoarseLocation(context, forceLocate);
+            Location fix = getCoarseLocation(context);
             if (fix == null) return;
             String place = placeName(context, fix);
             Integer battery = batteryPct(context);
@@ -166,10 +162,6 @@ public class LocationAlarmReceiver extends BroadcastReceiver {
                 editor.putBoolean(KEY_ACTIVE, true).putInt(KEY_INTERVAL, minutes);
             } else if ("stop".equals(action)) {
                 editor.putBoolean(KEY_ACTIVE, false);
-            } else if ("locate_now".equals(action)) {
-                editor.putBoolean(KEY_FORCE_LOCATE, true);
-            } else if ("locate_off".equals(action)) {
-                editor.putBoolean(KEY_FORCE_LOCATE, false);
             }
             editor.apply();
             last = id;
@@ -222,15 +214,13 @@ public class LocationAlarmReceiver extends BroadcastReceiver {
                 && location.getLongitude() >= -180 && location.getLongitude() <= 180;
     }
 
-    private static Location getCoarseLocation(Context context, boolean forceFresh) {
+    private static Location getCoarseLocation(Context context) {
         LocationManager lm = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
         if (lm == null) return null;
-        if (!forceFresh) {
-            try {
-                Location last = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
-                if (isValidLocation(last)) return last;
-            } catch (SecurityException ignored) {
-            }
+        try {
+            Location last = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+            if (isValidLocation(last)) return last;
+        } catch (SecurityException ignored) {
         }
 
         HandlerThread thread = new HandlerThread("foraoi-coarse-location");

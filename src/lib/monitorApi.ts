@@ -5,7 +5,7 @@ export const DEFAULT_MONITOR_INTERVAL: Exclude<MonitorInterval, 1> = 5
 export const MONITOR_INTERVALS: readonly Exclude<MonitorInterval, 1>[] = [5, 15, 30, 60]
 
 export type MonitorInterval = 1 | 5 | 15 | 30 | 60
-export type MonitorAction = 'start' | 'stop' | 'locate_now' | 'locate_off'
+export type MonitorAction = 'start' | 'stop'
 
 export interface MonitorLocation {
   id: number
