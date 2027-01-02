@@ -70,6 +70,27 @@ jobs:
           ANDROID_DEBUG_KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
         run: |
           echo "$ANDROID_DEBUG_KEYSTORE" | base64 --decode > android/app/foraoi-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle')
+          s = p.read_text()
+          needle = "    buildTypes {\n"
+          patch = """    signingConfigs {
+                  debug {
+                      storeFile file('foraoi-debug.keystore')
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+              buildTypes {
+                  debug {
+                      signingConfig signingConfigs.debug
+                  }
+          """
+          assert needle in s, "buildTypes not found"
+          p.write_text(s.replace(needle, patch, 1))
+          PY
 
       - name: Build APK
         run: cd android && ./gradlew assembleDebug
