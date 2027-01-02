@@ -106,6 +106,18 @@ export function displayMonitorName(
   return nick && nick !== label ? `${nick} (${label})` : label
 }
 
+export function monitorLabelsFrom(
+  locations: readonly { device_label: string }[] | null,
+  commands: readonly { device_label: string }[],
+  nicknames: Record<string, string>
+): string[] {
+  return Array.from(new Set([
+    ...(locations ?? []).map((row) => row.device_label),
+    ...commands.map((command) => command.device_label),
+    ...Object.keys(nicknames),
+  ])).sort()
+}
+
 export function validateLocationFix(
   lat: unknown,
   lng: unknown,

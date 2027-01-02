@@ -7,6 +7,7 @@ import {
   isLowAccuracyFix,
   isStaleFix,
   mapsLinkFor,
+  monitorLabelsFrom,
   normalizeDeviceLabel,
   normalizeIntervalMinutes,
   relativeMonitorTime,
@@ -72,6 +73,18 @@ test('isStaleFix uses at least 15 min and scales with the interval', () => {
   assert.equal(isStaleFix(iso, 5, t + 16 * 60000), true)
   assert.equal(isStaleFix(iso, 60, t + 16 * 60000), false)
   assert.equal(isStaleFix(iso, 60, t + 121 * 60000), true)
+})
+
+test('monitorLabelsFrom keeps phones with commands or nicknames after history is cleared', () => {
+  assert.deepEqual(
+    monitorLabelsFrom(
+      [],
+      [{ device_label: 'nubia Z2465N' }, { device_label: 'Pixel 9' }],
+      { 'old phone': 'Aoi' }
+    ),
+    ['Pixel 9', 'nubia Z2465N', 'old phone']
+  )
+  assert.deepEqual(monitorLabelsFrom(null, [], {}), [])
 })
 
 test('isLowAccuracyFix flags only very coarse fixes', () => {

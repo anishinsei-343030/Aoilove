@@ -13,6 +13,7 @@ import {
   isLowAccuracyFix,
   isStaleFix,
   mapsLinkFor,
+  monitorLabelsFrom,
   relativeMonitorTime,
   shareTextFor,
   storeMonitorPass,
@@ -159,8 +160,8 @@ export default function Monitor() {
     : ''
 
   const labels = useMemo(
-    () => Array.from(new Set(locations?.map((row) => row.device_label) ?? [])).sort(),
-    [locations]
+    () => monitorLabelsFrom(locations, commands, nicknames),
+    [locations, commands, nicknames]
   )
 
   const visibleLocations = useMemo(
@@ -405,7 +406,7 @@ export default function Monitor() {
               {locationsStatus !== 'loading' && locationsStatus !== 'ok' && (
                 <p className="text-sm text-sakura-dark">{ownerStatusNotice(locationsStatus)}</p>
               )}
-              {locationsStatus === 'ok' && labels.length === 0 && (
+              {locationsStatus === 'ok' && (locations ?? []).length === 0 && (
                 <p className="text-sm text-text-primary/40">No locations yet. On the tracked phone, set Location to “Allow all the time” in Settings; the background alarm starts on its own (default 5 min).</p>
               )}
               {labels.length > 0 && (
