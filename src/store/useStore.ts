@@ -23,6 +23,14 @@ export const tracks = [
   { src: '/music/track-2.mp3', label: 'Track 2' },
   { src: '/music/track-3.mp3', label: 'Track 3' },
   { src: '/music/track-4.mp3', label: 'Track 4' },
+  { src: '/music/track-5.mp3', label: 'Track 5' },
+  { src: '/music/track-6.mp3', label: 'Track 6' },
+  { src: '/music/track-7.mp3', label: 'Track 7' },
+  { src: '/music/track-8.mp3', label: 'Track 8' },
+  { src: '/music/track-9.mp3', label: 'Track 9' },
+  { src: '/music/track-10.mp3', label: 'Track 10' },
+  { src: '/music/track-11.mp3', label: 'Track 11' },
+  { src: '/music/track-12.mp3', label: 'Track 12' },
 ]
 
 function shuffleArray(len: number, avoid?: number): number[] {

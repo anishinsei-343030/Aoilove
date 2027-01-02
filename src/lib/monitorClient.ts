@@ -1,8 +1,15 @@
 import { mapOwnerError, type OwnerFetchResult } from '@/lib/moderation'
 import { getOwnerSupabase } from '@/lib/supabase'
-import type { MonitorInterval, MonitorLocation } from '@/lib/monitorApi'
+import type {
+  MonitorAction,
+  MonitorCommand,
+  MonitorInterval,
+  MonitorLocation,
+  MonitorNickname,
+} from '@/lib/monitorApi'
 
 export type MonitorVerifyResult = 'valid' | 'invalid' | 'needs-sql' | 'unavailable'
+export type MonitorWriteResult = 'ok' | 'wrong-pass' | 'needs-sql' | 'unavailable'
 
 export async function verifyMonitorPassphrase(pass: string): Promise<MonitorVerifyResult> {
   try {
@@ -43,12 +50,42 @@ export async function fetchMonitorLocationsOwner(
   }
 }
 
+export async function fetchMonitorCommandsOwner(
+  pass: string
+): Promise<OwnerFetchResult<MonitorCommand>> {
+  try {
+    const supabase = await getOwnerSupabase()
+    const { data, error } = await supabase.rpc('get_monitor_commands_owner', {
+      p_pass: pass.trim(),
+    })
+    if (error) return { status: mapOwnerError(error.code, error.message) }
+    return { status: 'ok', items: Array.isArray(data) ? (data as MonitorCommand[]) : [] }
+  } catch {
+    return { status: 'unavailable' }
+  }
+}
+
+export async function fetchMonitorNicknamesOwner(
+  pass: string
+): Promise<OwnerFetchResult<MonitorNickname>> {
+  try {
+    const supabase = await getOwnerSupabase()
+    const { data, error } = await supabase.rpc('get_monitor_nicknames_owner', {
+      p_pass: pass.trim(),
+    })
+    if (error) return { status: mapOwnerError(error.code, error.message) }
+    return { status: 'ok', items: Array.isArray(data) ? (data as MonitorNickname[]) : [] }
+  } catch {
+    return { status: 'unavailable' }
+  }
+}
+
 export async function sendMonitorCommand(
   pass: string,
   deviceLabel: string,
-  action: 'start' | 'stop',
+  action: MonitorAction,
   intervalMinutes: MonitorInterval
-): Promise<'ok' | 'wrong-pass' | 'needs-sql' | 'unavailable'> {
+): Promise<MonitorWriteResult> {
   try {
     const supabase = await getOwnerSupabase()
     const { error } = await supabase.rpc('set_monitor_command', {
@@ -56,6 +93,59 @@ export async function sendMonitorCommand(
       p_device_label: deviceLabel,
       p_action: action,
       p_interval_minutes: intervalMinutes,
+    })
+    if (error) return mapOwnerError(error.code, error.message)
+    return 'ok'
+  } catch {
+    return 'unavailable'
+  }
+}
+
+export async function deleteMonitorLocationOwner(
+  pass: string,
+  id: number
+): Promise<MonitorWriteResult> {
+  try {
+    const supabase = await getOwnerSupabase()
+    const { error } = await supabase.rpc('delete_monitor_location_owner', {
+      p_pass: pass.trim(),
+      p_id: id,
+    })
+    if (error) return mapOwnerError(error.code, error.message)
+    return 'ok'
+  } catch {
+    return 'unavailable'
+  }
+}
+
+export async function clearMonitorLocationsOwner(
+  pass: string,
+  deviceLabel?: string
+): Promise<MonitorWriteResult> {
+  try {
+    const supabase = await getOwnerSupabase()
+    const { error } = await supabase.rpc('clear_monitor_locations_owner', {
+      p_pass: pass.trim(),
+      p_device_label: deviceLabel || null,
+    })
+    if (error) return mapOwnerError(error.code, error.message)
+    return 'ok'
+  } catch {
+    return 'unavailable'
+  }
+}
+
+export async function setMonitorNicknameOwner(
+  pass: string,
+  deviceLabel: string,
+  nickname: string
+): Promise<MonitorWriteResult> {
+  try {
+    const supabase = await getOwnerSupabase()
+    const { error } = await supabase.rpc('set_monitor_nickname_owner', {
+      p_pass: pass.trim(),
+      p_device_label: deviceLabel,
+      p_nickname: nickname.trim().slice(0, 40),
     })
     if (error) return mapOwnerError(error.code, error.message)
     return 'ok'

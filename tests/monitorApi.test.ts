@@ -2,9 +2,15 @@ import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 import {
   DEFAULT_MONITOR_INTERVAL,
+  displayMonitorName,
+  formatMonitorTime,
+  isLowAccuracyFix,
+  isStaleFix,
   mapsLinkFor,
   normalizeDeviceLabel,
   normalizeIntervalMinutes,
+  relativeMonitorTime,
+  shareTextFor,
   validateLocationFix,
 } from '../src/lib/monitorApi'
 
@@ -12,7 +18,8 @@ test('default monitor interval is 5 minutes', () => {
   assert.equal(DEFAULT_MONITOR_INTERVAL, 5)
 })
 
-test('normalizeIntervalMinutes accepts only 5, 15, 30 and 60', () => {
+test('normalizeIntervalMinutes accepts only 1, 5, 15, 30 and 60', () => {
+  assert.equal(normalizeIntervalMinutes(1), 1)
   assert.equal(normalizeIntervalMinutes(5), 5)
   assert.equal(normalizeIntervalMinutes(15), 15)
   assert.equal(normalizeIntervalMinutes(30), 30)
@@ -46,4 +53,48 @@ test('normalizeDeviceLabel trims, caps length and rejects blanks', () => {
 
 test('mapsLinkFor builds a Google Maps link for coordinates', () => {
   assert.equal(mapsLinkFor(14.5995, 120.9842), 'https://www.google.com/maps?q=14.5995,120.9842')
+})
+
+test('formatMonitorTime omits seconds and relativeMonitorTime describes age', () => {
+  const iso = '2027-01-01T23:00:25.814361+00:00'
+  const formatted = formatMonitorTime(iso)
+  assert.ok(!/:\d{2}:\d{2}/.test(formatted), formatted)
+  assert.equal(relativeMonitorTime(iso, new Date(iso).getTime() + 4 * 60000), '4 min ago')
+  assert.equal(relativeMonitorTime(iso, new Date(iso).getTime() + 2 * 3600000), '2 hr ago')
+  assert.equal(relativeMonitorTime(iso, new Date(iso).getTime() + 3 * 86400000), '3 d ago')
+  assert.equal(relativeMonitorTime(iso, new Date(iso).getTime()), 'just now')
+})
+
+test('isStaleFix uses at least 15 min and scales with the interval', () => {
+  const iso = '2027-01-01T23:00:25.814361+00:00'
+  const t = new Date(iso).getTime()
+  assert.equal(isStaleFix(iso, 5, t + 10 * 60000), false)
+  assert.equal(isStaleFix(iso, 5, t + 16 * 60000), true)
+  assert.equal(isStaleFix(iso, 60, t + 16 * 60000), false)
+  assert.equal(isStaleFix(iso, 60, t + 121 * 60000), true)
+})
+
+test('isLowAccuracyFix flags only very coarse fixes', () => {
+  assert.equal(isLowAccuracyFix(2000), false)
+  assert.equal(isLowAccuracyFix(5000), true)
+  assert.equal(isLowAccuracyFix(null), false)
+})
+
+test('displayMonitorName and shareTextFor include nicknames and place names', () => {
+  assert.equal(displayMonitorName('nubia Z2465N', { 'nubia Z2465N': 'Senpai' }), 'Senpai (nubia Z2465N)')
+  assert.equal(displayMonitorName('nubia Z2465N', {}), 'nubia Z2465N')
+  assert.equal(
+    shareTextFor({
+      id: 1,
+      created_at: '2027-01-01T23:00:25Z',
+      lat: 7.00900900900901,
+      lng: 125.025189780884,
+      accuracy_m: 2000,
+      device_label: 'nubia Z2465N',
+      place_name: 'Davao City',
+      battery_pct: 80,
+      charging: false,
+    }),
+    'Davao City — 7.00901, 125.02519 (https://www.google.com/maps?q=7.00900900900901,125.025189780884)'
+  )
 })
